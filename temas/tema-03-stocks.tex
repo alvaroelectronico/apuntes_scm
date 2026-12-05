@@ -1,0 +1,119 @@
+% Tema 3. Gestión de stocks
+% Fuentes:
+%   - tema3_gestion_de_stocks/RS_T3_Inventarios (25-26)_2.pptx (86 diapositivas, versión más
+%     reciente de las tres que hay en la carpeta; guion del capítulo)
+%   - calculos_gestion_stocks.xlsx, ejercicios/ (hardware_supply, industrial_distributors)
+%   - metodologia_gestion_de_stocks.txt
+% Estado: guion pendiente de revisión.
+
+\chapter{Gestión de stocks}
+\label{cap:t03}
+
+\begin{guion}
+  \item Objetivos: identificar tipos de inventario, aplicar el EOQ, dimensionar el stock de
+        seguridad y valorar los sistemas de punto de pedido y de revisión periódica.
+  \item Enlace con el tema 2: el error de previsión es el dato de entrada del stock de seguridad.
+\end{guion}
+
+\section{Qué son los stocks y por qué existen}
+\label{sec:t03:concepto}
+
+\begin{guion}
+  \item Stock, existencias e inventario: de dónde viene cada término y por qué se usan como
+        sinónimos.
+  \item Tipos según el estado de transformación: suministros, trabajo en curso (WIP), producto
+        terminado.
+  \item Tipos según su función: cíclico, de seguridad, en tránsito, de desacoplamiento, de
+        anticipación, especulativo. Un ejemplo de cada uno.
+  \item Por qué no tener stock: coste financiero y de espacio, entorpece el flujo, oculta
+        problemas operativos (la metáfora del nivel del agua).
+  \item Por qué sí tenerlo: desacoplar etapas, absorber incertidumbre, aprovechar economías de
+        escala.
+  \item El objetivo no es inventario cero, sino la cantidad adecuada en el sitio adecuado.
+\end{guion}
+
+\section{Cómo se describe un sistema de inventario}
+\label{sec:t03:sistemas}
+
+\begin{guion}
+  \item Posición de inventario = inventario en mano + inventario pedido pendiente de recibir.
+        Por qué hay que razonar con la posición y no con el físico.
+  \item Las dos decisiones de siempre: cuánto pedir (tamaño de lote) y cuándo pedir.
+  \item «¿Muchas veces poco o pocas veces mucho?» como pregunta que vertebra el tema.
+  \item Las dos políticas básicas, con su gráfico de dientes de sierra:
+  \item \quad punto de pedido $(PP, Q)$: revisión continua, lote fijo, momento variable;
+  \item \quad revisión periódica $(T, NR)$: momento fijo, lote variable hasta el nivel de reposición.
+  \item Factores que condicionan la elección: tipo de demanda (independiente/dependiente,
+        determinista/estocástica), lead time, horizonte, restricciones de capacidad y de lote.
+  \item Los tres costes relevantes: aprovisionamiento (emisión), tenencia y rotura.
+  \item Rotura con demanda diferida (coste de carencia) frente a demanda perdida: qué se pierde en
+        cada caso y por qué es tan difícil de cuantificar.
+\end{guion}
+
+\section{Demanda determinista: el modelo EOQ}
+\label{sec:t03:eoq}
+
+\begin{guion}
+  \item Las diez hipótesis del modelo, una a una, y qué implica cada una.
+  \item Planteamiento del coste total anual: emisión + tenencia (+ compra).
+  \item Deducción de la fórmula de Harris-Wilson y resultado $Q^{*}=\sqrt{2DS/h}$.
+  \item Lectura del gráfico de curvas de coste: por qué el óptimo es plano y qué consecuencia
+        práctica tiene (equivocarse en $Q$ cuesta poco).
+  \item El EOQ como política de punto de pedido: calcular $PP$ a partir del lead time.
+  \item Cuidado con las unidades de tiempo: todo anual o todo mensual, nunca mezclado.
+  \item Ejemplos numéricos del tema.
+\end{guion}
+
+\subsection{Descuentos por cantidad}
+
+\begin{guion}
+  \item Qué cambia respecto al EOQ básico: el precio unitario deja de ser constante.
+  \item Descuento sobre todas las unidades frente a descuento incremental.
+  \item Forma de la curva de coste total: tramos discontinuos.
+  \item Procedimiento general: calcular el EOQ de cada tramo, comprobar factibilidad, evaluar el
+        coste en los puntos de corte y quedarse con el mínimo.
+  \item Ejemplo numérico.
+\end{guion}
+
+\section{Demanda estocástica: el stock de seguridad}
+\label{sec:t03:seguridad}
+
+\begin{guion}
+  \item De dónde viene la incertidumbre: demanda, lead time, o ambos.
+  \item Qué protege el stock de seguridad y qué no.
+  \item \textbf{Revisión continua} $(PP, Q)$: demanda durante el lead time, su media y su
+        desviación típica; $PP = \bar{D}_L + SS$.
+  \item Nivel de servicio: de ciclo (probabilidad de no romper en un ciclo) frente a \emph{fill
+        rate} (fracción de demanda servida). No confundirlos.
+  \item Cálculo de $SS$ a partir del nivel de servicio y de la desviación del error de previsión.
+  \item KPIs asociados: inventario medio, número de ciclos con rotura, roturas esperadas.
+  \item Ejemplo numérico completo.
+  \item \textbf{Revisión periódica} $(T, NR)$: ahora hay que cubrir $T + L$, no solo $L$; por qué
+        exige más stock de seguridad.
+  \item Cálculo del nivel de reposición y del pedido de cada revisión.
+  \item Ejemplo numérico completo y sus KPIs.
+  \item Comparación de ambas políticas: coste, stock necesario, esfuerzo de seguimiento,
+        posibilidad de agrupar pedidos, cuándo conviene cada una.
+\end{guion}
+
+\section{Control de inventarios}
+\label{sec:t03:control}
+
+\begin{guion}
+  \item No todos los artículos merecen la misma atención: clasificación ABC.
+  \item Construcción de la curva de Pareto y criterio de corte; ejemplo de aplicación.
+  \item Qué política de gestión y qué frecuencia de control corresponde a cada clase.
+  \item Conteo cíclico continuo frente al inventario anual; ejemplo con clases A-B-C.
+  \item SKU (\emph{stock keeping unit}): qué es y por qué la unidad de gestión importa.
+\end{guion}
+
+\section{Indicadores de desempeño del inventario}
+\label{sec:t03:kpi}
+
+\begin{guion}
+  \item Rotación de inventario y días de inventario; relación entre ambos.
+  \item Eficiencia del sistema: qué dice una rotación alta y cuándo engaña.
+  \item Enlace con el tema 1: la rotación como pieza del ciclo \emph{cash-to-cash}.
+  \item \textbf{Caso Dell}: cálculo de la rotación con venta directa y con venta a través de
+        distribuidor; comparación con competidores y lectura de los números.
+\end{guion}

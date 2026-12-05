@@ -1,0 +1,97 @@
+% Tema 4. Planificación de ventas y operaciones (S&OP)
+% Fuentes:
+%   - tema4_s&op/RS_T4_S&OP.pptx (34 diapositivas; guion del capítulo)
+%   - caso_red_tomato, caso_jd_motor, caso_vollmann_esp, tarea_caso_red_tomato
+%   - Jacobs et al. (2011) para el encaje del S&OP en el sistema MPC; Wallace y Stahl (2000)
+% Estado: guion pendiente de revisión.
+
+\chapter{Planificación de ventas y operaciones (S\&OP)}
+\label{cap:t04}
+
+\begin{guion}
+  \item Objetivos: entender para qué sirve el S\&OP, construir un plan agregado con las
+        estrategias puras y mixtas, y formular el problema como programación lineal.
+  \item Enlace: la previsión del tema 2 es la entrada; el plan agregado acota lo que después se
+        puede hacer con los stocks del tema 3.
+\end{guion}
+
+\section{Qué es el S\&OP y dónde encaja}
+\label{sec:t04:concepto}
+
+\begin{guion}
+  \item Punto de partida: la previsión de demanda como arranque de toda la planificación.
+  \item Situación del S\&OP en el sistema de planificación y control de la producción (MPC):
+        entre el plan estratégico y el programa maestro.
+  \item Qué decide y qué no decide: familias de productos y periodos mensuales, no referencias ni
+        días.
+  \item El S\&OP como proceso de empresa, no como cálculo: quién participa (ventas, operaciones,
+        finanzas, dirección) y con qué cadencia.
+  \item Las etapas del ciclo mensual de S\&OP.
+  \item Soporte TIC del proceso.
+  \item Encaje con SCOR: es el proceso \emph{plan}.
+\end{guion}
+
+\section{El problema: equilibrar oferta y demanda}
+\label{sec:t04:equilibrio}
+
+\begin{guion}
+  \item El balance como idea central: lo que se produce acumulado frente a lo que se demanda
+        acumulado a lo largo del horizonte.
+  \item Representación con niveles acumulados; interpretación de la distancia vertical
+        (inventario) y horizontal (retraso).
+  \item Qué pasa si la capacidad es rígida y la demanda estacional.
+  \item Dos familias de palancas: actuar sobre la demanda o actuar sobre la oferta.
+\end{guion}
+
+\subsection{Tácticas del lado de la demanda}
+
+\begin{guion}
+  \item Promociones y política de precios para desplazar demanda en el tiempo.
+  \item Política de productos y gama complementaria (contraestacional).
+  \item Gestión de pedidos pendientes y plazos de entrega diferenciados.
+  \item Riesgo: lo que se gana en nivelación puede perderse en margen (enlace con el efecto
+        Forrester del tema 8).
+\end{guion}
+
+\subsection{Tácticas del lado de la oferta}
+
+\begin{guion}
+  \item Plantilla: contrataciones y despidos, temporales.
+  \item Horas extra y jornada reducida.
+  \item Subcontratación.
+  \item Inventario de anticipación.
+  \item Coste asociado a cada palanca y por qué no son intercambiables.
+\end{guion}
+
+\section{Estrategias de planificación agregada}
+\label{sec:t04:estrategias}
+
+\begin{guion}
+  \item \textbf{Estrategia de seguimiento} (\emph{chase}): producir lo que se demanda cada
+        periodo. Inventario mínimo, capacidad variable, coste de ajuste de plantilla.
+  \item Variante con objetivo de inventario.
+  \item \textbf{Estrategia de nivel} (\emph{level}): producción constante. Plantilla estable,
+        inventario elevado.
+  \item Comparación numérica de ambas sobre el mismo ejemplo: qué coste domina en cada una.
+  \item \textbf{Estrategias mixtas}: lo que se hace en la práctica; ejemplo.
+  \item Indicadores para comparar planes: coste total, inventario medio, estabilidad de la
+        plantilla, nivel de servicio.
+\end{guion}
+
+\section{El plan agregado como modelo de programación lineal}
+\label{sec:t04:pl}
+
+\begin{guion}
+  \item Por qué formularlo: las estrategias puras son casos particulares; el óptimo suele ser mixto.
+  \item Variables de decisión: producción, inventario, plantilla, horas extra, subcontratación,
+        demanda diferida, por periodo.
+  \item Función objetivo: suma de costes de producción, tenencia, ajuste de plantilla, horas
+        extra, subcontratación y carencia.
+  \item Restricciones: balance de inventario periodo a periodo, balance de plantilla, capacidad,
+        límites de horas extra y subcontratación, no negatividad.
+  \item El balance de inventario como restricción que encadena los periodos.
+  \item Resolución del ejemplo del tema en hoja de cálculo; lectura de la solución.
+  \item Análisis de sensibilidad: qué pasa al variar el coste de tenencia o el límite de horas
+        extra; qué información dan los precios sombra.
+  \item Caso Red Tomato como aplicación completa (es la tarea evaluable del tema).
+\end{guion}

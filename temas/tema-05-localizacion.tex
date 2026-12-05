@@ -1,0 +1,115 @@
+% Tema 5. Diseño de la red: modelos de localización
+% Fuentes:
+%   - tema5_localizacion/RS_T5_Localización (25-26).pptx (36 diapositivas; guion del capítulo)
+%   - Caso TelecomOne y HighOptic.xlsx (+ plantilla), Cobertura total y parcial.xlsx (+ plantilla)
+%   - Chopra & Meindl, figura 5-2 (marco de decisiones de diseño de la red), citada en el pptx
+% Estado: guion pendiente de revisión.
+
+\chapter{Diseño de la red: modelos de localización}
+\label{cap:t05}
+
+\begin{guion}
+  \item Objetivos: reconocer los factores que determinan una localización y formular y resolver
+        los modelos de localización básicos con programación lineal entera mixta.
+  \item Enlace con el tema 1: estas son las decisiones estratégicas, las caras e irreversibles.
+\end{guion}
+
+\section{Las decisiones de diseño de la red}
+\label{sec:t05:decisiones}
+
+\begin{guion}
+  \item Las cuatro preguntas del diseño: qué papel juega cada centro, dónde se ubica, cuánta
+        capacidad tiene y a qué mercados sirve.
+  \item Cuándo se replantean: adquisiciones, cambios de demanda, de costes o de regulación.
+  \item Recordatorio del tema 1: horizonte, coste unitario, reversibilidad y frecuencia; dónde
+        caen aquí las decisiones de localización.
+  \item Dos configuraciones extremas: cada planta sirve a su mercado local frente a «cualquier
+        planta puede servir a cualquier mercado»; qué implica cada una.
+\end{guion}
+
+\section{Factores que determinan la localización}
+\label{sec:t05:factores}
+
+\begin{guion}
+  \item Mercados y fuentes de abastecimiento: a qué extremo conviene acercarse según el producto.
+  \item Mano de obra: coste, cualificación, disponibilidad, marco laboral.
+  \item Infraestructura de transporte y comunicaciones; suministros básicos.
+  \item Terrenos y edificación; marco jurídico; impuestos y servicios públicos.
+  \item Calidad de vida, clima, actitud de la comunidad hacia la empresa.
+  \item Por qué la decisión es difícil: muchos factores, varios cualitativos, infinitas
+        alternativas, multidecisor y multicriterio, largo plazo con previsiones, naturaleza
+        dinámica. Se buscan soluciones satisfactorias, no óptimos.
+  \item Clasificación de los métodos: naturaleza de la técnica, factor dominante, número de
+        instalaciones, número de alternativas, agregación geográfica, horizonte.
+\end{guion}
+
+\section{Un marco en cuatro fases}
+\label{sec:t05:marco}
+
+\begin{guion}
+  \item Fase I: definir el diseño, qué etapas incluye la red y qué parte se subcontrata.
+  \item Fase II: identificar regiones a partir de la previsión por país, número aproximado de
+        instalaciones y asignación de instalaciones a mercados.
+  \item Fase III: seleccionar un conjunto de ubicaciones potenciales dentro de cada región.
+  \item Fase IV: elegir las ubicaciones finales.
+  \item Qué tipo de modelo se usa en cada fase y qué datos exige.
+\end{guion}
+
+\section{Modelos de localización con programación lineal entera mixta}
+\label{sec:t05:modelos}
+
+\begin{guion}
+  \item Elementos comunes a todos los modelos: conjuntos (plantas candidatas, clientes),
+        parámetros (costes fijos, costes de transporte, capacidades, demandas), variables de
+        apertura binarias y variables de flujo continuas.
+  \item El patrón que se repite: coste fijo de abrir frente a coste variable de servir.
+\end{guion}
+
+\subsection{Problema de transporte}
+
+\begin{guion}
+  \item Formulación con instalaciones ya dadas: minimizar coste de transporte sujeto a demanda y
+        capacidad.
+  \item Caso TelecomOne y HighOptic, parte I: planteamiento, resolución y lectura de la solución.
+\end{guion}
+
+\subsection{Localización con capacidad (\emph{capacitated facility location})}
+
+\begin{guion}
+  \item Añadir las variables binarias de apertura y el coste fijo.
+  \item La restricción de enlace entre apertura y flujo; por qué sin ella el modelo no tiene
+        sentido.
+  \item Caso TelecomOne y HighOptic, parte II (la fusión en TelecomOptic): qué plantas cerrar.
+  \item Parte III: restricción de suministrador único por cliente; qué cambia en el modelo y en la
+        solución, y qué cuesta esa restricción.
+\end{guion}
+
+\subsection{Modelos de cobertura}
+
+\begin{guion}
+  \item \textbf{Cobertura total} (\emph{set covering}): minimizar el número (o coste) de
+        instalaciones garantizando que todo punto de demanda queda cubierto dentro de una
+        distancia o tiempo máximo. Formulación y ejemplo.
+  \item \textbf{Cobertura parcial} (\emph{maximal covering}): con un número dado de instalaciones,
+        maximizar la demanda cubierta. Formulación y ejemplo.
+  \item Cuándo tiene sentido cada uno: servicios de emergencia, retail, red de recogida.
+\end{guion}
+
+\subsection{Extensión: red multinivel}
+
+\begin{guion}
+  \item Varias etapas encadenadas (proveedores, plantas, centros de distribución, mercados).
+  \item Cómo crecen variables y restricciones; el balance en los nodos intermedios.
+  \item Límites prácticos del enfoque: tamaño del modelo y calidad de los datos.
+\end{guion}
+
+\section{Las decisiones de diseño en la práctica}
+\label{sec:t05:practica}
+
+\begin{guion}
+  \item El modelo informa la decisión, no la toma: factores cualitativos, política de empresa,
+        riesgo.
+  \item Sensibilidad de la solución a los datos de entrada (demanda prevista, costes de
+        transporte, tipo de cambio).
+  \item Por qué conviene resolver escenarios en lugar de un único caso.
+\end{guion}

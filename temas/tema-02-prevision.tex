@@ -1,0 +1,141 @@
+% Tema 2. Previsión de la demanda
+% Fuentes:
+%   - tema2_prevision/RS_T2_Prevision_2.pptx (89 diapositivas; guion del capítulo)
+%   - RS_T2_Prevision_Ejemplos.xlsx, RS_T2_EjemploAdicional.pdf, RS_T2_TareaPrevision.xlsx
+%   - Silver, Pyke, Thomas (2017), cap. 3 "Forecasting Models and Techniques"
+%   - Chopra & Meindl, capítulo de previsión (el tema lo sigue fielmente)
+% Estado: guion pendiente de revisión.
+
+\chapter{Previsión de la demanda}
+\label{cap:t02}
+
+\begin{guion}
+  \item Objetivos: papel de la previsión en la red, componentes de una serie, técnicas, aplicarlas
+        a nivel básico, estimar y controlar el error.
+  \item Es el primer tema con cálculo; todo lo que sigue (stocks, S\&OP) parte de aquí.
+\end{guion}
+
+\section{Para qué sirve prever}
+\label{sec:t02:papel}
+
+\begin{guion}
+  \item Qué se prevé y en qué punto de la red: demanda del consumidor frente a pedidos de la
+        siguiente etapa; el fabricante no ve la demanda real.
+  \item La previsión es el punto de partida de toda la planificación: compras, producción,
+        inventarios, capacidad, personal.
+  \item Prever no es adivinar: es acotar el error y decidir con él.
+\end{guion}
+
+\section{Principios básicos de la previsión}
+\label{sec:t02:principios}
+
+\begin{guion}
+  \item Toda previsión lleva un error asociado; la previsión sin su error es inútil.
+  \item A mayor agregación, mejor previsión. Agregación en el tiempo (demanda horaria vs. diaria)
+        y en el alcance (un modelo de vehículo vs. total de vehículos).
+  \item A mayor horizonte, peor previsión para un mismo nivel de agregación.
+  \item Horizonte y nivel de agregación se eligen juntos: largo plazo $\Rightarrow$ más agregación.
+  \item Consecuencia práctica: cada decisión de la red pide una previsión con su horizonte y su
+        agregación, no «la» previsión de la empresa.
+\end{guion}
+
+\section{Cómo se elige una técnica}
+\label{sec:t02:seleccion}
+
+\begin{guion}
+  \item Compromiso entre el coste del sistema de previsión y el coste de equivocarse.
+  \item Precisión exigida, datos disponibles, horizonte, estabilidad del patrón.
+  \item Estadio del ciclo de vida del producto: lanzamiento (sin datos) frente a madurez.
+  \item Mapa de métodos: cualitativos, series temporales, causales, simulación.
+  \item Cualitativos: cuándo (largo plazo, sin histórico fiable); Delphi, estudios de mercado,
+        analogía del ciclo de vida, agregación de la fuerza de ventas.
+  \item Causales: la demanda como función de variables explicativas (PIB, precio, publicidad).
+  \item Combinar métodos suele dar mejor resultado que usar uno solo.
+\end{guion}
+
+\section{Series temporales y sus componentes}
+\label{sec:t02:series}
+
+\begin{guion}
+  \item Hipótesis de fondo: lo que pasó explica lo que pasará; la demanda se descompone en
+        componentes.
+  \item Nivel o referencia: escala de la serie.
+  \item Tendencia: tasa de crecimiento o declive.
+  \item Estacionalidad: patrón cíclico de periodo conocido; pueden superponerse varias.
+  \item Ciclo: oscilación de duración no previsible (distinguirlo de la estacionalidad).
+  \item Componente aleatorio: lo que ningún modelo explica; marca el suelo del error alcanzable.
+  \item Gráfico de una serie real identificando los cuatro componentes.
+\end{guion}
+
+\section{Modelos de serie temporal de modelo fijo}
+\label{sec:t02:modelofijo}
+
+\begin{guion}
+  \item Qué son: el modelo subyacente se fija a priori y solo se actualizan sus parámetros.
+  \item Ventajas (sencillos, baratos, pocos datos, flexibles) e inconveniente (exactitud limitada).
+        Son los más usados en gestión de operaciones.
+  \item Metodología en cuatro etapas: elegir modelo, estimar parámetros, prever, revisar
+        periódicamente la validez.
+  \item Los tres modelos subyacentes del tema: estacionario, con tendencia, con tendencia y
+        estacionalidad.
+\end{guion}
+
+\subsection{Modelo estacionario}
+
+\begin{guion}
+  \item Modelo: $D_t = a + \varepsilon_t$. La serie fluctúa alrededor de un valor central.
+  \item ¿Basta con la media de todo el histórico? El problema del cambio de nivel.
+  \item \textbf{Media móvil simple}: fórmula, elección de $n$, inicialización.
+  \item Sensibilidad frente a estabilidad: $n$ grande $\Rightarrow$ previsión estable pero lenta;
+        $n$ pequeño $\Rightarrow$ rápida pero nerviosa. Valores habituales 3--12.
+  \item \textbf{Media móvil ponderada}: pesos $w_i$, $n+1$ parámetros, cómo se eligen los pesos.
+  \item \textbf{Alisado exponencial simple}: fórmula recursiva; ponderación que decae
+        geométricamente con la antigüedad.
+  \item Formulación alternativa: corregir la previsión anterior con una fracción $\alpha$ del error.
+  \item Papel de $\alpha$: equivalencia aproximada con $n$ de la media móvil.
+  \item Inicialización: sin datos, primera demanda; con datos, media de varios periodos; cuánto
+        pesa el valor inicial y cuándo deja de notarse.
+  \item Ejemplo numérico completo (Silver, Pyke, Thomas) con la hoja de cálculo de la asignatura.
+\end{guion}
+
+\subsection{Modelo con tendencia: alisado exponencial doble (Holt)}
+
+\begin{guion}
+  \item Modelo: $D_t = a + bt + \varepsilon_t$.
+  \item Por qué el alisado simple se queda sistemáticamente por detrás cuando hay tendencia.
+  \item Las dos ecuaciones de actualización (nivel y pendiente) y la de previsión a $k$ periodos.
+  \item Inicialización por regresión lineal sobre los primeros periodos.
+  \item Ejemplo numérico.
+\end{guion}
+
+\subsection{Modelo con tendencia y estacionalidad: método de Winters}
+
+\begin{guion}
+  \item Estacionalidad aditiva frente a multiplicativa; cuál es más habitual y por qué.
+  \item Modelo: $D_t = (a + bt)\,F_t + \varepsilon_t$; qué representa el índice $F_t$.
+  \item Las tres ecuaciones de actualización ($\alpha$, $\beta$, $\gamma$).
+  \item Inicialización paso a paso (mínimo dos ciclos): media móvil centrada, índices brutos,
+        promediado, normalización, desestacionalización y regresión para nivel y tendencia.
+  \item Ejemplo numérico completo del tema, con la hoja de cálculo.
+  \item Rangos habituales de los parámetros; qué indica que todos los $F_t$ estén cerca de 1.
+  \item Avisos: periodos de distinta duración, estacionalidades que cambian.
+\end{guion}
+
+\section{Medida y control del error}
+\label{sec:t02:error}
+
+\begin{guion}
+  \item Error de una previsión y error de un conjunto de previsiones.
+  \item Medidas: desviación media, MAD, error cuadrático medio, error porcentual medio; qué
+        penaliza cada una y cuándo usarlas.
+  \item Para qué sirve el error: dimensionar el stock de seguridad (enlace con el tema 3).
+  \item Determinación de las constantes de alisado por simulación «qué hubiera pasado si»,
+        separando periodos de inicialización y de ajuste.
+  \item \textbf{Señal de seguimiento}: para qué sirve, qué detecta (sesgo sistemático por mala
+        estimación de parámetros o modelo equivocado).
+  \item Señal de error acumulado, umbral $k$ y cuándo salta la alarma; ejemplo en el que el error
+        medio parece sano pero el acumulado se dispara.
+  \item Acciones correctoras y su compromiso: intervenir sin que haya cambiado la serie frente a
+        no intervenir cuando sí ha cambiado.
+  \item Opciones: subir temporalmente las constantes, reinicializar, cambiar de modelo.
+\end{guion}

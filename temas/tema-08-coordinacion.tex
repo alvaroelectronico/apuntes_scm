@@ -1,0 +1,87 @@
+% Tema 8. Coordinación y sistemas de información
+% Fuentes:
+%   - tema8_coordinacion/CoordinacionySIenRS2026.pptx (57 diapositivas; guion del capítulo)
+%   - beergame/ (https://beergame.masystem.se/)
+%   - Chopra y Meindl (2013), figuras 10-1, 10-2, 17-1 y 17-3, citadas en el pptx
+%   - Forrester (1961); Cachon y Lariviere (1999); papers/bullwhip_effect_hbr.pdf
+% Estado: guion pendiente de revisión.
+
+\chapter{Coordinación y sistemas de información}
+\label{cap:t08}
+
+\begin{guion}
+  \item Objetivos: explicar el efecto Forrester, sus causas y sus remedios, y conocer los sistemas
+        de información que soportan la coordinación.
+  \item Es el tema transversal: todo lo anterior supone decisiones de un actor; aquí entra la
+        relación entre actores.
+\end{guion}
+
+\section{El efecto Forrester (\emph{bullwhip})}
+\label{sec:t08:forrester}
+
+\begin{guion}
+  \item Qué es: amplificación de la variabilidad de los pedidos según se asciende por la red.
+  \item Origen: Forrester (1961), \emph{Industrial Dynamics}; aparece en sistemas que deciden con
+        previsiones basadas en los pedidos de la etapa siguiente.
+  \item La figura clásica: ventas al consumidor, pedidos tienda--distribuidor,
+        distribuidor--fabricante y fabricante--proveedor; cómo crece la amplitud.
+  \item El juego de la cerveza como experiencia de aula: qué se observa y por qué ocurre incluso
+        sin mala intención de los jugadores.
+  \item Impactos: exceso de inventario, roturas simultáneas, capacidad mal dimensionada, coste de
+        transporte, pérdida de nivel de servicio, deterioro de la relación entre actores.
+\end{guion}
+
+\section{Por qué se produce}
+\label{sec:t08:causas}
+
+\begin{guion}
+  \item \textbf{Información}: cada etapa prevé con los pedidos de la siguiente, no con la demanda
+        final; falta de visibilidad.
+  \item \textbf{Obstáculos operativos}: lead times largos, agrupación de pedidos en lotes por
+        coste fijo de emisión.
+  \item \textbf{Precios}: descuentos por volumen y promociones que concentran compras
+        artificialmente.
+  \item \textbf{Racionamiento y juego}: cuando el proveedor reparte el producto escaso en
+        proporción a lo pedido, el cliente infla el pedido (Cachon y Lariviere, 1999).
+  \item \textbf{Incentivos}: objetivos locales que no miran al conjunto de la red.
+\end{guion}
+
+\section{Mecanismos para mitigarlo}
+\label{sec:t08:remedios}
+
+\begin{guion}
+  \item Compartir información de demanda real del punto de venta; qué cambia respecto a prever
+        sobre pedidos.
+  \item Reducir el lead time de reaprovisionamiento, en el flujo de información y en el físico.
+  \item Reducir el coste de lanzamiento del pedido para permitir lotes pequeños y frecuentes.
+  \item Sustituir los descuentos por volumen por descuentos sobre un horizonte, y las promociones
+        por precios bajos permanentes (EDLP).
+  \item Racionar según ventas históricas y no según lo pedido.
+  \item Alinear incentivos entre actores.
+  \item \textbf{VMI} (inventario gestionado por el proveedor): cómo funciona, qué exige y quién
+        gana qué.
+  \item \textbf{CPFR} (planificación, previsión y reaprovisionamiento colaborativos): alcance y
+        condiciones para que funcione.
+  \item Comparación de la red con y sin visibilidad: menos inventario y mejor nivel de servicio a
+        la vez.
+\end{guion}
+
+\section{Sistemas de información en la red de suministro}
+\label{sec:t08:si}
+
+\begin{guion}
+  \item El papel de las TIC: pasar de silos funcionales a procesos coordinados.
+  \item Marco conceptual: qué decisiones soporta cada tipo de sistema y en qué horizonte.
+  \item \textbf{ERP} como sistema transaccional: qué es, cómo se estructura en módulos por
+        procesos, qué integra y qué no. Vista funcional frente a vista integrada.
+  \item Origen y evolución de los ERP; del ERP intraempresa al ERP extendido entre empresas.
+  \item \textbf{Sistemas SCM}: sus dos componentes, planificación (SCP) y ejecución (SCE).
+  \item SCP: qué problemas resuelve (previsión, planificación de red, plan agregado, programación).
+  \item SCE: \textbf{WMS} (gestión de almacén) y \textbf{TMS} (gestión del transporte); qué decide
+        cada uno.
+  \item Tecnologías de identificación automática: código de barras y RFID; qué aporta cada una y
+        a qué coste.
+  \item \textbf{SRM} y \textbf{CRM}: procesos que soportan, componentes operacional y analítico,
+        funcionalidades.
+  \item Cómo encajan todos: qué sistema da soporte a cada proceso visto en los temas anteriores.
+\end{guion}
