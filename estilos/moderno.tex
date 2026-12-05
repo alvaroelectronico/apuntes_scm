@@ -1,0 +1,30 @@
+% Estilo "moderno": manual universitario actual. KOMA-Script, Libertinus,
+% títulos en palo seco y cajas de color para definiciones, ejemplos y casos.
+\documentclass[11pt,a4paper,oneside,numbers=noenddot,headings=small]{scrbook}
+\input{estilos/_base}
+
+\usepackage{libertinus}             % aporta también los símbolos de amssymb
+\usepackage[a4paper,inner=3cm,outer=3.5cm,top=2.8cm,bottom=3cm]{geometry}
+\usepackage{microtype}
+
+\addtokomafont{disposition}{\sffamily}
+\addtokomafont{chapter}{\fontsize{26}{30}\selectfont}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=1.5\baselineskip]{chapter}
+
+\usepackage[most]{tcolorbox}
+\definecolor{azulrs}{HTML}{1F5673}
+\definecolor{grisrs}{HTML}{E8EDF0}
+
+\newtcolorbox[auto counter,number within=chapter]{definicion}[2][]{%
+  enhanced,breakable,colback=grisrs,colframe=azulrs,coltitle=white,
+  fonttitle=\sffamily\bfseries\small,boxrule=0.8pt,arc=2pt,
+  title={Definición~\thetcbcounter\ifstrempty{#2}{}{. #2}},#1}
+\newtcolorbox[auto counter,number within=chapter]{ejemplo}[2][]{%
+  enhanced,breakable,colback=white,colframe=azulrs!40,
+  fonttitle=\sffamily\bfseries\small,coltitle=azulrs,boxrule=0.6pt,arc=2pt,
+  title={Ejemplo~\thetcbcounter\ifstrempty{#2}{}{. #2}},#1}
+\newtcolorbox[auto counter,number within=chapter]{caso}[2][]{%
+  enhanced,breakable,colback=white,colframe=azulrs,boxrule=0pt,
+  borderline west={2.5pt}{0pt}{azulrs},sharp corners,
+  fonttitle=\sffamily\bfseries\small,coltitle=azulrs,
+  title={Caso~\thetcbcounter\ifstrempty{#2}{}{. #2}},#1}

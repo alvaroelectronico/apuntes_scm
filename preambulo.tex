@@ -1,0 +1,42 @@
+% Preámbulo común: paquetes y macros INDEPENDIENTES del estilo visual.
+% Se carga después del estilo. La codificación, el idioma y amsmath están en
+% estilos/_base.tex porque deben ir antes de los paquetes de fuentes.
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{csquotes}
+
+% hyperref, solo si el estilo no lo ha cargado ya (tufte-book lo hace salvo
+% con la opción nohyper).
+\makeatletter
+\@ifpackageloaded{hyperref}{}{\usepackage[hidelinks]{hyperref}}
+\makeatother
+
+\graphicspath{{figuras/}}
+
+% --- Entorno de guion -------------------------------------------------------
+% Lista escueta de ideas pendientes de desarrollar. Marca de forma visible lo
+% que todavía no está redactado; al desarrollar una sección, se sustituye.
+\newenvironment{guion}
+  {\par\smallskip\noindent\textbf{[guion]}\nopagebreak
+   \begin{itemize}[nosep,leftmargin=1.5em,topsep=2pt]}
+  {\end{itemize}\par\smallskip}
+
+% --- Figuras ---------------------------------------------------------------
+% \figuraRS[ancho]{fichero}{pie}{etiqueta}. Un estilo puede definir su propia
+% versión antes de cargar este preámbulo (tufte, por ejemplo, necesita figure*).
+\makeatletter
+\@ifundefined{figuraRS}{%
+  \newcommand{\figuraRS}[4][0.9]{%
+    \begin{figure}[htbp]%
+      \centering
+      \includegraphics[width=#1\linewidth]{#2}%
+      \caption{#3}%
+      \label{#4}%
+    \end{figure}}%
+}{}
+\makeatother
+
+% --- Notación compartida ----------------------------------------------------
+% (se irá completando a medida que los temas la necesiten)

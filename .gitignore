@@ -1,0 +1,21 @@
+# Auxiliares de LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Salida
+*.pdf
+!figuras/**/*.pdf
+
+# Comparación de estilos
+build/

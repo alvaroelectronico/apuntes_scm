@@ -1,0 +1,525 @@
+% Tema 1. Concepto de red de suministro
+% Fuentes:
+%   - rs_teams/General/tema1_concepto_rs/RS_T1_ConceptoRS.pptx  (guion del capítulo)
+%   - rs_teams/General/tema1_concepto_rs/rotación de activos y C2C.ppt + Tema 1_video 1.mp4
+%   - Chopra & Meindl, cap. 1 "Understanding the Supply Chain"
+%   - recursos_io/supply_chain/areas/scm_general/cash_to_cash_amazon.xlsx (datos del ejemplo 1.4)
+% Figuras: figuras/tema-01/, extraídas del pptx con herramientas/extraer-figuras.py
+% Procedencia de las figuras (verificada contra chopra_6ed.pdf salvo donde se indica):
+%   cycle-view        -> Chopra & Meindl, fig. 1-3
+%   codp              -> Chopra & Meindl, fig. 1-5 (push/pull view)
+%   dell-directa      -> Chopra & Meindl, fig. 1-7 de la 5.ª ed. (crédito del propio pptx;
+%                        en la 6.ª ed. esa figura es la de Ethan Allen)
+%   dell-distribuidor -> Chopra & Meindl, fig. 1-6 (L. L. Bean)
+%   red-cerveza       -> Heizer y Render (2007);  actores-lambert -> Lambert et al. (1998)
+%   logistica-scm     -> Cooper et al. (1997);    scor -> Supply Chain Council
+%   cadena-compleja   -> Airbus
+%   dell-tradicional, dell-merge -> PENDIENTE de identificar la fuente: no llevan crédito en el
+%                        pptx y no están en el capítulo 1 del Chopra. Preguntar a Álvaro.
+%   El resto (red-multiplanta, subsistemas, flujos, niveles-decision, to-order-to-stock,
+%   ciclo-quote-to-cash, qtc-ptp, cash-to-cash) son elaboración propia de la asignatura.
+% Estado: desarrollado.
+
+\chapter{Concepto de red de suministro}
+\label{cap:t01}
+
+Este primer tema construye el vocabulario con el que se trabaja durante toda la asignatura.
+No hay todavía modelos ni cálculos: hay que fijar qué es una red de suministro, quién la forma,
+qué circula por ella, quién decide qué y en qué plazos. Al terminarlo deberías ser capaz de:
+
+\begin{itemize}
+  \item explicar qué es una red de suministro e identificar a sus actores;
+  \item distinguir los tres niveles de decisión (diseño, planificación y operación);
+  \item reconocer los ciclos de negocio de una red —pedido-entrega, \emph{quote-to-cash},
+        \emph{procurement-to-pay}— y el enfoque \emph{cash-to-cash};
+  \item diferenciar los enfoques \emph{to order} y \emph{to stock};
+  \item entender el funcionamiento de una red a través de ejemplos reales.
+\end{itemize}
+
+\section{Qué es una red de suministro}
+\label{sec:t01:concepto}
+
+Coge una lata de cerveza del supermercado. Para que esté ahí, a esa temperatura, a ese precio y
+ese día, ha tenido que intervenir mucha gente: un agricultor que cultivó la cebada, una maltería
+que la transformó, una fábrica que elaboró y envasó la cerveza, un fabricante de latas que a su
+vez compró aluminio a otro, un operador logístico que movió los palés, un distribuidor que los
+almacenó y el propio supermercado. Ninguna de esas organizaciones, por sí sola, es capaz de
+poner la lata en tu mano. Lo que la pone ahí es el conjunto, y ese conjunto es lo que llamamos
+\emph{red de suministro}.
+
+\figuraRS[0.95]{tema-01/red-cerveza}{Red de suministro de una lata de cerveza. Las etiquetas
+S2, S3 y S4 indican proveedores de segundo, tercer y cuarto nivel respecto a la fábrica.
+Adaptado de Heizer y Render (2007).}{fig:t01:cerveza}
+
+La figura~\ref{fig:t01:cerveza} muestra esa red. Fíjate en dos cosas. La primera es que, según
+te alejas del producto final, aparecen proveedores \emph{de los proveedores}: la fábrica compra
+latas, y el fabricante de latas compra aluminio, y así sucesivamente. A estos escalones se les
+llama proveedores de primer, segundo, tercer\ldots{} nivel, y numerarlos siempre es relativo a
+alguien. La segunda es que el dibujo no es una línea: es un árbol que se abre hacia atrás, hacia
+los proveedores, y también hacia delante, hacia los clientes.
+
+Esa es exactamente la razón por la que en esta asignatura se habla de \emph{red} y no de
+\emph{cadena}. El término cadena de suministro (\emph{supply chain}) está muy extendido y lo
+seguiremos usando como sinónimo, pero sugiere una secuencia lineal de eslabones que no se
+corresponde con la realidad: una empresa compra a varios proveedores, vende a varios clientes y
+casi nunca forma parte de una sola cadena.
+
+\subsection{Una definición por capas}
+
+La definición de red de suministro se puede construir añadiendo un matiz cada vez. Empecemos por
+lo más inmediato:
+
+\begin{enumerate}
+  \item Una red de suministro es el conjunto de organizaciones involucradas, de manera directa o
+        indirecta, en la satisfacción de un pedido del cliente-consumidor.
+  \item Es, además, una \textbf{secuencia integrada de procesos}: adquisición de materias primas,
+        transformación en productos o servicios, distribución hasta el consumidor final y
+        recirculación de lo que vuelve; junto con la planificación integrada de todos ellos.
+  \item Esos procesos se materializan en \textbf{flujos coordinados} de materiales, información y
+        dinero, desde los proveedores iniciales hasta los clientes finales.
+  \item Y afecta a \textbf{todas las funciones} de cada organización —desarrollo de producto,
+        marketing, operaciones, distribución, finanzas, servicio al cliente—, no solo a las que
+        llevan «logística» en el nombre.
+\end{enumerate}
+
+Juntando las cuatro capas:
+
+\begin{definicion}{Red de suministro}
+  Red de organizaciones involucradas, directa o indirectamente, en la satisfacción de un pedido
+  del cliente-consumidor, mediante una secuencia integrada de procesos de aprovisionamiento,
+  transformación, distribución y recirculación, y los flujos coordinados de materiales,
+  información y dinero que los acompañan.
+\end{definicion}
+
+Conviene subrayar un punto que suele pasar desapercibido: \textbf{el cliente forma parte de la
+red}, no está fuera de ella esperando. Es quien dispara el pedido que pone todo lo demás en
+marcha y, en muchos sectores, quien ejecuta el último tramo de transporte.
+
+\subsection{Actores y estructura}
+
+Los actores de una red «tipo» son los clientes finales, los minoristas, los distribuidores, los
+fabricantes, los proveedores de los distintos niveles, los transportistas y toda una capa de
+empresas de servicios (operadores logísticos, agentes de aduanas, proveedores de sistemas de
+información, entidades financieras\ldots).
+
+\figuraRS[0.75]{tema-01/actores-lambert}{Estructura de una red de suministro vista desde una
+empresa focal (\emph{OEM}): niveles de proveedores aguas arriba y de clientes aguas abajo.
+Adaptado de Lambert, Cooper y Pagh (1998).}{fig:t01:lambert}
+
+La figura~\ref{fig:t01:lambert} dibuja esa estructura desde el punto de vista de una empresa
+concreta, la \textbf{empresa focal} (en la figura, el \emph{OEM} o fabricante del producto final).
+Aguas arriba se despliegan los niveles de proveedores; aguas abajo, los de clientes. Describir
+una red siempre exige elegir una empresa focal: lo que para una fábrica es «su» proveedor de
+primer nivel, para otra es un cliente.
+
+\figuraRS[0.9]{tema-01/red-multiplanta}{Red de suministro multiplanta: varios proveedores por
+etapa, varias fábricas, varios centros de distribución y muchos puntos de venta.}{fig:t01:multiplanta}
+
+La figura~\ref{fig:t01:multiplanta} añade el otro rasgo característico: en cada etapa hay varias
+instalaciones, y el número de nodos crece enormemente hacia el cliente. Una red real combina las
+dos cosas, profundidad (niveles) y anchura (nodos por nivel), y alcanza tamaños difíciles de
+intuir.
+
+\figuraRS[0.95]{tema-01/cadena-compleja}{Red industrial real: reparto de trabajo y transporte en
+la familia A320 de Airbus. Siete países, tres continentes y operación 24 horas. Fuente:
+Airbus.}{fig:t01:airbus}
+
+El ejemplo de la figura~\ref{fig:t01:airbus} —el montaje de la familia A320 de Airbus— sirve para
+calibrar: secciones de fuselaje, alas y estabilizadores se fabrican en países distintos y viajan
+en aviones de transporte, barcos y camiones hasta las líneas de montaje final. Nada de eso es
+casual; es el resultado de decisiones de diseño de red como las que estudiaremos en los
+temas 5 y 6.
+
+\subsection{Para qué existe la red: el excedente de la cadena}
+
+Si la red es un medio, ¿cuál es el fin? Una respuesta tentadora sería «minimizar costes», pero es
+incompleta: una red baratísima que entregue tarde y mal destruye valor. La respuesta correcta se
+formula en términos de lo que la red genera en conjunto:
+
+\begin{definicion}{Excedente de la red de suministro}
+  Diferencia entre el valor que el producto tiene para el cliente final (lo que está dispuesto a
+  pagar por él) y el coste total en que incurre la red completa para ponérselo a disposición.
+\end{definicion}
+
+Dos consecuencias importantes. La primera: el excedente es \emph{de la red}, no de una empresa;
+cada actor se lleva una parte, pero lo que hay que repartir lo generan entre todos. La segunda,
+que es la idea que vertebra la asignatura: \textbf{en muchos sectores ya no compiten empresas,
+compiten redes de suministro}. Un minorista eficiente con proveedores lentos y caros pierde
+frente a un competidor peor gestionado puertas adentro pero mejor coordinado con los suyos.
+
+\section{Flujos, procesos y alcance de la gestión}
+\label{sec:t01:flujos}
+
+Si la red son organizaciones conectadas, gestionarla es gestionar lo que pasa por esas
+conexiones. De ahí la definición operativa de la disciplina:
+
+\begin{definicion}{Gestión de la red de suministro (SCM)}
+  Gestión de los flujos entre las distintas etapas de la red, y de los procesos de negocio que
+  los generan, con el fin de maximizar el excedente de la red.
+\end{definicion}
+
+\subsection{Los tres flujos}
+
+Por una red de suministro circulan tres flujos primarios:
+
+\begin{itemize}
+  \item \textbf{Materiales}: materias primas, componentes, productos semielaborados, productos
+        terminados y también productos que vuelven para ser reparados, reutilizados o reciclados.
+  \item \textbf{Información}: fundamentalmente pedidos, pero también previsiones de demanda,
+        confirmaciones, avisos de expedición, seguimiento de envíos, niveles de inventario\ldots
+  \item \textbf{Financiero}: sobre todo pagos, y además créditos, condiciones de aplazamiento y
+        garantías.
+\end{itemize}
+
+\figuraRS[0.6]{tema-01/flujos}{Flujos primarios en una red de suministro y sentido en que
+circulan.}{fig:t01:flujos}
+
+El sentido de cada flujo no es el mismo, y esto importa (figura~\ref{fig:t01:flujos}). Los
+materiales avanzan predominantemente del proveedor al cliente, y el dinero recorre el camino
+inverso. La información viaja en ambos sentidos: los pedidos van del cliente al proveedor, y la
+confirmación, el seguimiento y la facturación vuelven. Además existe un flujo inverso de
+materiales —devoluciones, envases, productos al final de su vida— cuya importancia no deja de
+crecer.
+
+\subsection{Subsistemas: la red vista desde una empresa}
+
+Situados de nuevo en una empresa focal, los procesos de la red se agrupan en tres bloques
+(figura~\ref{fig:t01:subsistemas}):
+
+\begin{itemize}
+  \item \textbf{Aprovisionamiento} (\emph{inbound flows}): todo lo que ocurre entre los
+        proveedores y la entrada de la fábrica.
+  \item \textbf{Producción y logística interna}: transformación y movimiento de materiales dentro
+        de la empresa.
+  \item \textbf{Distribución física} (\emph{outbound flows}): desde la salida de fábrica hasta el
+        cliente.
+\end{itemize}
+
+\figuraRS[0.9]{tema-01/subsistemas}{Subsistemas de una red de suministro desde una empresa focal,
+y relación entre logística directa, logística inversa y redes de bucle
+cerrado.}{fig:t01:subsistemas}
+
+Los tres juntos forman la \textbf{logística directa} (\emph{forward logistics}). El camino de
+vuelta —devoluciones, retirada de envases, recuperación de productos usados— es la
+\textbf{logística inversa} (\emph{reverse logistics}). Cuando una red se diseña para que el
+material recuperado vuelva a entrar en el proceso productivo, se habla de \textbf{red de bucle
+cerrado} (\emph{closed-loop supply chain}), un concepto que retomaremos al hablar de
+sostenibilidad.
+
+\subsection{Logística y SCM: dos alcances distintos}
+
+Los términos «logística» y «gestión de la red de suministro» se usan con frecuencia como
+sinónimos, pero no lo son. La distinción clásica es la de Cooper, Lambert y Pagh (1997):
+
+\begin{quote}
+  La logística implica la gestión del flujo de los productos físicos y los servicios, el flujo
+  financiero y el de información desde el punto de origen al de consumo, mientras que la SCM
+  conlleva \emph{además} la gestión de los procesos clave de negocio desde el proveedor hasta el
+  cliente.
+\end{quote}
+
+\figuraRS[0.95]{tema-01/logistica-scm}{Procesos de negocio que atraviesan funciones y empresas a
+lo largo de la red. Adaptado de Cooper, Lambert y Pagh (1997).}{fig:t01:cooper}
+
+La figura~\ref{fig:t01:cooper} lo representa. Los dos flujos horizontales —producto e
+información— atraviesan toda la red. Lo que la SCM añade es la capa inferior: procesos de negocio
+que no pertenecen a ninguna función ni a ninguna empresa en exclusiva, sino que las cruzan todas
+de punta a punta: gestión de la relación con el cliente, del servicio al cliente, de la demanda,
+de las entregas, del flujo de producción, del aprovisionamiento, del desarrollo del producto y de
+los retornos. Gestionar la red es, sobre todo, hacer que esos procesos funcionen por encima de
+las fronteras departamentales y societarias. Esa es también la razón por la que la asignatura
+dedica un tema entero a la coordinación.
+
+\subsection{Un lenguaje común: el modelo SCOR}
+
+Si cada empresa llama de una forma distinta a lo mismo, coordinarse es imposible. El modelo
+\textbf{SCOR} (\emph{Supply Chain Operations Reference}) propone un vocabulario normalizado que
+descompone cualquier red en cinco procesos: \emph{plan} (planificar), \emph{source}
+(aprovisionar), \emph{make} (fabricar), \emph{deliver} (entregar) y \emph{return} (retornar).
+
+\figuraRS[0.95]{tema-01/scor}{Modelo SCOR: los mismos cinco procesos se repiten en cada
+organización de la red. Fuente: Supply Chain Council.}{fig:t01:scor}
+
+Su virtud, visible en la figura~\ref{fig:t01:scor}, es que el mismo esquema se repite en cada
+organización y encaja con el de la siguiente: el \emph{deliver} de tu proveedor se acopla con tu
+\emph{source}. Eso permite describir una red completa, comparar empresas y medir con indicadores
+homogéneos.
+
+\section{Niveles de decisión}
+\label{sec:t01:decisiones}
+
+Las decisiones que se toman en una red de suministro no son todas de la misma naturaleza. Decidir
+dónde construir una fábrica y decidir en qué camión va un pedido son problemas distintos en
+horizonte, en dinero comprometido y en consecuencias. Se clasifican en tres niveles.
+
+\figuraRS[0.75]{tema-01/niveles-decision}{Los tres niveles de decisión y los ejes que los
+diferencian.}{fig:t01:niveles}
+
+\begin{description}
+  \item[Diseño o estrategia.] Cómo estructurar la red durante los próximos años: qué productos
+        fabricar, con qué tecnologías, cuánta capacidad instalar y dónde, qué instalaciones abrir
+        o cerrar, qué modos de transporte usar, qué sistemas de información implantar. Son
+        decisiones caras, infrecuentes y muy difíciles de revertir.
+  \item[Planificación.] Qué políticas seguir a corto y medio plazo con la red ya construida: qué
+        mercados servir y desde qué planta o centro, qué políticas de inventario y de compras
+        aplicar, cuándo y con qué intensidad hacer promociones. El horizonte típico va del
+        trimestre al año.
+  \item[Operación.] Cómo ejecutar el día a día cuando la configuración y las políticas ya están
+        fijadas: preparar y agrupar pedidos, asignarlos a producción, construir las rutas de
+        reparto, lanzar reposiciones, medir resultados y corregir desviaciones. El horizonte es la
+        semana o el día, y el objeto de decisión ya no es un tipo de producto sino el pedido
+        concreto de un cliente concreto.
+\end{description}
+
+La figura~\ref{fig:t01:niveles} ordena los tres niveles según cuatro ejes que se mueven a la vez.
+Al subir hacia las decisiones estratégicas crecen el horizonte temporal y el coste unitario
+comprometido; al bajar hacia las operativas crecen la frecuencia con que se toman y la facilidad
+para revertirlas. El cuadro~\ref{tab:t01:niveles} lo resume.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Características de los tres niveles de decisión.}
+  \label{tab:t01:niveles}
+  \begin{tabular}{llll}
+    \toprule
+                        & \textbf{Diseño}      & \textbf{Planificación} & \textbf{Operación} \\
+    \midrule
+    Horizonte           & Años                 & Meses                  & Días o semanas \\
+    Frecuencia          & Muy baja             & Media                  & Continua \\
+    Reversibilidad      & Muy baja             & Media                  & Alta \\
+    Objeto de decisión  & Instalaciones, red   & Familias de productos  & Pedidos concretos \\
+    Incertidumbre       & Alta                 & Media                  & Baja \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Hay una consecuencia práctica que conviene tener presente desde el principio: \textbf{las
+decisiones de un nivel acotan las del siguiente}. Una red mal diseñada no se arregla planificando
+bien, y una mala planificación no se compensa con heroicidades en la operación diaria. Buena parte
+de la asignatura consiste en estudiar cada nivel con sus herramientas propias: previsión y gestión
+de stocks y planificación agregada en el nivel táctico (temas~2 a~4), localización y diseño de
+redes de distribución en el estratégico (temas~5 y~6), y coordinación entre actores como problema
+transversal (tema~8).
+
+\section{Enfoque de procesos: ciclos y punto de desacoplo}
+\label{sec:t01:procesos}
+
+Hay dos maneras complementarias de mirar los procesos de una red. La primera los agrupa por
+\emph{dónde} ocurren; la segunda, por \emph{qué los dispara}.
+
+\subsection{El enfoque de ciclo}
+
+En el \textbf{enfoque de ciclo} (\emph{cycle view}), los procesos de la red se dividen en ciclos,
+y cada ciclo se ejecuta en la interfaz entre dos etapas sucesivas. En una red con cliente,
+minorista, distribuidor, fabricante y proveedor hay cuatro:
+
+\begin{enumerate}
+  \item ciclo de \textbf{pedido del cliente}, entre el cliente y el minorista;
+  \item ciclo de \textbf{reaprovisionamiento}, entre el minorista y el distribuidor;
+  \item ciclo de \textbf{fabricación}, entre el distribuidor y el fabricante;
+  \item ciclo de \textbf{aprovisionamiento}, entre el fabricante y sus proveedores.
+\end{enumerate}
+
+\figuraRS[0.45]{tema-01/cycle-view}{Los cuatro ciclos de una red de suministro, cada uno en la
+interfaz entre dos etapas. Adaptado de Chopra y Meindl, figura~1-3, \emph{Supply Chain
+Process Cycles}.}{fig:t01:ciclos}
+
+La utilidad del esquema de la figura~\ref{fig:t01:ciclos} está en que los cuatro ciclos tienen la
+misma estructura: alguien pide, alguien sirve, el material se mueve y el dinero vuelve. Eso
+permite estudiar un ciclo cualquiera con las mismas herramientas y, sobre todo, identificar con
+precisión quién decide qué en cada interfaz. No todas las redes tienen los cuatro ciclos: si el
+fabricante vende directamente al cliente final, como veremos en el caso de Dell, algunos
+desaparecen.
+
+Asociado a cada ciclo está el concepto más importante de este apartado:
+
+\begin{definicion}{Lead time (plazo de entrega)}
+  Tiempo que transcurre entre el inicio y la finalización de un proceso; en particular, entre que
+  se lanza un pedido o una orden de fabricación y que el material está disponible.
+\end{definicion}
+
+El \emph{lead time} no es un dato del problema que haya que sufrir, sino una variable de diseño:
+acortarlo permite trabajar con menos inventario y responder mejor a la demanda, y conseguirlo es
+el objetivo de buena parte de las decisiones que estudiaremos.
+
+\subsection{To order y to stock: el punto de desacoplo}
+
+La segunda clasificación atiende a qué dispara cada proceso. Un proceso es \textbf{to order} si se
+ejecuta en respuesta a un pedido real de un cliente, y \textbf{to stock} si se ejecuta en previsión
+de pedidos que todavía no existen, contra un pronóstico de demanda.
+
+La diferencia es económica. Trabajar \emph{to order} evita fabricar lo que nadie quiere, pero
+obliga al cliente a esperar todo el tiempo de proceso. Trabajar \emph{to stock} entrega de
+inmediato, pero exige inmovilizar inventario y arriesgarse a acertar o no con la previsión. Toda
+red real combina ambos, y la pregunta relevante es dónde está la frontera:
+
+\begin{definicion}{CODP (\emph{Customer Order Decoupling Point})}
+  Punto de la secuencia de procesos en el que el pedido real del cliente se encuentra con lo que
+  se ha hecho contra previsión. Aguas arriba del CODP se trabaja \emph{to stock}; aguas abajo,
+  \emph{to order}.
+\end{definicion}
+
+\figuraRS[0.85]{tema-01/codp}{El punto de desacoplo separa los procesos que se ejecutan contra
+previsión de los que responden a un pedido real. Adaptado de Chopra y Meindl,
+figura~1-5, \emph{Push/Pull View of the Supply Chain}: lo que allí son procesos \emph{push} y
+\emph{pull} son aquí los procesos \emph{to stock} y \emph{to order}.}{fig:t01:codp}
+
+La posición del CODP (figura~\ref{fig:t01:codp}) da nombre a las cuatro estrategias clásicas, que
+la figura~\ref{fig:t01:mts} recoge sobre la secuencia diseño–aprovisionamiento–fabricación–montaje:
+
+\figuraRS[0.95]{tema-01/to-order-to-stock}{Estrategias MTS, ATO, MTO y ETO según la posición del
+punto de desacoplo.}{fig:t01:mts}
+
+\begin{description}
+  \item[MTS (\emph{Make To Stock}).] Todo se hace contra previsión y el cliente se lleva un
+        producto terminado del almacén. Plazo de entrega mínimo, variedad limitada, inventario de
+        producto acabado elevado. Es el caso del gran consumo.
+  \item[ATO (\emph{Assembly To Order}).] Los componentes se fabrican contra previsión y el montaje
+        final espera al pedido. Permite mucha variedad con un inventario de componentes moderado.
+  \item[MTO (\emph{Make To Order}).] Solo las materias primas y componentes básicos se compran
+        contra previsión; la fabricación arranca con el pedido.
+  \item[ETO (\emph{Engineer To Order}).] Incluso el diseño se hace para el pedido. Plazos largos,
+        producto único, prácticamente sin inventario especulativo. Es el caso de la obra civil o
+        de los bienes de equipo a medida.
+\end{description}
+
+Mover el CODP aguas arriba o aguas abajo no es una decisión menor: cambia a la vez el plazo que
+percibe el cliente, el volumen y el tipo de inventario, la variedad que la empresa puede ofrecer y
+el riesgo que asume. Es, en el fondo, la decisión estratégica central del diseño de una red.
+
+\section{Dell: una red que se diseña y se rediseña}
+\label{sec:t01:dell}
+
+\begin{caso}{Dell, de la venta directa al canal minorista}
+  Dell construyó en los años noventa una ventaja competitiva basada en vender ordenadores
+  directamente al cliente final y montarlos bajo pedido.
+\end{caso}
+
+La primera decisión fue eliminar etapas: sin distribuidores ni minoristas, la red de Dell tiene
+menos ciclos que la de sus competidores (figura~\ref{fig:t01:delldirecta}). El cliente configuraba
+su equipo, el pedido entraba directamente en la fábrica y el montaje final arrancaba entonces: una
+estrategia \emph{assembly to order} de manual.
+
+\figuraRS[0.85]{tema-01/dell-directa}{Red de Dell con venta directa: el pedido del cliente penetra
+hasta la fabricación. Adaptado de Chopra y Meindl, figura~1-7 de la 5.ª edición (en la 6.ª, la
+misma figura ilustra el caso de Ethan Allen).}{fig:t01:delldirecta}
+
+La segunda decisión fue logística. En el modelo tradicional (figura~\ref{fig:t01:delltrad}), los
+componentes que llegan de distintos orígenes —un monitor de Taiwán, una CPU de Texas— se almacenan
+juntos en un almacén central, que mantiene inventario de todo y desde el que se expide el producto
+completo.
+
+\figuraRS[0.85]{tema-01/dell-tradicional}{Enfoque tradicional: un almacén central consolida los
+componentes y mantiene inventario de todos ellos.}{fig:t01:delltrad}
+
+Dell lo sustituyó por una estrategia de \emph{merge-in-transit} (figura~\ref{fig:t01:dellmerge}):
+los componentes no se juntan en un almacén propio sino en un centro de un operador logístico
+cercano al cliente, y solo cuando el pedido ya existe. Es un ejemplo de \emph{aplazamiento}
+(\emph{postponement}) logístico: retrasar la operación que concreta el producto final hasta el
+último momento posible, para no inmovilizar inventario de producto configurado.
+
+\figuraRS[0.85]{tema-01/dell-merge}{\emph{Merge-in-transit}: la consolidación se hace en tránsito,
+en un centro del operador logístico próximo al cliente.}{fig:t01:dellmerge}
+
+Lo interesante del caso es el final. A partir de mediados de los 2000 el modelo dejó de funcionar
+tan bien, y no porque Dell lo ejecutara peor, sino porque cambió lo que el cliente valoraba: la
+personalización pasó a importar menos, unas pocas configuraciones estándar cubrían las necesidades
+de la mayoría, y los portátiles se abarataron hasta que el coste de transporte dejó de ser
+despreciable frente al del producto. En 2007 Dell abrió el canal minorista
+(figura~\ref{fig:t01:delldistrib}), reintroduciendo las etapas que había eliminado y desplazando
+el punto de desacoplo hacia el cliente.
+
+\figuraRS[0.85]{tema-01/dell-distribuidor}{Dell con canal minorista: reaparecen las etapas de
+distribución y el producto se sirve desde stock. Adaptado de Chopra y Meindl, figura~1-6,
+\emph{Push/Pull Processes for the L.\,L.\,Bean Supply Chain}.}{fig:t01:delldistrib}
+
+La lección es general y conviene retenerla: \textbf{no existe una configuración de red buena en
+abstracto}. Una red es buena si encaja con lo que sus clientes valoran, y por tanto caduca cuando
+eso cambia. El tema~7 formaliza esta idea bajo el nombre de ajuste estratégico.
+
+\section{Ciclos de negocio y perspectiva financiera}
+\label{sec:t01:ciclos}
+
+Los ciclos de la sección~\ref{sec:t01:procesos} describen el movimiento del material. Vistos desde
+el negocio, esos mismos procesos se agrupan en ciclos algo más amplios, que incorporan lo
+comercial y lo financiero.
+
+\subsection{Del pedido-entrega al quote-to-cash}
+
+El \textbf{ciclo pedido-entrega} abarca desde que el cliente emite el pedido hasta que el producto
+se entrega y se firma la recepción (\emph{POD}, \emph{proof of delivery}): captación del pedido,
+registro, tratamiento, fabricación, almacenaje, preparación, transporte y entrega.
+
+\figuraRS[0.85]{tema-01/ciclo-quote-to-cash}{Del ciclo pedido-entrega al ciclo
+\emph{quote-to-cash}.}{fig:t01:qtc}
+
+El ciclo \textbf{\emph{quote-to-cash}} (QtC) lo envuelve por los dos extremos
+(figura~\ref{fig:t01:qtc}): por delante añade la oferta comercial y la negociación de las
+condiciones —precios, niveles de servicio, plazos—; por detrás, la facturación y el cobro. La
+pregunta que responde es: \emph{¿cuánto tardamos en convertir una oferta comercial en dinero en
+caja?}
+
+Aguas arriba existe el ciclo simétrico, el \textbf{\emph{procurement-to-pay}} (PtP): desde que se
+detecta una necesidad hasta que se obtienen los recursos y se paga por ellos.
+
+\figuraRS[0.7]{tema-01/qtc-ptp}{Los ciclos \emph{quote-to-cash} y \emph{procurement-to-pay} tienen
+sentidos opuestos.}{fig:t01:qtcptp}
+
+Como muestra la figura~\ref{fig:t01:qtcptp}, los dos ciclos recorren la red en sentidos opuestos:
+uno termina con dinero entrando y el otro con dinero saliendo.
+
+\subsection{El enfoque cash-to-cash}
+
+Poner los dos ciclos uno frente al otro lleva a la pregunta financiera clave de la gestión de
+redes de suministro: \emph{¿cuánto tiempo pasa desde que pagamos a nuestros proveedores hasta que
+cobramos de nuestros clientes?} Ese intervalo es el ciclo \textbf{\emph{cash-to-cash}} (C2C).
+
+\figuraRS[0.7]{tema-01/cash-to-cash}{El enfoque \emph{cash-to-cash} mide el tiempo que el dinero
+permanece inmovilizado en la red.}{fig:t01:c2c}
+
+Se calcula a partir de tres magnitudes:
+\[
+  \text{C2C} = \underbrace{\text{días de inventario}}_{\text{lo que tarda en venderse}}
+             + \underbrace{\text{días de cobro}}_{\text{lo que tardan en pagarnos}}
+             - \underbrace{\text{días de pago}}_{\text{lo que tardamos en pagar}}
+\]
+
+Cada sumando es una palanca distinta, y las tres son decisiones de gestión de la red: reducir el
+inventario (temas~2 y~3), acelerar el cobro (condiciones comerciales y ciclo QtC) o negociar
+plazos de pago más largos (ciclo PtP). Un C2C alto significa que la empresa está financiando la
+operación de su red con su propio dinero; reducirlo libera caja sin vender una unidad más.
+
+Un C2C \emph{negativo} significa que la empresa cobra de sus clientes antes de pagar a sus
+proveedores: es la red de suministro la que financia a la empresa, y no al revés.
+
+\begin{ejemplo}{El cash-to-cash de Amazon}
+  Con los estados financieros de Amazon de 2010, y expresando las tres magnitudes en semanas:
+  inventario, 6{,}3 semanas; cobro a clientes, 2{,}7 semanas; pago a proveedores, 20{,}3 semanas.
+  El ciclo \emph{cash-to-cash} resulta
+  \[
+    6{,}3 + 2{,}7 - 20{,}3 = -11{,}3 \text{ semanas.}
+  \]
+  Amazon cobra de sus clientes casi once semanas antes de pagar a sus proveedores. Ese dinero
+  —que no es suyo— financia su crecimiento sin coste financiero. No es un truco contable: es el
+  resultado de vender contra pedido al consumidor final, rotar el inventario deprisa y negociar
+  plazos de pago largos; es decir, de cómo está diseñada y gestionada su red de suministro.
+\end{ejemplo}
+
+La conclusión con la que conviene cerrar el tema es que una red de suministro no se evalúa solo en
+términos de servicio o de coste operativo. Las decisiones sobre inventarios, plazos, localización
+o relaciones con proveedores acaban apareciendo en el balance, y esa es la razón por la que la
+gestión de la red de suministro es un asunto de dirección general y no solo del departamento de
+logística.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~1, «Understanding the Supply Chain».
+  \item Lambert, D. M., Cooper, M. C. y Pagh, J. D. (1998). «Supply Chain Management:
+        Implementation Issues and Research Opportunities». \emph{The International Journal of
+        Logistics Management}, 9(2), 1--19.
+  \item Cooper, M. C., Lambert, D. M. y Pagh, J. D. (1997). «Supply Chain Management: More than a
+        New Name for Logistics». \emph{The International Journal of Logistics Management}, 8(1),
+        1--14.
+\end{itemize}

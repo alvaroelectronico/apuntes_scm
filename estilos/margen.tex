@@ -1,0 +1,27 @@
+% Estilo "margen": tipo Tufte. Columna de texto estrecha y margen ancho para
+% notas (\sidenote), figuras y apostillas. Muy legible; poco sitio para tablas.
+\documentclass[11pt,justified,nobib,nohyper]{tufte-book}  % nohyper: hyperref lo carga preambulo.tex
+\input{estilos/_base}
+
+\usepackage{amssymb}
+\usepackage{microtype}
+
+\newenvironment{definicion}[1]
+  {\par\medskip\noindent\textbf{Definición: #1.}\quad\itshape\ignorespaces}
+  {\par\medskip}
+\newenvironment{ejemplo}[1]
+  {\par\medskip\noindent\textbf{Ejemplo: #1.}\quad\ignorespaces}
+  {\par\medskip}
+\newenvironment{caso}[1]
+  {\par\medskip\begin{fullwidth}\noindent\textbf{Caso: #1.}\quad\ignorespaces}
+  {\par\end{fullwidth}\medskip}
+
+% En tufte-book una `figure` normal va al margen: para los esquemas de los
+% apuntes se quiere el ancho completo del bloque de texto más el margen.
+\newcommand{\figuraRS}[4][0.9]{%
+  \begin{figure*}[htbp]%
+    \centering
+    \includegraphics[width=#1\linewidth]{#2}%
+    \caption{#3}%
+    \label{#4}%
+  \end{figure*}}

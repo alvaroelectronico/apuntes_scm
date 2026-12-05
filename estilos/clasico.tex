@@ -1,0 +1,29 @@
+% Estilo "clasico": libro de texto sobrio, tipografía con serifa tipo Times.
+% Capítulos discretos, sin color; definiciones y ejemplos como teoremas.
+\documentclass[11pt,a4paper,oneside]{book}
+\input{estilos/_base}
+
+\usepackage{amsthm}                 % antes de newtxmath (conflicto \openbox)
+\usepackage{newtxtext,newtxmath}    % aporta también los símbolos de amssymb
+\usepackage[a4paper,inner=3.2cm,outer=3.2cm,top=3cm,bottom=3.2cm]{geometry}
+\usepackage{microtype}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\scshape}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}{10pt}
+  {\Huge\normalfont}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\newtheoremstyle{librodetexto}{\topsep}{\topsep}{}{0pt}{\bfseries}{.}{.5em}{}
+\theoremstyle{librodetexto}
+
+% Los tres entornos semánticos, con la misma interfaz que en el resto de
+% estilos: un argumento obligatorio con el título.
+\newtheorem{definicion@}{Definición}[chapter]
+\newtheorem{ejemplo@}{Ejemplo}[chapter]
+\newtheorem{caso@}{Caso}[chapter]
+\newenvironment{definicion}[1]{\begin{definicion@}[#1]}{\end{definicion@}}
+\newenvironment{ejemplo}[1]{\begin{ejemplo@}[#1]}{\end{ejemplo@}}
+\newenvironment{caso}[1]{\begin{caso@}[#1]}{\end{caso@}}

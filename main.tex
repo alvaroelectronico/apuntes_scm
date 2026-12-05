@@ -1,0 +1,29 @@
+% Apuntes de Redes de Suministro (Supply Chain Management)
+% Máster en Ingeniería Industrial - ETSII-UPM
+%
+% Compilación:  latexmk -pdf main.tex
+% Un solo tema: descomentar el \includeonly correspondiente.
+
+% --- Estilo activo ----------------------------------------------------------
+% Estilo por defecto; ./compilar-estilos.sh lo sobreescribe sin tocar este fichero.
+% Disponibles en estilos/: clasico | moderno | margen
+\providecommand{\estilo}{clasico}
+\input{estilos/\estilo}
+% ----------------------------------------------------------------------------
+
+\input{preambulo}
+
+% \includeonly{temas/tema-01-concepto}
+
+\title{Redes de Suministro\\large Apuntes de la asignatura}
+\author{Álvaro García Sánchez}
+\date{Máster en Ingeniería Industrial --- ETSII-UPM}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\include{temas/tema-01-concepto}
+
+\end{document}
