@@ -1,0 +1,52 @@
+% Descomposición del coste total de una red de distribución en función del
+% número de centros. Arriba, el coste total: hereda de la partida de
+% instalaciones los saltos en diente de sierra —dentro de cada tramo el coste
+% baja, y al abrir un centro más pega un salto— y tiene forma de U. Va en su
+% propia banda, con escala distinta de la de las partidas.
+% Redibujo propio de Christopher (2011), "The total costs of a distribution
+% network".
+\input{figuras/_tikz-base}
+
+% Envolvente del coste total y caída dentro de cada tramo de capacidad.
+\def\envolvente{4.60 + 0.085*(\x-2.2)*(\x-2.2)}
+
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (7.0,0);
+  \draw[eje] (0,0) -- (0,6.5);
+
+  % --- Coste total, en su propia banda --------------------------------------
+  \draw[curva, domain=0.3:1.3] plot (\x, {\envolvente - 0.30*(\x-0.3)/1.0});
+  \draw[curva, domain=1.3:2.4] plot (\x, {\envolvente - 0.30*(\x-1.3)/1.1});
+  \draw[curva, domain=2.4:3.5] plot (\x, {\envolvente - 0.30*(\x-2.4)/1.1});
+  \draw[curva, domain=3.5:4.6] plot (\x, {\envolvente - 0.30*(\x-3.5)/1.1});
+  \draw[curva, domain=4.6:5.5] plot (\x, {\envolvente - 0.30*(\x-4.6)/0.9});
+  \draw[curva, domain=5.5:6.5] plot (\x, {\envolvente - 0.30*(\x-5.5)/1.0});
+
+  % --- Partidas -------------------------------------------------------------
+  \draw[curvaalt, domain=0.3:6.5] plot (\x, {3.80*exp(-\x/2.0)+0.32});  % reparto
+  \draw[curvaalt, domain=0.3:6.5] plot (\x, {1.90*(1-exp(-\x/2.6))});   % entrada
+  \draw[curvaalt, domain=0.3:6.5] plot (\x, {1.30*(1-exp(-\x/2.8))});   % inventario
+  \draw[curvaalt, domain=0.3:6.5] plot (\x, {0.29*(1-exp(-\x/2.6))});   % pedidos
+  \draw[curvaalt]                                                       % instalaciones
+    (0.3,0.200) -- (1.3,0.200) -- (1.3,0.468) -- (2.4,0.468) -- (2.4,0.736) --
+    (3.5,0.736) -- (3.5,1.004) -- (4.6,1.004) -- (4.6,1.272) -- (5.5,1.272) --
+    (5.5,1.540) -- (6.5,1.540);
+
+  % --- Rótulos, con línea de guía desde el final de cada curva --------------
+  \node[rotulo, anchor=west] at (6.72,5.87) {Coste total};
+  \foreach \fin/\rot/\texto in {%
+      1.740/2.45/{Transporte de entrada},
+      1.540/1.85/{Instalaciones},
+      1.170/1.25/{Inventario},
+      0.470/0.62/{Reparto a clientes},
+      0.266/0.08/{Procesamiento de pedidos}}
+    {
+      \draw[line width=0.3pt] (6.55,\fin) -- (6.69,\rot);
+      \node[rotulo, anchor=west] at (6.72,\rot) {\texto};
+    }
+
+  \node[rotulo, anchor=south west] at (-0.1,6.6) {Coste};
+  \node[rotulo, anchor=north] at (3.2,-0.15) {Número de centros de distribución};
+\end{tikzpicture}
+\end{document}

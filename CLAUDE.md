@@ -156,6 +156,33 @@ un poco más, para quitar restos que la propia forma arrastra (p. ej. una banda 
 dentro de una imagen). Los PDF resultantes **sí se versionan** (`figuras/` está exceptuada en
 `.gitignore`): son el único rastro del pptx dentro del repositorio.
 
+#### Figuras dibujadas en TikZ
+
+Las figuras que son un esquema o una curva cualitativa —no una foto ni una captura— se dibujan en
+TikZ en vez de traerlas del pptx: así salen vectoriales de verdad, con los rótulos en español y
+legibles a cualquier tamaño. La fuente de cada una es un documento `standalone` en
+`figuras/<tema>/tikz/<nombre>.tex` que empieza por `\input{figuras/_tikz-base}` (preámbulo común:
+tipografía de palo seco y los estilos `eje`, `curva`, `curvaalt` y `rotulo`). Se compilan con
+
+```bash
+python -I herramientas/compilar-tikz.py tema-06            # todas las del tema
+python -I herramientas/compilar-tikz.py tema-06 <nombre>   # solo una
+```
+
+y el PDF queda en `figuras/<tema>/<nombre>.pdf`, junto a las extraídas del pptx. Una figura está
+en un sitio **o** en el otro: si se redibuja en TikZ, hay que darla de baja del diccionario `TEMAS`
+de `extraer-figuras.py`, o la siguiente extracción la pisará.
+
+Conviene que el tamaño natural del dibujo y el ancho con que se inserta coincidan, para que los
+rótulos salgan al tamaño previsto: el ancho del texto es de unos 415 pt, así que un dibujo de
+196 pt se inserta con `\figuraRS[0.47]{...}`.
+
+Un aviso de `pgf`: su aritmética no pasa de 16\,384, de modo que una potencia alta (`pow(\x,6)`)
+desborda con «Dimension too large» aunque el resultado final sea pequeño. Hay que reescribir la
+expresión con exponenciales o con factores más pequeños.
+
+#### Insertar figuras en el texto
+
 En el texto se insertan con `\figuraRS[ancho]{tema-01/nombre}{pie}{etiqueta}`, nunca con un
 `figure` a mano: cada estilo define su propia versión de la macro (tufte, por ejemplo, necesita
 `figure*` para que la figura no se vaya al margen).

@@ -5,13 +5,17 @@
 %     in a Supply Chain" (los dos recursos que el propio pptx declara en la diapositiva 4)
 %   - Christopher, M. (2011). Logistics and Supply Chain Management, 4.ª ed. (costes totales)
 %   - OTLE (transportes.gob.es): modos de transporte internacional de mercancías, 2007-2023
-% Figuras: figuras/tema-06/, extraídas del pptx con herramientas/extraer-figuras.py
+% Figuras: figuras/tema-06/. Las de las opciones de red salen del pptx con
+%   herramientas/extraer-figuras.py; las cinco curvas de compromisos están
+%   redibujadas en TikZ (fuente en figuras/tema-06/tikz/, se compilan con
+%   herramientas/compilar-tikz.py).
 % Procedencia de las figuras (verificada contra chopra_6ed.pdf salvo donde se indica):
-%   inventario-instalaciones -> Chopra & Meindl, fig. 4-2
-%   transporte-instalaciones -> Chopra & Meindl, fig. 4-3
-%   coste-instalaciones      -> Chopra & Meindl, fig. 4-4
-%   tiempo-respuesta         -> Chopra & Meindl, fig. 4-1
-%   coste-nivel-servicio     -> Chopra & Meindl, fig. 4-5
+%   inventario-instalaciones -> TikZ, a partir de Chopra & Meindl, fig. 4-2
+%   transporte-instalaciones -> TikZ, a partir de Chopra & Meindl, fig. 4-3, añadiendo la
+%                               descomposición en entrada y salida que el pptx explica en texto
+%   coste-instalaciones      -> TikZ, a partir de Chopra & Meindl, fig. 4-4
+%   tiempo-respuesta         -> TikZ, a partir de Chopra & Meindl, fig. 4-1
+%   coste-nivel-servicio     -> TikZ, a partir de Chopra & Meindl, fig. 4-5
 %   envio-directo            -> Chopra & Meindl, fig. 14-2
 %   milk-runs                -> Chopra & Meindl, fig. 14-3
 %   cd-almacenaje            -> Chopra & Meindl, fig. 14-4
@@ -19,7 +23,8 @@
 %   merge-in-transit         -> Chopra & Meindl, fig. 4-7 "In-Transit Merge Network" en la 6.ª ed.
 %                               (el pptx la acredita como "figura 14-7", numeración de otra
 %                                edición; el contenido corresponde al capítulo 4)
-%   costes-totales           -> Christopher (2011), "The total costs of a distribution network"
+%   costes-totales           -> TikZ, a partir de Christopher (2011), "The total costs of a
+%                               distribution network"
 %   cross-docking            -> ediacademy.com/blog/edi-cross-dock (crédito del propio pptx)
 %   puerto-seco              -> Papeles de Economía Española n.º 131 (2012), gráfico 1
 %   evolucion-modos          -> OTLE, Ministerio de Transportes y Movilidad Sostenible
@@ -318,8 +323,8 @@ vamos a ver de uno en uno y después los sumaremos.
 
 \subsection{Efecto sobre el inventario}
 
-\figuraRS[0.6]{tema-06/inventario-instalaciones}{El inventario necesario crece con el número de
-instalaciones, y lo hace cada vez más despacio. Adaptado de Chopra y Meindl,
+\figuraRS[0.47]{tema-06/inventario-instalaciones}{El inventario necesario crece con el número de
+instalaciones, y lo hace cada vez más despacio. Elaboración propia a partir de Chopra y Meindl,
 figura~4-2.}{fig:t06:inventario}
 
 El inventario \textbf{crece} con el número de instalaciones (figura~\ref{fig:t06:inventario}). La
@@ -391,22 +396,24 @@ El coste por unidad del tramo de salida es casi siempre mayor que el de entrada,
 porque los lotes son más pequeños: un almacén de Amazon recibe camiones completos de libros y
 expide paquetes de dos o tres unidades.
 
-\figuraRS[0.6]{tema-06/transporte-instalaciones}{El coste total de transporte primero disminuye y
-después aumenta con el número de instalaciones. Adaptado de Chopra y Meindl,
-figura~4-3.}{fig:t06:transporte}
+\figuraRS[0.51]{tema-06/transporte-instalaciones}{El coste total de transporte primero disminuye y
+después aumenta con el número de instalaciones, porque sus dos tramos se mueven en sentidos
+opuestos. Elaboración propia a partir de Chopra y Meindl, figura~4-3.}{fig:t06:transporte}
 
 Al aumentar el número de instalaciones, cada una queda más cerca de sus clientes, de modo que la
 distancia media de salida se acorta y el \textbf{coste de salida disminuye}. El coste de entrada,
 en cambio, se mantiene aproximadamente constante mientras se sigan enviando cargas completas a
 cada instalación; en cuanto hay tantas instalaciones que ya no se llena un camión para cada una,
-se pierden las economías de escala y el \textbf{coste de entrada se dispara}. La suma de ambos
-tiene la forma de la figura~\ref{fig:t06:transporte}: cae al principio, alcanza un mínimo y vuelve
-a subir.
+se pierden las economías de escala y el \textbf{coste de entrada se dispara}. En la
+figura~\ref{fig:t06:transporte} se ven las dos curvas de trazo discontinuo moviéndose en sentidos
+opuestos, y la suma de ambas —el coste total, en trazo continuo— cae al principio, alcanza un
+mínimo y vuelve a subir.
 
 \subsection{Efecto sobre los costes de instalación}
 
-\figuraRS[0.55]{tema-06/coste-instalaciones}{Los costes de instalación crecen a saltos con el
-número de instalaciones. Adaptado de Chopra y Meindl, figura~4-4.}{fig:t06:instalaciones}
+\figuraRS[0.47]{tema-06/coste-instalaciones}{Los costes de instalación crecen a saltos con el
+número de instalaciones. Elaboración propia a partir de Chopra y Meindl,
+figura~4-4.}{fig:t06:instalaciones}
 
 Los costes fijos de instalación —alquiler o amortización de la nave, equipos de manutención,
 estructura de personal, sistemas— \textbf{crecen} con el número de instalaciones
@@ -418,8 +425,8 @@ centralización.
 
 \subsection{Efecto sobre el tiempo de respuesta}
 
-\figuraRS[0.6]{tema-06/tiempo-respuesta}{Cuanto menor es el tiempo de respuesta que se quiere
-ofrecer, más instalaciones hacen falta. Adaptado de Chopra y Meindl,
+\figuraRS[0.47]{tema-06/tiempo-respuesta}{Cuanto menor es el tiempo de respuesta que se quiere
+ofrecer, más instalaciones hacen falta. Elaboración propia a partir de Chopra y Meindl,
 figura~4-1.}{fig:t06:respuesta}
 
 Aquí el efecto se suele enunciar al revés, porque así se toma la decisión en la práctica: fijado
@@ -442,16 +449,23 @@ separado, permite decidir nada. La única forma correcta de abordar el problema 
 \textbf{enfoque de costes totales}: sumar todas las partidas afectadas y buscar el mínimo de la
 suma.
 
-\figuraRS[0.5]{tema-06/costes-totales}{Descomposición del coste total de una red de distribución
-en función del número de instalaciones. Adaptado de Christopher (2011), \emph{The total costs of a
-distribution network}.}{fig:t06:costestotales}
+\figuraRS[0.72]{tema-06/costes-totales}{Descomposición del coste total de una red de distribución
+en función del número de instalaciones. El coste total va en una banda aparte, con su propia
+escala. Elaboración propia a partir de Christopher (2011), \emph{The total costs of a distribution
+network}.}{fig:t06:costestotales}
 
-La figura~\ref{fig:t06:costestotales} superpone las curvas. De abajo arriba aparecen el coste de
-procesamiento de pedidos —que crece, porque coordinar varios centros es más complejo que coordinar
-uno—, el coste de las instalaciones (la escalera), el coste de reparto a clientes, el coste de
-inventario y el coste de los envíos de larga distancia a los almacenes, lo que Christopher llama
-\emph{trunking costs} y nosotros hemos llamado transporte de entrada. La curva superior es la
-suma, y tiene forma de U: primero baja, llega a un mínimo y después sube.
+La figura~\ref{fig:t06:costestotales} superpone las curvas. Abajo, en trazo discontinuo, las cinco
+partidas: el procesamiento de pedidos —que crece, porque coordinar varios centros es más complejo
+que coordinar uno—, el reparto a clientes, el inventario, las instalaciones (la escalera) y los
+envíos de larga distancia a los almacenes, lo que Christopher llama \emph{trunking costs} y
+nosotros hemos llamado transporte de entrada. Arriba, en trazo continuo y con su propia escala, la
+suma de todas ellas.
+
+Esa curva superior merece dos comentarios. El primero es su forma de U: primero baja, llega a un
+mínimo y después sube. El segundo es el diente de sierra, que hereda de la escalera de las
+instalaciones: dentro de un mismo tramo, mientras no haga falta abrir un centro más, el coste
+total sigue bajando porque el reparto se acorta; en cuanto se abre, pega un salto. El óptimo real
+está, por tanto, justo antes de uno de esos saltos.
 
 \begin{ejemplo}{¿Cuántos centros de distribución?}
   Una empresa estudia servir el mercado peninsular con 1, 2, 4 u 8 centros de distribución. Sus
@@ -484,9 +498,9 @@ suma, y tiene forma de U: primero baja, llega a un mínimo y después sube.
   ventas adicionales o en margen?
 \end{ejemplo}
 
-\figuraRS[0.6]{tema-06/coste-nivel-servicio}{Coste logístico total y tiempo de respuesta en
+\figuraRS[0.63]{tema-06/coste-nivel-servicio}{Coste logístico total y tiempo de respuesta en
 función del número de instalaciones. El mínimo de coste no coincide con el mejor nivel de
-servicio. Adaptado de Chopra y Meindl, figura~4-5.}{fig:t06:nivelservicio}
+servicio. Elaboración propia a partir de Chopra y Meindl, figura~4-5.}{fig:t06:nivelservicio}
 
 Esa última idea es la que recoge la figura~\ref{fig:t06:nivelservicio}, y es la conclusión más
 importante de la sección: \textbf{el número de instalaciones que minimiza el coste no es el que

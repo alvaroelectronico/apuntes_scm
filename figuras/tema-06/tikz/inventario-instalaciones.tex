@@ -1,0 +1,14 @@
+% Relación entre el número de instalaciones y el coste de inventario.
+% Redibujo propio de Chopra y Meindl, figura 4-2.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (6.6,0);
+  \draw[eje] (0,0) -- (0,4.6);
+
+  \draw[curva, domain=0.35:6.0] plot (\x, {4.1*(1-exp(-\x/1.9))});
+
+  \node[rotulo, anchor=south west] at (-0.1,4.7) {Coste de inventario};
+  \node[rotulo, anchor=north east] at (6.6,-0.15) {Número de instalaciones};
+\end{tikzpicture}
+\end{document}

@@ -58,13 +58,7 @@ TEMAS = {
         "figuras": {
             "evolucion-modos":          (9,  [3]),
             "puerto-seco":              (20, [2]),
-            "inventario-instalaciones": (28, [1]),
             "agregacion-inventarios":   (29, [2, 3], (12, 0, 0, 0)),
-            "transporte-instalaciones": (30, [1]),
-            "coste-instalaciones":      (31, [3, 4, 5, 6]),
-            "tiempo-respuesta":         (32, [1]),
-            "costes-totales":           (33, [2]),
-            "coste-nivel-servicio":     (34, [2]),
             "envio-directo":            (37, [2]),
             "cd-almacenaje":            (38, [2]),
             "cross-docking":            (40, [2]),

@@ -1,0 +1,26 @@
+% Coste logístico total y tiempo de respuesta en función del número de
+% instalaciones: el mínimo de coste no coincide con el mejor servicio.
+% Redibujo propio de Chopra y Meindl, figura 4-5.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (6.3,0);
+  \draw[eje] (0,0) -- (0,4.6);
+
+  % Tiempo de respuesta: cae y se aplana.
+  \draw[curvaalt, domain=0.35:5.9] plot (\x, {0.55+3.6*exp(-\x/1.5)});
+  % Coste logístico total: forma de U.
+  \draw[curva, domain=0.35:5.9]
+    plot (\x, {2.45-0.45*\x+0.062*\x*\x+0.004*pow(\x,3)});
+
+  % Mínimo de coste, en x = 2,85.
+  \draw[dotted, line width=0.5pt] (2.85,0) -- (2.85,1.76);
+  \fill (2.85,1.76) circle (1.7pt);
+
+  \node[rotulo, anchor=west] at (6.05,2.71) {Coste logístico total};
+  \node[rotulo, anchor=west] at (6.05,0.62) {Tiempo de respuesta};
+  \node[rotulo, anchor=north] at (2.85,-0.15) {óptimo de coste};
+
+  \node[rotulo, anchor=north east] at (6.3,-0.75) {Número de instalaciones};
+\end{tikzpicture}
+\end{document}

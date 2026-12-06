@@ -19,3 +19,6 @@
 
 # Comparación de estilos
 build/
+
+# Python
+__pycache__/

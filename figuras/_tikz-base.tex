@@ -1,0 +1,23 @@
+% Preámbulo común de las figuras dibujadas en TikZ.
+% Cada figura es un documento `standalone` independiente que empieza con
+%   \input{figuras/_tikz-base}
+% y se compila desde la raíz del repositorio con
+%   python -I herramientas/compilar-tikz.py tema-06
+%
+% Tipografía de palo seco a propósito: así los rótulos de las figuras se
+% distinguen del cuerpo del texto y salen iguales en los tres estilos.
+\documentclass[border=3pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\tikzset{
+  eje/.style      = {-{Stealth[length=5pt]}, line width=0.5pt},
+  curva/.style    = {line width=1pt, smooth, samples=120},
+  curvaalt/.style = {curva, dash pattern=on 4pt off 3pt},
+  rotulo/.style   = {font=\small, inner sep=2pt},
+}

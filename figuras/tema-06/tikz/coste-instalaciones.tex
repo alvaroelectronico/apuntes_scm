@@ -1,0 +1,18 @@
+% Relación entre el número de instalaciones y los costes de instalación:
+% crecen a saltos, por bloques enteros de capacidad.
+% Redibujo propio de Chopra y Meindl, figura 4-4.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (6.6,0);
+  \draw[eje] (0,0) -- (0,4.6);
+
+  \draw[curva]
+    (0.25,0.85) -- (1.20,0.85) -- (1.20,1.40) -- (2.15,1.40) -- (2.15,1.95) --
+    (3.10,1.95) -- (3.10,2.50) -- (4.05,2.50) -- (4.05,3.05) -- (5.00,3.05) --
+    (5.00,3.60) -- (5.95,3.60);
+
+  \node[rotulo, anchor=south west] at (-0.1,4.7) {Costes de instalación};
+  \node[rotulo, anchor=north east] at (6.6,-0.15) {Número de instalaciones};
+\end{tikzpicture}
+\end{document}

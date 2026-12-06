@@ -1,0 +1,25 @@
+% Relación entre el número de instalaciones y el coste de transporte, con el
+% coste total descompuesto en los tramos de entrada y de salida.
+% Redibujo propio a partir de Chopra y Meindl, figura 4-3.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (6.3,0);
+  \draw[eje] (0,0) -- (0,4.6);
+
+  % Salida: cae al acercarse las instalaciones a los clientes.
+  \draw[curvaalt, domain=0.35:5.9] plot (\x, {2.4/sqrt(\x+0.3)+0.1});
+  % Entrada: plana mientras se envíen cargas completas, luego se dispara.
+  \draw[curvaalt, domain=0.35:5.9] plot (\x, {0.6+0.014*exp(\x/1.25)});
+  % Total.
+  \draw[curva, domain=0.35:5.9]
+    plot (\x, {2.4/sqrt(\x+0.3)+0.1+0.6+0.014*exp(\x/1.25)});
+
+  \node[rotulo, anchor=west] at (6.05,3.21) {Total};
+  \node[rotulo, anchor=west] at (6.05,2.15) {Entrada};
+  \node[rotulo, anchor=west] at (6.05,1.06) {Salida};
+
+  \node[rotulo, anchor=south west] at (-0.1,4.7) {Coste de transporte};
+  \node[rotulo, anchor=north east] at (6.3,-0.15) {Número de instalaciones};
+\end{tikzpicture}
+\end{document}

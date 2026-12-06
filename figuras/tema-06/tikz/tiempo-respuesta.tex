@@ -1,0 +1,15 @@
+% Relación entre el tiempo de respuesta deseado y el número de instalaciones
+% necesario. Redibujo propio de Chopra y Meindl, figura 4-1.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \draw[eje] (0,0) -- (6.6,0);
+  \draw[eje] (0,0) -- (0,4.6);
+
+  \draw[curva, domain=0.55:6.0] plot (\x, {3.3/(\x+0.28)});
+
+  \node[rotulo, anchor=south west, align=left] at (-0.1,4.7)
+    {Número de instalaciones\\necesario};
+  \node[rotulo, anchor=north east] at (6.6,-0.15) {Tiempo de respuesta deseado};
+\end{tikzpicture}
+\end{document}
