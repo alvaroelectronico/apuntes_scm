@@ -1,0 +1,40 @@
+% Ventas acumuladas frente a produccion acumulada con plantilla constante
+% (estrategia de nivel) en el ejemplo del tema, en millones de euros.
+% Datos calculados a partir de la presentacion; dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.84cm, y=0.028cm]
+
+\draw[eje] (0,0) -- (13.0,0);
+\draw[eje] (0,0) -- (0,146);
+\node[rotulo, anchor=south west, align=left] at (-0.15,147)
+  {acumulado (M\texteuro)};
+
+\foreach \y in {0,25,50,75,100,125} {
+  \node[rotulo, anchor=east] at (-0.12,\y) {\y};
+  \draw[guia] (0,\y) -- (12.6,\y);
+}
+\foreach \i/\m in {1/E,2/F,3/M,4/A,5/M,6/J,7/J,8/A,9/S,10/O,11/N,12/D}
+  \node[rotulo, anchor=north] at (\i,-3) {\m};
+
+% Ventas acumuladas
+\draw[curva] (0,0) -- (1,7.6) -- (2,16.0) -- (3,26.2) -- (4,35.2)
+  -- (5,47.0) -- (6,54.0) -- (7,62.6) -- (8,75.2) -- (9,89.6)
+  -- (10,102.4) -- (11,118.2) -- (12,130.0);
+
+% Produccion acumulada con plantilla constante (2153 empleados)
+\draw[curvaalt] (0,0) -- (1,10.3) -- (2,21.2) -- (3,33.1) -- (4,43.4)
+  -- (5,54.8) -- (6,66.1) -- (7,71.3) -- (8,83.2) -- (9,93.5)
+  -- (10,104.9) -- (11,115.2) -- (12,125.6);
+
+\draw[cota] (6,54.0) -- (6,66.1);
+
+% Leyenda
+\draw[curva] (0.45,142) -- (1.45,142);
+\node[rotulo, anchor=west, font=\scriptsize] at (1.6,142) {ventas acumuladas};
+\draw[curvaalt] (0.45,133) -- (1.45,133);
+\node[rotulo, anchor=west, font=\scriptsize] at (1.6,133)
+  {producci\'on acumulada con plantilla constante};
+
+\end{tikzpicture}
+\end{document}

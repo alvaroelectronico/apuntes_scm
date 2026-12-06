@@ -1,0 +1,53 @@
+% Encaje del S&OP en el sistema de planificacion y control de la produccion
+% (MPC). Redibujo propio, en espanol, del esquema de Jacobs et al. (2011) que
+% usa la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+% --- Caja central: el S&OP, con sus dos mitades ---------------------------
+\draw[line width=0.6pt, rounded corners=2pt] (4.0,4.1) rectangle (10.0,6.7);
+\node[font=\small, align=center] at (7,6.1)
+  {Planificaci\'on de ventas\\y operaciones (volumen)};
+\draw[guia] (4.0,5.0) -- (10.0,5.0);
+\draw[guia] (7,4.1) -- (7,5.0);
+\node[font=\footnotesize] at (5.5,4.55) {Plan de ventas};
+\node[font=\footnotesize] at (8.5,4.55) {Plan de operaciones};
+
+% --- Cajas perifericas ----------------------------------------------------
+\node[bloque, minimum width=5.2cm, minimum height=0.9cm] (est) at (7,8.0)
+  {Planificaci\'on estrat\'egica};
+\node[bloque, minimum width=3.4cm, minimum height=0.9cm] at (1.75,6.1)
+  {Planificaci\'on\\comercial};
+\node[bloque, minimum width=3.4cm, minimum height=0.9cm] at (1.75,4.55)
+  {Planificaci\'on\\de recursos};
+\node[bloque, minimum width=3.4cm, minimum height=0.9cm] at (12.25,6.1)
+  {Planificaci\'on\\financiera};
+\node[bloque, minimum width=3.4cm, minimum height=0.9cm] at (12.25,4.55)
+  {Gesti\'on\\de la demanda};
+\node[bloque, minimum width=5.2cm, minimum height=1.3cm] at (7,1.5)
+  {Programa maestro\\de producci\'on (mezcla)};
+\node[bloque, minimum width=3.4cm, minimum height=0.9cm] at (1.75,1.5)
+  {Planificaci\'on aproximada\\de la capacidad};
+
+% --- Frontera del sistema MPC --------------------------------------------
+\draw[guia] (-0.1,3.1) -- (14.1,3.1);
+\node[rotulo, anchor=north west] at (-0.1,3.0) {Frontera del sistema MPC};
+\node[font=\small\itshape, anchor=north east] at (14.1,3.0) {Front end};
+
+% --- Flujos ---------------------------------------------------------------
+\draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.5pt]
+  (7,6.7) -- (7,7.55);
+\draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.5pt]
+  (3.45,6.1) -- (4.0,6.1);
+\draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.5pt]
+  (10.0,6.1) -- (10.55,6.1);
+\draw[flujo] (3.45,4.55) -- (4.0,4.55);
+\draw[flujo] (10.55,4.55) -- (10.0,4.55);
+\draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.5pt]
+  (7,4.1) -- (7,2.15);
+\draw[flujo] (3.45,1.5) -- (4.4,1.5);
+\draw[flujo] (12.25,4.1) -- (12.25,1.5) -- (9.6,1.5);
+
+\end{tikzpicture}
+\end{document}

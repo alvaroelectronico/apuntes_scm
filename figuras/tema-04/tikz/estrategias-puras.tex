@@ -1,0 +1,43 @@
+% Las dos estrategias puras de planificacion agregada sobre la misma demanda
+% estacional: produccion nivelada y produccion a demanda (chase).
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+% ---------------------------------------------------------------- panel (a)
+\begin{scope}
+  \draw[eje] (0,0) -- (6.4,0);
+  \draw[eje] (0,0) -- (0,3.6);
+  \node[rotulo, anchor=north east] at (6.4,-0.08) {tiempo};
+  \node[rotulo, anchor=north west] at (0.05,3.6) {unidades};
+  \draw[curva, domain=0:6, samples=160]
+    plot (\x, {1.9 + 1.05*sin((\x*120)-30)});
+  \draw[curvaalt] (0.1,1.9) -- (6.1,1.9);
+  \draw[curva] (1.55,3.15) -- (1.95,3.15);
+  \node[rotulo, anchor=west] at (2.0,3.15) {demanda};
+  \draw[curvaalt] (1.55,2.65) -- (1.95,2.65);
+  \node[rotulo, anchor=west] at (2.0,2.65) {producci\'on};
+  \node[rotulo, anchor=north] at (3.1,-0.55) {(a) producci\'on nivelada};
+\end{scope}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{scope}[xshift=7.2cm]
+  \draw[eje] (0,0) -- (6.4,0);
+  \draw[eje] (0,0) -- (0,3.6);
+  \node[rotulo, anchor=north east] at (6.4,-0.08) {tiempo};
+  \node[rotulo, anchor=north west] at (0.05,3.6) {unidades};
+  \draw[curva, domain=0:6, samples=160]
+    plot (\x, {1.9 + 1.05*sin((\x*120)-30)});
+  \draw[curvaalt, domain=0:6, samples=160]
+    plot (\x, {1.72 + 1.05*sin((\x*120)-30)});
+  \draw[curva] (1.55,3.15) -- (1.95,3.15);
+  \node[rotulo, anchor=west] at (2.0,3.15) {demanda};
+  \draw[curvaalt] (1.55,2.65) -- (1.95,2.65);
+  \node[rotulo, anchor=west] at (2.0,2.65) {producci\'on};
+  \node[rotulo, anchor=north] at (3.1,-0.55)
+    {(b) producci\'on a demanda (\emph{chase})};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

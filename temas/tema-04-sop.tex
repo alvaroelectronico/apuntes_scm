@@ -1,97 +1,1041 @@
 % Tema 4. Planificación de ventas y operaciones (S&OP)
 % Fuentes:
 %   - tema4_s&op/RS_T4_S&OP.pptx (34 diapositivas; guion del capítulo)
-%   - caso_red_tomato, caso_jd_motor, caso_vollmann_esp, tarea_caso_red_tomato
-%   - Jacobs et al. (2011) para el encaje del S&OP en el sistema MPC; Wallace y Stahl (2000)
-% Estado: guion pendiente de revisión.
+%   - tema4_s&op/caso_vollmann_esp/SOP_XYZ_sol_pub.xlsx (hojas Chase, Chase target,
+%     Level, Opt) y S&OP_XYZ_Sol_profesor.xlsx; ErroresVollmann.txt (erratas del profesor)
+%   - tema4_s&op/caso_red_tomato/caso_red_tomato_plantilla_solucion.xlsx (Chopra, cap. 8)
+%   - tema4_s&op/caso_jd_motor/OP_T4_JDMotor.pdf y OP_T4_JD-Motor_sol.pdf
+%   - Jacobs et al. (2011, 2018) para el encaje en el MPC y el ejemplo XYZ;
+%     Wallace y Stahl (2000) para el ciclo mensual
+% Comprobaciones propias (PuLP / cálculo directo), todas coincidentes con el material:
+%   XYZ: seguimiento 4.285.501 €; seguimiento con objetivo 2.593.951 €; nivel 2.861.823 €;
+%   óptimo PL 1.392.543,5 € (dos óptimos alternativos). Con la capacidad como desigualdad
+%   el óptimo bajaría a 973.089 €: la hoja impone igualdad.
+%   Duales: balance de diciembre -3,125 €/ud = -500/160; inventario final -2,525 €/ud.
+%   Red Tomato: 422.660 € y beneficio 217.340 € con plantilla entera (422.275 € sin ella);
+%   promoción en enero 221.320 €, en abril 211.220 €; con H = 6 €/ud: 198.740 / 211.320 / 195.080.
+%   JD Motor: chase 960.380 €, nivel 1.024.380 €, nivel en fábrica propia 757.580 €;
+%   caso completo 1.026.680 €.
+% Estado: desarrollado.
 
 \chapter{Planificación de ventas y operaciones (S\&OP)}
 \label{cap:t04}
 
-\begin{guion}
-  \item Objetivos: entender para qué sirve el S\&OP, construir un plan agregado con las
-        estrategias puras y mixtas, y formular el problema como programación lineal.
-  \item Enlace: la previsión del tema 2 es la entrada; el plan agregado acota lo que después se
-        puede hacer con los stocks del tema 3.
-\end{guion}
+La previsión del tema~\ref{cap:t02} dice cuánto se espera vender; la gestión de stocks del
+tema~\ref{cap:t03} dice cuánto conviene guardar de cada referencia. Entre una cosa y la otra falta
+una decisión que ninguno de los dos temas resuelve: \emph{cuánto va a producir la empresa cada mes
+del próximo año}, con qué plantilla y con cuánto inventario de anticipación. Esa decisión es el
+objeto de este tema.
+
+Es una decisión incómoda porque no es de nadie en particular. Comercial quiere disponibilidad
+inmediata y promociones cuando convenga; operaciones quiere un ritmo estable y lotes grandes;
+finanzas quiere poco circulante inmovilizado. Los tres tienen razón desde su área y los tres
+tienen números distintos. El S\&OP es el proceso que obliga a que haya \emph{un único juego de
+números} para toda la empresa, y la planificación agregada es el cálculo que lo sostiene.
 
 \section{Qué es el S\&OP y dónde encaja}
 \label{sec:t04:concepto}
 
-\begin{guion}
-  \item Punto de partida: la previsión de demanda como arranque de toda la planificación.
-  \item Situación del S\&OP en el sistema de planificación y control de la producción (MPC):
-        entre el plan estratégico y el programa maestro.
-  \item Qué decide y qué no decide: familias de productos y periodos mensuales, no referencias ni
-        días.
-  \item El S\&OP como proceso de empresa, no como cálculo: quién participa (ventas, operaciones,
-        finanzas, dirección) y con qué cadencia.
-  \item Las etapas del ciclo mensual de S\&OP.
-  \item Soporte TIC del proceso.
-  \item Encaje con SCOR: es el proceso \emph{plan}.
-\end{guion}
+\begin{definicion}{Planificación de ventas y operaciones}
+  Proceso periódico —habitualmente mensual— mediante el cual la dirección de una empresa concilia
+  el plan de ventas y el plan de operaciones para un horizonte de entre doce y dieciocho meses,
+  trabajando con \emph{familias} de productos y con periodos \emph{mensuales}, y lo alinea con el
+  plan financiero y con la estrategia.
+\end{definicion}
+
+Dos palabras de esa definición hacen todo el trabajo. \textbf{Familias}: el S\&OP no decide cuántas
+unidades del modelo rojo del 42 se fabricarán la semana que viene, sino cuántos pares de zapatos de
+la familia «calzado deportivo» se fabricarán en marzo. \textbf{Mensual}: ni por días ni por
+referencias. En la jerga del área se dice que el S\&OP decide el \emph{volumen} y deja la
+\emph{mezcla} para el nivel siguiente.
+
+Esa división es la que organiza la figura~\ref{fig:t04:mpc}, que sitúa el S\&OP dentro del sistema
+de planificación y control de la producción (MPC, por \emph{manufacturing planning and control}).
+
+\figuraRS[1.0]{tema-04/mpc-sop}{El S\&OP dentro del sistema de planificación y control de la
+producción. Por arriba enlaza con la planificación estratégica; a los lados, con las tres áreas
+funcionales; por abajo, con el programa maestro, que es ya mezcla y no volumen. Adaptado de Jacobs
+\emph{et al.} (2011).}{fig:t04:mpc}
+
+Conviene leer la figura en tres direcciones:
+
+\begin{description}
+  \item[Hacia arriba.] El S\&OP es el eslabón que traduce la estrategia en números de corto y medio
+        plazo. Si el plan estratégico dice que la empresa va a crecer un 20\,\% en un mercado nuevo,
+        alguien tiene que decidir con qué plantilla y con qué capacidad; y si no caben, la
+        información vuelve hacia arriba y el plan estratégico se revisa. La flecha es de doble
+        sentido a propósito.
+  \item[Hacia los lados.] Es el único foro donde comercial, operaciones y finanzas tienen que
+        ponerse de acuerdo sobre las \emph{mismas} cifras. El plan de ventas y el plan de
+        operaciones son las dos mitades de un mismo documento: no se aprueba uno sin el otro.
+  \item[Hacia abajo.] Por debajo del S\&OP empieza el sistema MPC propiamente dicho. El programa
+        maestro de producción desagrega el volumen aprobado en referencias y semanas, y a partir de
+        ahí vienen el MRP, la programación de taller y las compras. El S\&OP fija el marco dentro
+        del cual el programa maestro puede moverse; si el programa maestro se sale de ese marco mes
+        tras mes, lo que falla es el S\&OP.
+\end{description}
+
+En el lenguaje del modelo de referencia SCOR, que se introdujo en el tema~\ref{cap:t01}, todo esto
+cae dentro del proceso \emph{plan}: el que se superpone a \emph{source}, \emph{make} y
+\emph{deliver} y decide los recursos agregados con los que se van a ejecutar.
+
+\subsection{El S\&OP es un proceso, no un cálculo}
+
+El error más común al explicar el S\&OP es presentarlo como una técnica de optimización. No lo es.
+La optimización —la planificación agregada de la sección~\ref{sec:t04:pl}— es una pieza de la
+máquina, pero el valor está en la disciplina del proceso: que se celebre todos los meses, que
+asistan quienes pueden decidir, y que de la reunión salga un plan autorizado del que todos
+responden.
+
+Wallace y Stahl describen ese proceso como un ciclo mensual de cinco pasos
+(figura~\ref{fig:t04:ciclo}).
+
+\figuraRS[1.0]{tema-04/ciclo-sop}{El ciclo mensual de S\&OP en cinco pasos. Cada paso entrega un
+producto concreto que alimenta el siguiente; el último es el único en el que se toman decisiones.
+Adaptado de Wallace y Stahl (2000).}{fig:t04:ciclo}
+
+\begin{enumerate}
+  \item \textbf{Cierre y previsión estadística.} En cuanto cierra el mes se actualizan las series y
+        se lanzan los modelos de previsión del tema~\ref{cap:t02}. Resultado: una previsión
+        estadística por familia y las hojas que la red comercial tiene que revisar.
+  \item \textbf{Planificación de la demanda.} Comercial y marketing corrigen la previsión
+        estadística con lo que saben y la máquina no sabe: una promoción prevista, un cliente que se
+        pierde, un lanzamiento. Resultado: la \emph{previsión de la dirección}, que ya no es un
+        pronóstico sino un compromiso.
+  \item \textbf{Planificación de la oferta.} Operaciones comprueba si esa demanda se puede servir
+        con la capacidad, la plantilla y los proveedores disponibles, y prepara alternativas cuando
+        no se puede. Resultado: un plan de operaciones con sus restricciones identificadas.
+  \item \textbf{Reunión preparatoria (\emph{pre-S\&OP}).} Los responsables de las áreas resuelven
+        entre ellos todo lo que se pueda resolver y preparan, para lo que no, dos o tres
+        alternativas con sus consecuencias económicas. Resultado: un orden del día en el que cada
+        punto es una decisión con opciones, no un problema sin resolver.
+  \item \textbf{Reunión ejecutiva.} La dirección decide. Resultado: el plan autorizado, con el que
+        se trabaja hasta el mes siguiente.
+\end{enumerate}
+
+Que la reunión ejecutiva dure una hora y no tres depende por completo de que los cuatro pasos
+anteriores se hayan hecho. Un S\&OP que se convierte en una reunión mensual de discusión es un
+S\&OP que ha fallado en el paso~4.
+
+\subsection{Cómo se presenta: la tabla y el gráfico}
+
+El soporte del proceso es, en casi todas las empresas, una tabla por familia con la misma
+estructura: para cada mes, lo planificado y lo realmente ocurrido en ventas, en producción y en
+inventario, con sus desviaciones. La tabla~\ref{tab:t04:tabla} es un ejemplo típico.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Tabla de S\&OP de una familia de productos. A la izquierda, los meses cerrados; en el
+  centro, el mes en curso; a la derecha, el horizonte de previsión, donde solo hay plan.}
+  \label{tab:t04:tabla}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    & \multicolumn{4}{c}{\textbf{Meses cerrados}} & \textbf{En curso}
+      & \multicolumn{5}{c}{\textbf{Previsión}} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-11}
+    & ene & feb & mar & abr & may & jun & jul & ago & sep & oct \\
+    \midrule
+    \multicolumn{11}{l}{\emph{Ventas}} \\
+    Previsión   & 2000 & 2000 & 2000 & 2050 & 2100 & 2100 & 2100 & 2150 & 2150 & 2150 \\
+    Real        & 2150 & 1950 & 2200 & 2150 &      &      &      &      &      &      \\
+    Dif.\ mes   &  150 &  $-50$ &  200 &  100 &      &      &      &      &      &      \\
+    Dif.\ acum. &  150 &  100 &  300 &  400 &      &      &      &      &      &      \\
+    Dif.\ \%    & 7,50 & 2,50 & 5,00 & 4,97 &      &      &      &      &      &      \\
+    \addlinespace
+    \multicolumn{11}{l}{\emph{Producción}} \\
+    Plan        & 2000 & 2000 & 2050 & 2100 & 2200 & 2300 & 2300 & 2300 & 2300 & 2300 \\
+    Real        & 1950 & 2000 & 2000 & 2150 &      &      &      &      &      &      \\
+    Dif.\ mes   &  $-50$ &    0 &  $-50$ &   50 &      &      &      &      &      &      \\
+    Dif.\ acum. &  $-50$ &  $-50$ & $-100$ &  $-50$ &      &      &      &      &      &      \\
+    Dif.\ \%    &$-2{,}50$ &$-1{,}25$ &$-1{,}65$ &$-0{,}61$ &      &      &      &      &      &      \\
+    \addlinespace
+    \multicolumn{11}{l}{\emph{Inventario de producto terminado}} \\
+    Plan        & 1000 & 1000 & 1050 & 1100 &  900 & 1100 & 1300 & 1450 & 1600 & 1750 \\
+    Real        &  950 & 1000 &  800 &  800 &      &      &      &      &      &      \\
+    Dif.\ mes   &  $-50$ &    0 & $-250$ & $-300$ &      &      &      &      &      &      \\
+    Dif.\ acum. &  $-50$ &  $-50$ & $-300$ & $-600$ &      &      &      &      &      &      \\
+    Dif.\ \%    & $-5{,}0$ & $-2{,}5$ & $-9{,}8$ &$-14{,}5$ &      &      &      &      &      &      \\
+    Cobertura (d) &  9,7 &  9,1 &  7,4 &  7,6 &  8,6 & 10,5 & 12,1 & 13,5 & 14,9 &     \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Vale la pena detenerse en cómo están calculadas tres filas, porque son las que se leen en la
+reunión:
+
+\begin{itemize}
+  \item La \textbf{diferencia acumulada} es la suma de las diferencias mensuales desde el comienzo
+        del ejercicio, no la de este mes. Es la cifra importante: una desviación de $+200$ en marzo
+        no dice nada si en febrero hubo $-50$; lo que importa es si la empresa va por delante o por
+        detrás del plan en el acumulado del año.
+  \item La \textbf{diferencia porcentual} se calcula sobre el acumulado, no sobre el mes:
+        $400/8050 = 4{,}97$\,\% en abril. Por eso no coincide con el porcentaje del mes.
+  \item La \textbf{cobertura} (días de suministro) divide el inventario a final de mes entre la
+        demanda diaria del mes \emph{siguiente}, usando la demanda real cuando ya se conoce y la
+        prevista cuando no, con 20 días laborables al mes. En enero, $950 / (1950/20) = 9{,}7$ días;
+        en septiembre, $1600 / (2150/20) = 14{,}9$.
+\end{itemize}
+
+Leída así, la tabla cuenta una historia que ninguna celda suelta cuenta. Las ventas van un 5\,\% por
+encima del plan y la producción un 0,6\,\% por debajo: el inventario se está comiendo la diferencia
+y ya acumula $-600$ unidades sobre lo previsto. El plan de producción lo corrige subiendo a 2300
+unidades a partir de junio, y la cobertura se recupera hasta casi 15 días. Si el plan de ventas de
+los meses siguientes fuera también demasiado optimista, el inventario volvería a caer y en otoño
+habría roturas. Eso —y no la celda de abril— es lo que se discute en la reunión.
+
+El mismo contenido se presenta casi siempre también en forma de gráfico, con las series de previsión
+y realidad superpuestas y anotaciones de lo que explica cada salto: una promoción que disparó las
+ventas en mayo, una avería que hundió la producción en abril. El gráfico no añade información, pero
+hace evidente de un vistazo lo que en la tabla hay que buscar.
+
+\subsection{El soporte informático}
+
+Durante décadas el S\&OP se ha hecho en hojas de cálculo, y en muchas empresas se sigue haciendo
+así. Funciona mientras haya pocas familias y una sola planta; deja de funcionar cuando hay que
+consolidar varias fábricas, varias divisiones y varias monedas, porque entonces el esfuerzo se va en
+cuadrar ficheros en lugar de en decidir.
+
+La alternativa son los módulos de planificación avanzada (APS) que los grandes ERP ofrecen sobre el
+sistema transaccional. En el ejemplo que usa la presentación, SAP IBP (\emph{Integrated Business
+Planning}), el proceso de S\&OP aparece como una capa que se apoya en tres módulos de cálculo
+—previsión y planificación de la demanda, optimización de inventarios multinivel, y planificación de
+la oferta con y sin restricciones de capacidad— y que alimenta una torre de control para la gestión
+de excepciones. La arquitectura importa menos que la idea: el cálculo se automatiza para que el
+tiempo de las personas se dedique a la parte del proceso que no se puede automatizar, que es
+decidir.
 
 \section{El problema: equilibrar oferta y demanda}
 \label{sec:t04:equilibrio}
 
-\begin{guion}
-  \item El balance como idea central: lo que se produce acumulado frente a lo que se demanda
-        acumulado a lo largo del horizonte.
-  \item Representación con niveles acumulados; interpretación de la distancia vertical
-        (inventario) y horizontal (retraso).
-  \item Qué pasa si la capacidad es rígida y la demanda estacional.
-  \item Dos familias de palancas: actuar sobre la demanda o actuar sobre la oferta.
-\end{guion}
+Despojado de lenguaje, el S\&OP resuelve un problema de balanza. De un lado pesan la previsión de
+demanda y los pedidos ya comprometidos; del otro, el inventario disponible, los pedidos lanzados a
+proveedores y la capacidad propia. Cuando la demanda pesa más hay roturas, plazos que se alargan y
+clientes que se van; cuando pesa más la oferta hay inventario inmovilizado, capacidad ociosa y
+presión sobre los precios. El proceso consiste en mover las palancas de los dos platillos hasta
+equilibrarlos a lo largo de todo el horizonte.
+
+\subsection{La representación en niveles acumulados}
+
+La forma más útil de ver ese equilibrio no es mes a mes, sino en acumulado
+(figura~\ref{fig:t04:acumulados}). Se dibuja la demanda acumulada prevista desde el inicio del
+horizonte y, sobre ella, la producción acumulada que se decide.
+
+\figuraRS[0.72]{tema-04/acumulados}{Armonización de la oferta y la demanda en niveles acumulados.
+La distancia vertical entre las dos curvas es el inventario cuando la producción va por delante
+($t_1$) y la demanda no servida cuando va por detrás ($t_2$).}{fig:t04:acumulados}
+
+La lectura es directa y conviene memorizarla:
+
+\begin{itemize}
+  \item La \textbf{distancia vertical} entre las dos curvas en un instante es el inventario
+        acumulado, si la producción va por delante, o la demanda no servida, si va por detrás. En
+        $t_1$ la empresa tiene $P_1 - D_1$ unidades en almacén; en $t_2$ le faltan $D_2 - P_2$.
+  \item La \textbf{distancia horizontal} es el tiempo: cuánto se adelanta la producción a la
+        demanda, o cuánto se retrasa el servicio al cliente.
+  \item La \textbf{pendiente} de la curva de producción es el ritmo de fabricación. Cambiarla cuesta
+        dinero: contratar, despedir, abrir un turno. Mantenerla constante también cuesta dinero,
+        pero en forma de inventario.
+\end{itemize}
+
+Las dos curvas tienen que empezar y acabar en el mismo punto —todo lo que se demanda se produce—,
+así que el problema no es \emph{si} se produce, sino \emph{cuándo}. Y como la curva de demanda viene
+dada, toda la decisión está en la forma de la curva de producción. Las dos formas extremas, la
+recta y la copia exacta de la demanda, son las estrategias puras de la
+sección~\ref{sec:t04:estrategias}.
+
+Si la capacidad fuera infinitamente flexible y gratuita de ajustar, la respuesta sería trivial:
+producir cada mes exactamente lo que se vende. El problema existe porque la capacidad es rígida en
+el corto plazo —una plantilla no se dobla en un mes, y si se dobla cuesta— y porque la demanda de
+muchos sectores es marcadamente estacional. La figura~\ref{fig:t04:palancas} resume las dos familias
+de respuestas: alisar la demanda para que se parezca a la capacidad, o mover la capacidad para que
+se parezca a la demanda.
+
+\figuraRS[0.96]{tema-04/palancas}{Las dos familias de palancas, sobre el mismo perfil de demanda
+mensual (índice, media~=~100\,\%). En (a) se actúa sobre la demanda, desplazándola del pico de julio
+al valle de agosto. En (b) se actúa sobre la oferta: la línea discontinua es una producción nivelada
+y la escalonada, una capacidad que persigue la demanda a saltos.}{fig:t04:palancas}
 
 \subsection{Tácticas del lado de la demanda}
 
-\begin{guion}
-  \item Promociones y política de precios para desplazar demanda en el tiempo.
-  \item Política de productos y gama complementaria (contraestacional).
-  \item Gestión de pedidos pendientes y plazos de entrega diferenciados.
-  \item Riesgo: lo que se gana en nivelación puede perderse en margen (enlace con el efecto
-        Forrester del tema 8).
-\end{guion}
+Son las que intentan cambiar \emph{cuándo} compra el cliente, sin cambiar cuánto compra al cabo del
+año. Las principales:
+
+\begin{description}
+  \item[Política de precios y promociones.] Rebajar el precio en el valle y mantenerlo en el pico
+        desplaza ventas hacia los meses flojos. Es la palanca más rápida y la más peligrosa, por
+        razones que se ven enseguida.
+  \item[Campañas de publicidad.] Más lentas y menos precisas que el precio, pero no erosionan el
+        margen unitario.
+  \item[Política de productos y gama complementaria.] Añadir productos cuya estacionalidad sea la
+        contraria: el fabricante de equipos de aire acondicionado que también fabrica calefacción,
+        o el hotel de playa que programa congresos en invierno. Es la palanca más estructural y la
+        que mejor funciona, porque no desplaza demanda: crea demanda nueva donde había hueco.
+  \item[Gestión de pedidos pendientes y plazos diferenciados.] Aceptar el pedido en el pico y
+        servirlo con retraso, o cobrar un plazo corto como un servicio premium. Convierte la demanda
+        no servida en una decisión comercial consciente en lugar de en una rotura.
+\end{description}
+
+El riesgo de todas ellas, y en particular de la promoción, es que lo que se gana en nivelación se
+pierda en margen. Una promoción tiene tres efectos distintos que conviene no confundir: parte del
+aumento de ventas es \textbf{consumo adicional} (clientes que compran más de lo que habrían
+comprado), parte es \textbf{adelanto de compra} (clientes que simplemente compran en enero lo que
+iban a comprar en febrero) y parte es \textbf{robo a la competencia}. Solo el primero y el tercero
+aumentan el negocio; el segundo únicamente mueve las ventas de mes y, además, las mueve con
+descuento. Si el adelanto de compra domina, la promoción empeora a la vez el margen y el perfil de
+demanda, porque crea un pico artificial donde no lo había. En el caso Red Tomato de la
+sección~\ref{sec:t04:pl} se cuantifican exactamente estos tres efectos.
+
+Hay además un efecto de segundo orden que se estudia en el tema~\ref{cap:t08}: las promociones son
+una de las causas clásicas del efecto Forrester, porque introducen en la cadena una variabilidad de
+pedidos que no existe en el consumo final y que se amplifica aguas arriba. Nivelar la fábrica propia
+a costa de desestabilizar a los proveedores no es nivelar: es exportar el problema.
 
 \subsection{Tácticas del lado de la oferta}
 
-\begin{guion}
-  \item Plantilla: contrataciones y despidos, temporales.
-  \item Horas extra y jornada reducida.
-  \item Subcontratación.
-  \item Inventario de anticipación.
-  \item Coste asociado a cada palanca y por qué no son intercambiables.
-\end{guion}
+Son las que cambian la capacidad disponible o el momento en que se usa. La
+tabla~\ref{tab:t04:palancas} las ordena por el tipo de coste que generan, que es lo que de verdad
+las distingue.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Palancas del lado de la oferta y naturaleza del coste que generan.}
+  \label{tab:t04:palancas}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Palanca} & \textbf{Coste} & \textbf{Rapidez} \\
+    \midrule
+    Inventario de anticipación   & Posesión, por unidad y mes       & Inmediata \\
+    Contratación                 & Selección y formación, por persona & Semanas \\
+    Despido                      & Indemnización, por persona       & Semanas \\
+    Contratación temporal        & Sobrecoste por hora              & Días \\
+    Horas extra                  & Sobrecoste por hora, con tope legal & Inmediata \\
+    Jornada reducida             & Capacidad pagada y no usada      & Inmediata \\
+    Subcontratación              & Sobrecoste por unidad            & Según contrato \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Dos observaciones sobre esta tabla, que es la que explica por qué el problema no es trivial:
+
+\begin{itemize}
+  \item Las palancas \textbf{no son intercambiables}, porque los costes son de naturaleza distinta.
+        El inventario cuesta \emph{por unidad y por periodo}: cuanto antes se anticipe la
+        producción, más caro sale cada unidad. El ajuste de plantilla cuesta \emph{por persona y por
+        cambio}: da igual cuánto dure el cambio, lo que se paga es el salto. Y las horas extra y la
+        subcontratación cuestan \emph{por unidad}, pero solo las unidades afectadas. Un plan óptimo
+        combina las tres porque cada una es la más barata en un tramo distinto.
+  \item Las palancas son \textbf{asimétricas}. Despedir suele costar bastante más que contratar
+        —en el ejemplo del tema, 500~€ frente a 200~€—, lo que hace que un plan que sube la plantilla
+        y luego la baja sea mucho más caro que el mismo plan al revés. Esa asimetría es la que
+        empuja los óptimos hacia perfiles de producción que suben despacio y no bajan si pueden
+        evitarlo.
+\end{itemize}
+
+Conviene subrayar una restricción de alcance: la planificación agregada \textbf{no plantea
+modificaciones estructurales de los recursos}. Abrir una planta, comprar una línea o cambiar de
+tecnología son decisiones de otro horizonte, que corresponden al diseño de la red
+(temas~\ref{cap:t05} y~\ref{cap:t06}). Aquí la capacidad instalada está dada y lo único que se
+decide es cómo usarla.
 
 \section{Estrategias de planificación agregada}
 \label{sec:t04:estrategias}
 
-\begin{guion}
-  \item \textbf{Estrategia de seguimiento} (\emph{chase}): producir lo que se demanda cada
-        periodo. Inventario mínimo, capacidad variable, coste de ajuste de plantilla.
-  \item Variante con objetivo de inventario.
-  \item \textbf{Estrategia de nivel} (\emph{level}): producción constante. Plantilla estable,
-        inventario elevado.
-  \item Comparación numérica de ambas sobre el mismo ejemplo: qué coste domina en cada una.
-  \item \textbf{Estrategias mixtas}: lo que se hace en la práctica; ejemplo.
-  \item Indicadores para comparar planes: coste total, inventario medio, estabilidad de la
-        plantilla, nivel de servicio.
-\end{guion}
+\subsection{Las dos estrategias puras}
+
+Una \emph{estrategia pura} es la que usa una sola palanca del lado de la oferta; una
+\emph{estrategia mixta}, la que combina varias. Las dos puras de referencia son las de la
+figura~\ref{fig:t04:puras}.
+
+\figuraRS[0.95]{tema-04/estrategias-puras}{Las dos estrategias puras frente a una demanda
+estacional. En (a) la producción es constante y el inventario absorbe toda la estacionalidad; en (b)
+la producción sigue a la demanda y es la capacidad la que varía.}{fig:t04:puras}
+
+\begin{description}
+  \item[Estrategia de nivel (\emph{level}).] Se produce la misma cantidad todos los periodos. La
+        plantilla es estable, no hay contrataciones ni despidos, y la curva de producción acumulada
+        es una recta. Todo el desajuste con la demanda se absorbe con inventario de anticipación:
+        en los meses flojos se acumula y en los fuertes se consume.
+  \item[Estrategia de seguimiento (\emph{chase}).] Se produce cada periodo exactamente lo que se
+        demanda. El inventario se mantiene en el mínimo y la curva de producción acumulada se
+        superpone a la de demanda. Todo el desajuste se absorbe ajustando la capacidad, es decir,
+        contratando y despidiendo.
+\end{description}
+
+Dicho así parece que el seguimiento es el que ahorra dinero, porque no inmoviliza circulante. El
+ejemplo que sigue muestra que, con los costes de ajuste de plantilla de una empresa real, suele ser
+justo al revés.
+
+\subsection{El ejemplo del tema: la empresa XYZ}
+
+Es el ejemplo que recorre toda la presentación y toda la hoja de cálculo del tema; conviene
+conocerlo bien porque también es el que se formula como programa lineal en la
+sección~\ref{sec:t04:pl}.
+
+\begin{ejemplo}{La empresa XYZ}
+  XYZ planifica el próximo año natural. Su previsión de ventas por meses, en millones de euros, es
+  la de la figura~\ref{fig:t04:demanda}: 130~M€ en total, con un perfil claramente estacional que
+  tiene el mínimo en junio (7,0) y el máximo en noviembre (15,8). El precio unitario con el que se
+  convierten euros en unidades es de 30~€, de modo que la demanda anual son 4\,333\,333 unidades.
+
+  La empresa produce 8 unidades por empleado y día, parte del año con 1437 empleados y con
+  215\,000 unidades en almacén. Contratar a una persona cuesta 200~€ y despedirla, 500~€. El
+  almacenaje cuesta un 2\,\% mensual del valor del inventario a final de mes, es decir, 0,60~€ por
+  unidad y mes. Y hay una política de servicio: el inventario a final de cada mes no puede bajar de
+  cinco días de suministro del mes siguiente.
+\end{ejemplo}
+
+\figuraRS[0.75]{tema-04/demanda-xyz}{Previsión de ventas mensual de la empresa XYZ. El total anual
+son 130~M€, pero el reparto está lejos de ser uniforme: noviembre vale más del doble que
+junio.}{fig:t04:demanda}
+
+La tabla~\ref{tab:t04:xyz} recoge los datos mes a mes. La columna de días laborables es decisiva y
+suele pasar desapercibida: julio solo tiene 10 días laborables por las vacaciones, de modo que la
+capacidad de ese mes es menos de la mitad que la de un mes normal aunque la plantilla sea la misma.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Datos del ejemplo XYZ. La previsión en unidades se obtiene dividiendo la previsión en
+  euros entre el precio unitario de 30~€. La última fila es el primer mes posterior al horizonte,
+  necesario para fijar el inventario final.}
+  \label{tab:t04:xyz}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Mes} & \textbf{Previsión (M€)} & \textbf{Previsión (miles ud.)}
+      & \textbf{Días laborables} \\
+    \midrule
+    Enero      &  7,6 & 253 & 20 \\
+    Febrero    &  8,4 & 280 & 21 \\
+    Marzo      & 10,2 & 340 & 23 \\
+    Abril      &  9,0 & 300 & 20 \\
+    Mayo       & 11,8 & 393 & 22 \\
+    Junio      &  7,0 & 233 & 22 \\
+    Julio      &  8,6 & 287 & 10 \\
+    Agosto     & 12,6 & 420 & 23 \\
+    Septiembre & 14,4 & 480 & 20 \\
+    Octubre    & 12,8 & 427 & 22 \\
+    Noviembre  & 15,8 & 527 & 20 \\
+    Diciembre  & 11,8 & 393 & 20 \\
+    \midrule
+    \textbf{Total} & \textbf{130,0} & \textbf{4\,333} & \textbf{243} \\
+    \midrule
+    (Enero siguiente) & 8,0 & 267 & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection*{Estrategia de seguimiento pura}
+
+Producir cada mes exactamente la previsión. La plantilla necesaria en el mes $t$ es
+$w_t = p_t/(8\,L_t)$, donde $L_t$ son los días laborables. En enero hacen falta
+$253\,333/(8\cdot 20) = 1583$ empleados, en junio $233\,333/(8\cdot 22) = 1326$ y en julio, con sus
+10 días laborables, nada menos que $286\,667/(8\cdot 10) = 3583$. La plantilla oscila entre 1326 y
+3583 personas a lo largo del año: se contratan 4640 personas y se despiden 3619, lo que cuesta
+928\,048~€ en contrataciones y 1\,809\,453~€ en despidos.
+
+El inventario, en cambio, no se mueve: se queda en las 215\,000 unidades de partida todo el año,
+porque la producción iguala a la demanda mes a mes. A 0,60~€ por unidad y mes son 129\,000~€
+mensuales, 1\,548\,000~€ al año. \textbf{Total: 4\,285\,501~€.}
+
+\subsubsection*{Estrategia de seguimiento con objetivo de inventario}
+
+La variante anterior es absurda en un punto: mantiene 215\,000 unidades inmovilizadas cuando la
+política solo exige cinco días de suministro. Si además de seguir la demanda se ajusta el inventario
+al mínimo exigido —que varía con la demanda del mes siguiente—, la producción del mes deja de ser la
+demanda y pasa a ser la demanda más la variación del objetivo de inventario.
+
+En enero, por ejemplo, hay que bajar de 215\,000 a $280\,000/21 \cdot 5 = 66\,667$ unidades, así que
+solo se producen 105\,000 y la plantilla cae a 656 personas: se despide a 781. El resultado es un
+plan todavía más convulso en plantilla, pero muchísimo más barato en inventario: 669\,112~€ de
+contrataciones, 1\,261\,072~€ de despidos y 663\,767~€ de almacenaje. \textbf{Total:
+2\,593\,951~€.}
+
+\subsubsection*{Estrategia de nivel}
+
+Producir todos los meses al mismo ritmo, con plantilla constante. El total que hay que fabricar es
+la demanda del año más el inventario final exigido menos el inicial:
+$4\,333\,333 + 66\,667 - 215\,000 = 4\,185\,000$ unidades. Repartidas entre los 243 días laborables
+del año y a 8 unidades por empleado y día, salen
+
+\[
+  w = \frac{4\,185\,000}{8 \cdot 243} = 2152{,}8 \text{ empleados},
+\]
+
+constantes todo el año. Solo hay un movimiento de plantilla, la contratación de 716 personas en
+enero, que cuesta 143\,156~€. A cambio, el inventario se dispara: llega a 619\,000 unidades en junio
+y cuesta 2\,718\,667~€ al año. \textbf{Total: 2\,861\,823~€.}
+
+Merece la pena fijarse en un detalle que la figura~\ref{fig:t04:comparacion} hace visible. Plantilla
+constante \emph{no} significa producción constante: como los meses tienen distinto número de días
+laborables, el mismo número de empleados produce 396\,000 unidades en marzo (23 días) y 172\,000 en
+julio (10 días). La curva de producción acumulada de una estrategia de nivel no es una recta
+perfecta, sino una recta con un escalón en el mes de vacaciones.
+
+\figuraRS[0.82]{tema-04/comparacion-acumulada}{Ventas acumuladas frente a producción acumulada con
+plantilla constante, en millones de euros. La distancia vertical entre las dos curvas es el
+inventario: máximo en junio, con 12,1~M€ (unas 404\,000 unidades por encima de las ventas
+acumuladas). El tramo casi horizontal de julio corresponde al mes de 10 días
+laborables.}{fig:t04:comparacion}
+
+\subsubsection*{Estrategia mixta}
+
+Ninguna de las tres anteriores es buena. La de seguimiento paga carísimo el vaivén de plantilla; la
+de nivel paga carísimo el inventario. La estrategia mixta combina las dos palancas: mantiene la
+plantilla quieta mientras el inventario disponible dé de sí y la sube solo cuando hace falta, en
+escalones que ya no se deshacen. El plan que resulta —y que se obtiene resolviendo el modelo de la
+sección~\ref{sec:t04:pl}— mantiene 1437 empleados hasta marzo, sube a unos 2000 en abril, a 2600 en
+julio y a 2736 en agosto, y solo baja en diciembre. Cuesta \textbf{1\,392\,543~€}: menos de la mitad
+que la mejor de las puras.
+
+\subsection{Comparación, y una advertencia}
+
+La tabla~\ref{tab:t04:comparacion} reúne los cuatro planes.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Los cuatro planes para la empresa XYZ. Costes en euros; plantilla en empleados;
+  inventario en miles de unidades. La rotación es la demanda anual dividida entre el inventario
+  medio.}
+  \label{tab:t04:comparacion}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    \textbf{Plan} & \textbf{Contrat.} & \textbf{Despidos} & \textbf{Almacén}
+      & \textbf{Total} & \textbf{Plant.\ dic.} & \textbf{Inv.\ dic.} & \textbf{Rot.} \\
+    \midrule
+    Seguimiento puro        & 928\,048 & 1\,809\,453 & 1\,548\,000 & 4\,285\,501 & 2458 & 215 & 20,2 \\
+    Seguimiento con objetivo& 669\,112 & 1\,261\,072 &    663\,767 & 2\,593\,951 & 2260 &  67 & 47,0 \\
+    Nivel                   & 143\,156 &           0 & 2\,718\,667 & 2\,861\,823 & 2153 &  67 & 11,5 \\
+    Mixta (óptimo)          & 259\,765 &    237\,705 &    895\,073 & 1\,392\,543 & 2260 &  67 & 34,9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Las dos columnas de la derecha no están ahí por completitud, sino porque son la advertencia. Para
+que una comparación de planes sea legítima, los planes tienen que \textbf{terminar en el mismo
+estado}: misma plantilla y mismo inventario al final del horizonte. Si no, se están comparando cosas
+distintas, porque un plan que acaba con más inventario o con más gente contratada le está dejando al
+año siguiente un activo —o un lastre— que no aparece en su coste.
+
+El plan de seguimiento puro de la primera fila es precisamente un ejemplo de comparación tramposa:
+acaba con 215\,000 unidades en almacén en lugar de 67\,000, y con 2458 empleados en lugar de 2260.
+Buena parte de sus 4,3~M€ pagan un inventario que el plan no necesitaba para nada. Por eso la
+variante con objetivo de inventario —que sí termina donde terminan los otros— es la única versión de
+la estrategia de seguimiento que se puede poner al lado de las demás.
+
+La misma advertencia, en sentido contrario, se aplica al óptimo: si se relajara la condición de
+inventario final, el coste bajaría de manera apreciable, porque acabar el año con más stock permite
+producir más en diciembre y despedir a menos gente. En la sección~\ref{sec:t04:pl} se pone número
+exacto a ese efecto.
+
+\subsection{Indicadores para comparar planes}
+
+El coste total no es el único criterio, y rara vez es el único que se discute en la reunión. Hay al
+menos cuatro dimensiones:
+
+\begin{description}
+  \item[Coste total.] La suma de los costes dinámicos y de inventario. El coste estático de
+        producción —materiales y salario base— no entra, porque es el mismo en todos los planes
+        mientras la demanda anual no cambie; incluirlo solo añade una constante que estorba.
+  \item[Inventario.] Medido con los indicadores del tema~\ref{cap:t03}: la \emph{rotación} (coste de
+        los bienes vendidos entre coste medio del inventario) y su inverso, la \emph{cobertura}. En
+        la tabla~\ref{tab:t04:comparacion} la rotación va de 11,5 vueltas al año en la estrategia de
+        nivel a 47,0 en la de seguimiento con objetivo; en cobertura, de 21,2 a 5,2 días laborables.
+        El óptimo se queda en 34,9 vueltas y 7,0 días, cerca pero no encima del mínimo exigido: le
+        sale a cuenta llevar algo más de stock del obligatorio para no tener que mover tanto la
+        plantilla.
+  \item[Estabilidad de la plantilla.] Número total de contrataciones y despidos a lo largo del año.
+        Tiene un coste contable, que ya está en el total, y uno que no: la pérdida de experiencia, el
+        deterioro del clima laboral y la relación con el comité de empresa. El plan de seguimiento
+        puro mueve a más de 8000 personas en un año sobre una plantilla media de 2200; ninguna
+        empresa real hace eso, y el modelo no lo sabe.
+  \item[Nivel de servicio.] En los planes de este ejemplo es siempre del 100\,\%, porque el modelo
+        obliga a servir toda la demanda. Cuando se permite demanda diferida —como en el caso Red
+        Tomato— aparece como un criterio más.
+\end{description}
+
+\subsection{Un caso con subcontratación}
+
+El ejemplo XYZ solo tiene dos palancas, plantilla e inventario. El caso siguiente añade una tercera,
+la subcontratación, y muestra que con tres palancas la respuesta deja de ser evidente.
+
+\begin{caso}{JD-Motor (I): persecución, nivel, o algo entre medias}
+  JD-Motor fabrica vehículos industriales y planifica el año por bimestres. Ha estimado una demanda
+  anual de 14\,400 «camiones tipo» con una estacionalidad estable de factores
+  $1{,}0$ / $0{,}6$ / $1{,}2$ / $0{,}9$ / $1{,}1$ / $1{,}2$, es decir, 2400, 1440, 2880, 2160, 2640
+  y 2880 camiones por bimestre.
+
+  La sección de montaje de camiones tiene una capacidad nominal de 2300 camiones al bimestre y no se
+  contrata ni se despide plantilla. Un fabricante externo monta los camiones que haga falta con un
+  sobrecoste de 580~€ cada uno. El operador logístico OLA pone a disposición de JD-Motor todas las
+  ubicaciones de almacén que necesite, a 230~€ por camión y bimestre. Se empieza el año con 14
+  camiones y se quiere terminar con 50.
+
+  ¿Qué plan conviene?
+\end{caso}
+
+Obsérvese que la capacidad propia, 2300 al bimestre, se queda por debajo de la demanda en tres de
+los seis bimestres y por encima en los otros tres: $6 \cdot 2300 = 13\,800$ camiones de capacidad
+anual frente a 14\,436 que hay que montar. Es decir, \emph{algo} habrá que subcontratar sí o sí; la
+pregunta es cuánto y cuándo.
+
+\begin{description}
+  \item[Persecución con inventario mínimo.] Montar cada bimestre lo que se demanda, usando primero
+        la capacidad propia y subcontratando el resto. El almacén queda a cero salvo al final, donde
+        hay que dejar los 50 camiones comprometidos. Se subcontratan 1636 camiones —86 en el primer
+        bimestre, 580 en el tercero, 340 en el quinto y 630 en el sexto— y se almacenan 50 camiones
+        durante un bimestre. Coste: $1636 \cdot 580 + 50 \cdot 230 =$ \textbf{960\,380~€}.
+  \item[Nivel sobre el total montado.] Repartir los 14\,436 camiones por igual: 2406 por bimestre,
+        2300 propios y 106 subcontratados siempre. El almacén se llena en los bimestres flojos
+        —hasta 986 camiones tras el segundo— y suma 2850 camiones-bimestre en el año. Coste:
+        $636 \cdot 580 + 2850 \cdot 230 =$ \textbf{1\,024\,380~€}.
+  \item[Nivel solo en la fábrica propia.] Es la pregunta interesante del caso. Si lo que se nivela
+        es únicamente el montaje propio —2300 camiones todos los bimestres, que es el máximo— y la
+        subcontratación se retrasa todo lo posible, solo hace falta subcontratar 86 camiones en el
+        primer bimestre (para no romper stock) y 550 en el último (para cerrar con los 50 de
+        objetivo). Se subcontrata exactamente lo mismo, 636 camiones, pero el almacén baja a 1690
+        camiones-bimestre. Coste: $636 \cdot 580 + 1690 \cdot 230 =$ \textbf{757\,580~€}.
+\end{description}
+
+La tercera opción es un 26\,\% más barata que la segunda y un 21\,\% más barata que la primera, y no
+es ninguna de las dos estrategias puras. La razón es la de siempre: la subcontratación cuesta por
+unidad y da igual cuándo se use, mientras que el almacén cuesta por unidad \emph{y por bimestre}; si
+las dos cantidades están fijadas, lo único que queda por optimizar es el calendario, y el calendario
+que minimiza el almacén es el que subcontrata lo más tarde posible. Es un ejemplo limpio de por qué
+las palancas no son intercambiables y de por qué conviene formular el problema en vez de elegir
+entre dos recetas.
 
 \section{El plan agregado como modelo de programación lineal}
 \label{sec:t04:pl}
 
-\begin{guion}
-  \item Por qué formularlo: las estrategias puras son casos particulares; el óptimo suele ser mixto.
-  \item Variables de decisión: producción, inventario, plantilla, horas extra, subcontratación,
-        demanda diferida, por periodo.
-  \item Función objetivo: suma de costes de producción, tenencia, ajuste de plantilla, horas
-        extra, subcontratación y carencia.
-  \item Restricciones: balance de inventario periodo a periodo, balance de plantilla, capacidad,
-        límites de horas extra y subcontratación, no negatividad.
-  \item El balance de inventario como restricción que encadena los periodos.
-  \item Resolución del ejemplo del tema en hoja de cálculo; lectura de la solución.
-  \item Análisis de sensibilidad: qué pasa al variar el coste de tenencia o el límite de horas
-        extra; qué información dan los precios sombra.
-  \item Caso Red Tomato como aplicación completa (es la tarea evaluable del tema).
-\end{guion}
+\subsection{De las estrategias al modelo}
+
+Las estrategias puras y las mixtas que se acaban de ver tienen algo en común: son
+\emph{soluciones factibles} del mismo problema. Producir a ritmo constante es factible; producir lo
+que se demanda, también; y cualquier combinación de las dos, igual. Si el conjunto de planes
+factibles está definido por restricciones lineales y el coste es una función lineal de las
+decisiones, lo que hay es un programa lineal, y entonces no hace falta elegir entre recetas: se
+resuelve y se obtiene la mejor combinación posible, que casi siempre es mixta.
+
+Eso es exactamente lo que ocurre. Las restricciones son balances —lo que había más lo que entra
+igual a lo que sale más lo que queda— y topes de capacidad, todas lineales. Y los costes son
+proporcionales a las cantidades. El modelo que sigue es el del ejemplo XYZ, tal como lo plantea la
+presentación del tema.
+
+\subsection{El modelo del ejemplo XYZ}
+
+\subsubsection*{Datos}
+
+\begin{description}[leftmargin=4.2em]
+  \item[$D_t$] previsión de demanda del mes $t$, en unidades.
+  \item[$L_t$] días laborables y de demanda del mes $t$. No confundir con el plazo de entrega $LT$
+        del tema~\ref{cap:t03}.
+  \item[$N$] producción diaria por empleado.
+  \item[$C^H$, $C^F$] coste de contratar y de despedir a un empleado.
+  \item[$H$] coste de posesión por unidad y mes.
+  \item[$I^{MIN}$] inventario mínimo a final de mes, expresado en días de suministro.
+  \item[$W^{INI}$, $I^{INI}$] plantilla e inventario al comienzo del horizonte.
+  \item[$m$] número de meses del horizonte de planificación.
+\end{description}
+
+En el ejemplo: $N = 8$~ud./empleado y día, $C^H = 200$~€, $C^F = 500$~€, $H = 0{,}02 \cdot 30 =
+0{,}60$~€/ud.\ y mes, $I^{MIN} = 5$ días, $W^{INI} = 1437$ empleados, $I^{INI} = 215\,000$ unidades
+y $m = 12$.
+
+\subsubsection*{Variables}
+
+Por cada mes $t = 1,\dots,m$: el número de empleados contratados al inicio del mes, $h_t$; los
+despedidos, $f_t$; las unidades producidas, $p_t$; los empleados en plantilla, $w_t$; y el
+inventario a final de mes, $i_t$. Todas continuas y no negativas.
+
+Que $h_t$, $f_t$ y $w_t$ sean continuas y no enteras es una concesión: un plan que contrata a
+512,9 personas no existe. Se admite porque el modelo es de volumen, no de detalle, y porque la
+diferencia entre el óptimo continuo y el entero es despreciable frente a la incertidumbre de la
+previsión. Lo que sí hay que hacer es redondear al interpretar el resultado, no al formularlo.
+
+\subsubsection*{Modelo}
+
+\begin{align}
+  \min\quad      & \sum_{t=1}^{m} \bigl( C^H h_t + C^F f_t + H\, i_t \bigr)
+                 \label{eq:t04:obj} \\
+  \text{sujeto a}\quad
+                 & p_t = N\, L_t\, w_t, & & t = 1,\dots,m
+                 \label{eq:t04:cap} \\
+                 & i_{t-1} + p_t = D_t + i_t, & & t = 1,\dots,m
+                 \label{eq:t04:inv} \\
+                 & w_{t-1} + h_t - f_t = w_t, & & t = 1,\dots,m
+                 \label{eq:t04:plantilla} \\
+                 & i_t \ge \frac{D_{t+1}}{L_{t+1}}\, I^{MIN}, & & t = 1,\dots,m-1
+                 \label{eq:t04:minimo} \\
+                 & i_m = \frac{D_{m+1}}{L_{m+1}}\, I^{MIN}
+                 \label{eq:t04:final} \\
+                 & w_0 = W^{INI}, \quad i_0 = I^{INI} \nonumber \\
+                 & h_t,\, f_t,\, p_t,\, w_t,\, i_t \ge 0 \nonumber
+\end{align}
+
+La función objetivo~\eqref{eq:t04:obj} solo recoge los costes que \emph{dependen del plan}:
+contratación, despido y almacenaje. El coste de los materiales y el salario base no aparecen porque
+son los mismos en cualquier plan que sirva la misma demanda anual; incluirlos sumaría una constante
+y no cambiaría el óptimo.
+
+Las tres restricciones del medio son el corazón del modelo:
+
+\begin{itemize}
+  \item La de \textbf{producción}~\eqref{eq:t04:cap} dice que lo que se fabrica es lo que la
+        plantilla da de sí con los días laborables que tiene el mes. Es la que hace que julio, con
+        10 días, sea un cuello de botella aunque la plantilla no cambie.
+  \item La de \textbf{balance de inventario}~\eqref{eq:t04:inv} es la que \textbf{encadena los
+        periodos}: el inventario con el que se cierra un mes es el que se abre el siguiente. Sin
+        ella el problema se descompondría en doce problemas mensuales independientes y no habría
+        nada que planificar. Es, en rigor, lo único que convierte doce decisiones en un plan.
+  \item La de \textbf{balance de plantilla}~\eqref{eq:t04:plantilla} hace lo mismo con las personas,
+        y es la que da sentido a $h_t$ y $f_t$: no son decisiones libres, son la diferencia entre
+        dos plantillas consecutivas.
+\end{itemize}
+
+Las dos últimas son la política de servicio. La~\eqref{eq:t04:minimo} exige cerrar cada mes con al
+menos $I^{MIN}$ días de suministro del mes siguiente, y la~\eqref{eq:t04:final} cierra el horizonte
+con esa misma cantidad, para que el plan no haga trampa dejando el almacén vacío —o lleno— en
+diciembre.
+
+\subsubsection*{Una advertencia sobre la restricción de capacidad}
+
+La presentación escribe la restricción~\eqref{eq:t04:cap} como una desigualdad,
+$p_t \le N L_t w_t$, y la hoja de cálculo la resuelve como una igualdad. La diferencia no es menor:
+resolviendo el modelo literalmente con $\le$, el óptimo baja de 1\,392\,543~€ a 973\,089~€, un
+30\,\% menos.
+
+La razón es que en este modelo \emph{tener gente en plantilla no cuesta nada}: el salario base no
+está en la función objetivo. Con la desigualdad, el modelo puede quedarse con empleados ociosos
+gratis en los meses flojos y evitarse los despidos; eso es económicamente absurdo y solo ocurre
+porque el coste que lo impediría está fuera del modelo. La igualdad es, por tanto, la lectura
+correcta: la plantilla se dimensiona exactamente al plan de producción, de modo que $w_t$ no es una
+decisión independiente sino $p_t/(N L_t)$, y lo que se paga son los escalones. Es un recordatorio
+útil de que un modelo no se puede leer sin saber qué costes se han dejado fuera.
+
+\subsection{La solución en la hoja de cálculo}
+
+La figura~\ref{fig:t04:xlssop} muestra el modelo resuelto en la hoja \texttt{Opt} del libro
+\texttt{SOP\_XYZ\_sol\_pub.xlsx} del material del tema.
+
+\figuraRS[1.0]{tema-04/xls-sop-optimo}{Hoja \texttt{Opt} del libro \texttt{SOP\_XYZ\_sol\_pub.xlsx}:
+el plan óptimo de la empresa XYZ. Las filas 4 a 23 son la tabla de S\&OP; las filas 25 a 30, los
+parámetros; las filas 26 y 27, a la derecha, las variables de contratación y despido que mueve el
+solver; y las filas 31 a 35, el desglose del coste.}{fig:t04:xlssop}
+
+La hoja reproduce la estructura de la tabla de S\&OP de la sección~\ref{sec:t04:concepto} —ventas,
+operaciones e inventario, con historia a la izquierda y plan a la derecha— y le añade debajo el
+bloque de parámetros y el de costes. Conviene reconocer dónde está cada pieza del modelo:
+
+\begin{itemize}
+  \item Las \textbf{variables} que mueve el solver son únicamente las contrataciones y los despidos,
+        \texttt{F26:Q27}. Todo lo demás se deduce: la plantilla de la fila~12 es la del mes anterior
+        más las altas menos las bajas; la producción de la fila~11 es
+        $8 \cdot L_t \cdot w_t$; y el inventario de la fila~19 sale del balance.
+  \item Las \textbf{restricciones} de inventario mínimo se vigilan en la fila~22, la de días de
+        suministro: ninguna celda puede bajar de 5,0. Se ve enseguida cuáles están activas
+        —mayo, julio, noviembre y diciembre marcan exactamente 5,0— y cuáles no.
+  \item El \textbf{coste} se desglosa en las filas 32 a 34 y se totaliza en \texttt{R35}:
+        1\,392\,543~€.
+\end{itemize}
+
+La solución se lee así. La empresa aguanta con los 1437 empleados de partida durante el primer
+trimestre, consumiendo el inventario de 215\,000 unidades que traía: de enero a marzo el stock baja
+de 192 a 77 mil unidades. A partir de abril ya no da de sí y hay que contratar, pero no de golpe:
+se sube a 1991 empleados en abril, a 2598 en julio y a 2736 en agosto, y ahí se queda hasta
+diciembre, cuando se despide a 475 personas. El plan nunca contrata y despide en el mismo tramo,
+porque hacerlo cuesta 700~€ por persona sin producir nada a cambio.
+
+El salto de julio tiene una explicación concreta: no es que crezca la demanda —julio es un mes
+flojo, 287\,000 unidades—, sino que solo tiene 10 días laborables y además hay que dejar a final de
+mes cinco días de suministro de un agosto de 420\,000 unidades. Con 10 días de trabajo, producir lo
+que hace falta exige plantilla, y la plantilla contratada en julio ya se queda para el pico de
+otoño. El modelo ve esa cadena; una regla de decisión mensual, no.
+
+\subsubsection*{Óptimos alternativos}
+
+Hay un detalle que conviene no pasar por alto y que la hoja del profesor señala. La
+figura~\ref{fig:t04:xlssop} contrata 554 personas en abril, 607 en julio y 137 en agosto. La
+transparencia del tema muestra otro plan, con 513 en abril, 78 en mayo, 488 en julio y 220 en
+agosto. Los dos cuestan exactamente lo mismo: 1\,392\,543,5~€.
+
+No es un error de ninguna de las dos: son \textbf{óptimos alternativos}. En los dos planes el total
+de personas contratadas es el mismo (1298,8) y el total de despedidas también (475,4), de modo que
+los costes de plantilla coinciden; y aunque el perfil de inventario cambia mes a mes, la suma
+también coincide. Que un solver devuelva uno u otro depende del algoritmo y del punto de partida.
+
+La consecuencia práctica importa: cuando un modelo tiene óptimos alternativos, \emph{el coste es un
+dato robusto y el plan no lo es}. Se puede defender ante la dirección que el año cuesta 1,39~M€;
+no se puede defender que haya que contratar precisamente en abril y no en mayo. Y si entre dos
+óptimos hay uno preferible por razones que el modelo no recoge —por ejemplo, concentrar las
+contrataciones para hacer una sola campaña de selección—, conviene buscarlo explícitamente.
+
+\subsection{Análisis de sensibilidad y precios sombra}
+
+Un plan agregado se construye sobre parámetros estimados: el coste de despido depende del convenio,
+el de almacenaje de la tasa financiera que se aplique, y la política de cinco días de suministro es
+una decisión, no un dato de la naturaleza. Antes de llevar el plan a la reunión conviene saber qué
+pasa si esos parámetros son otros. La tabla~\ref{tab:t04:sensibilidad} recoge el coste óptimo al
+variar los tres.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sensibilidad del coste óptimo del plan de XYZ a tres parámetros, variando cada uno por
+  separado. La tercera fila de cada bloque es el caso base.}
+  \label{tab:t04:sensibilidad}
+  \begin{tabular}{lrlrlr}
+    \toprule
+    \multicolumn{2}{c}{\textbf{Inventario mínimo}}
+      & \multicolumn{2}{c}{\textbf{Tasa de almacenaje}}
+      & \multicolumn{2}{c}{\textbf{Coste de despido}} \\
+    \cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+     0 días &   866\,265 & 1,0\,\% &   940\,422 &   200~€ & 1\,231\,497 \\
+     3 días & 1\,182\,032 & 1,5\,\% & 1\,168\,775 &   350~€ & 1\,317\,316 \\
+     5 días & 1\,392\,543 & 2,0\,\% & 1\,392\,543 &   500~€ & 1\,392\,543 \\
+     8 días & 1\,770\,473 & 3,0\,\% & 1\,823\,437 &   750~€ & 1\,511\,396 \\
+    10 días & 2\,041\,865 & 4,0\,\% & 2\,239\,745 & 1\,000~€ & 1\,625\,701 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Tres lecturas:
+
+\begin{itemize}
+  \item El \textbf{nivel de servicio no es gratis, y es caro}. Pasar de 3 a 5 días de suministro
+        cuesta unos 210\,000~€ al año, y de 5 a 8, otros 378\,000~€. Que la política de inventario sea
+        una decisión de la dirección y no un parámetro técnico se ve mejor con este número que con
+        cualquier argumento.
+  \item El \textbf{coste de almacenaje} es el parámetro más influyente: duplicarlo del 2 al 4\,\%
+        sube el coste un 61\,\%. Como además es el que peor se estima —depende de la tasa de
+        descuento que se aplique al circulante—, conviene presentar el plan con una horquilla y no
+        con un número.
+  \item El \textbf{coste de despido} importa menos de lo que parece: duplicarlo de 500 a 1000~€
+        sube el total solo un 17\,\%, porque el óptimo ya despide muy poco (475 personas en todo el
+        año). Un parámetro puede ser enorme y aun así poco relevante si la solución apenas lo usa.
+\end{itemize}
+
+\subsubsection*{Qué dicen los precios sombra}
+
+El análisis de sensibilidad anterior exige resolver el modelo una vez por escenario. Los precios
+sombra —los valores duales de las restricciones— dan la misma información para variaciones pequeñas
+sin resolver nada más: cada uno indica cuánto cambiaría el coste óptimo si el término independiente
+de esa restricción cambiara en una unidad. Dos de ellos son especialmente instructivos en este
+modelo.
+
+El primero es el de las restricciones de inventario mínimo. De las once, solo tres aprietan de
+verdad: la de mayo, que vale 1,80~€ por unidad; la de julio, 0,45~€; y la de noviembre,
+$i_{11} \ge D_{12}/L_{12} \cdot I^{MIN}$, que vale \textbf{5,68~€ por unidad}. Es decir, exigir
+1000 unidades más de stock a final de noviembre costaría unos 5700~€; exigirlas a final de julio,
+450~€; y a final de agosto, nada. Es el tipo de dato con el que se discute una política de servicio
+mes a mes en lugar de en bloque.
+
+El segundo es el de la restricción de inventario final~\eqref{eq:t04:final}, y vale
+\textbf{$-2{,}525$~€ por unidad}: es \emph{negativo}. Obligar a terminar el año con una
+unidad más de stock \emph{abarata} el plan. La explicación se descompone exactamente:
+
+\[
+  -\frac{C^F}{N\,L_{12}} + H = -\frac{500}{8 \cdot 20} + 0{,}60 = -3{,}125 + 0{,}60 = -2{,}525.
+\]
+
+Producir una unidad más en diciembre requiere $1/160$ de empleado más ese mes; como diciembre es
+justo el mes en el que el plan despide, ese fragmento de empleado es uno al que no hay que
+indemnizar, y se ahorran $500/160 = 3{,}125$~€. De ahí hay que descontar los 0,60~€ de tener la
+unidad en almacén un mes. El saldo es un ahorro de 2,525~€ por unidad.
+
+Esto no es una curiosidad matemática, sino un aviso sobre cómo está planteado el ejercicio. El
+modelo cierra el horizonte en diciembre y cobra los despidos de diciembre, pero no reconoce ningún
+valor al hecho de llegar a enero con la fábrica a pleno rendimiento; de ahí que le salga a cuenta
+producir de más al final. Es el efecto de borde típico de los modelos con horizonte finito, y la
+manera habitual de atenuarlo es planificar con un horizonte más largo que el que se va a ejecutar y
+quedarse solo con los primeros meses: el llamado horizonte rodante, en el que cada mes se replanifica
+el año siguiente completo y solo se compromete el mes inmediato. Que el S\&OP sea un proceso
+\emph{mensual} y no anual es, en el fondo, esto.
+
+\subsection{Un modelo completo: el caso Red Tomato}
+
+El modelo de XYZ solo tiene dos palancas. El caso que sigue, tomado del capítulo~8 de Chopra y
+Meindl, las tiene casi todas, y es la \textbf{tarea evaluable} del tema.
+
+\begin{caso}{Red Tomato Tools}
+  Red Tomato fabrica herramienta de jardinería. Su demanda es estacional, con el pico en primavera,
+  y planifica a seis meses. La previsión, en unidades, es: enero 1600, febrero 3000, marzo 3200,
+  abril 3800, mayo 2200 y junio 2200; en total, 16\,000 unidades que se venden a 40~€.
+
+  Cada unidad lleva 4 horas de mano de obra y 10~€ de material. Un empleado trabaja 160 horas al
+  mes a 4~€/hora, puede hacer hasta 10 horas extra al mes a 6~€/hora, y contratarlo cuesta 300~€ y
+  despedirlo 500~€. Guardar una unidad un mes cuesta 2~€; dejar un pedido sin servir un mes cuesta
+  5~€, y hay que servirlo después. También se puede subcontratar cualquier cantidad con un
+  sobrecoste de 30~€ por unidad.
+
+  Se empieza con 1000 unidades en almacén, 80 empleados y ningún pedido pendiente, y hay que
+  terminar con 500 unidades y sin pedidos pendientes. ¿Cuál es el plan que maximiza el beneficio?
+\end{caso}
+
+Las variables por mes son ahora ocho: contratados $H_t$, despedidos $F_t$, plantilla $W_t$, horas
+extra $O_t$, inventario $I_t$, demanda diferida $S_t$, subcontratación $C_t$ y producción propia
+$P_t$. El modelo es
+
+\begin{align}
+  \min\quad & \sum_{t=1}^{6} \bigl( 300 H_t + 500 F_t + 640 W_t + 6 O_t
+              + 2 I_t + 5 S_t + 30 C_t + 10 P_t \bigr)
+              \label{eq:t04:rt-obj} \\
+  \text{s.a.}\quad
+            & W_t = W_{t-1} + H_t - F_t
+              \label{eq:t04:rt-plantilla} \\
+            & P_t \le \frac{160\,W_t + O_t}{4}
+              \label{eq:t04:rt-cap} \\
+            & O_t \le 10\,W_t
+              \label{eq:t04:rt-extra} \\
+            & I_{t-1} - S_{t-1} + P_t + C_t = D_t + I_t - S_t
+              \label{eq:t04:rt-balance}
+\end{align}
+
+con $W_0 = 80$, $I_0 = 1000$, $S_0 = 0$, $I_6 = 500$, $S_6 = 0$ y todas las variables no negativas.
+Como los ingresos son fijos —se sirve toda la demanda, antes o después, al mismo precio—, maximizar
+el beneficio equivale a minimizar el coste.
+
+Conviene fijarse en tres cosas. El coeficiente 640 del objetivo es el salario mensual,
+$4~\text{€/h} \cdot 160~\text{h}$, y aquí \emph{sí} está en la función objetivo, al contrario que en
+el modelo de XYZ; por eso aquí la capacidad es una desigualdad legítima. El balance de
+inventario~\eqref{eq:t04:rt-balance} lleva el inventario y la demanda diferida con signos opuestos a
+los dos lados, lo que permite que el modelo elija entre adelantar producción o retrasar servicio; en
+cualquier mes solo una de las dos puede ser positiva, porque pagar las dos a la vez nunca sale a
+cuenta. Y la subcontratación $C_t$ no lleva coste de material, porque los 30~€ ya son el precio
+completo de la unidad subcontratada.
+
+\figuraRS[1.0]{tema-04/xls-red-tomato}{Hoja \texttt{Caso base} del libro
+\texttt{caso\_red\_tomato\_plantilla\_solucion.xlsx}. Arriba, las ocho variables de decisión por
+periodo y, a la derecha, las cuatro familias de restricciones escritas como holguras que el solver
+obliga a ser cero o positivas; abajo, el desglose del coste, el ingreso y el
+beneficio.}{fig:t04:xlsrt}
+
+La solución (figura~\ref{fig:t04:xlsrt}) es un buen ejemplo de plan mixto. Red Tomato despide a 16
+personas en enero, se queda con 64 el resto del semestre y produce 2560 unidades cada mes, es decir,
+a ritmo constante. Con eso acumula inventario en enero, febrero y marzo —1960, 1520 y 880 unidades—,
+lo agota en abril, y aun así le faltan 360 unidades para servir el pico: 140 las subcontrata y 220
+las sirve con un mes de retraso. El coste total es de \textbf{422\,660~€}, el ingreso de
+640\,000~€ y el beneficio de \textbf{217\,340~€}.
+
+Es decir: con estos costes, la mejor política es \emph{nivel} en la producción propia y las palancas
+caras —subcontratación y demanda diferida— reservadas para el único mes en el que no hay otra
+salida. Ni se recurre a horas extra, porque a 6~€/hora producir una unidad extra cuesta 24~€ frente
+a los 16~€ en horario normal, y sale más barato haberla fabricado antes y guardarla.
+
+Un apunte técnico sobre esta solución. El óptimo publicado, 422\,660~€, supone que la plantilla es un
+número entero de personas. Si se deja que sea fraccionaria —como en el modelo de XYZ—, el programa
+lineal encuentra una solución algo mejor, con 64,58 empleados y 422\,275~€, 385~€ menos. La
+diferencia es irrelevante en la práctica, pero explica por qué el valor del libro no coincide con el
+que devuelve un solver lineal sin más, y sirve de recordatorio de que un modelo tiene siempre dos
+partes: las ecuaciones y los supuestos que no se escriben.
+
+\subsubsection*{La extensión: ¿conviene una promoción, y cuándo?}
+
+La parte interesante del caso —y la que la plantilla del material deja preparada en las celdas
+\texttt{E24}, \texttt{E25}, \texttt{H24} y \texttt{H25}— es la que conecta con las tácticas del lado
+de la demanda de la sección~\ref{sec:t04:equilibrio}. Supóngase que Red Tomato se plantea un
+descuento de 1~€ durante un mes, con estos efectos: la demanda de ese mes crece un 10\,\% por
+consumo adicional, y además se adelanta a él el 20\,\% de la demanda de cada uno de los dos meses
+siguientes.
+
+Con esos supuestos hay que volver a resolver el plan agregado con la nueva demanda y el nuevo
+ingreso. Los resultados son los de la tabla~\ref{tab:t04:promocion}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Efecto de una promoción de 1~€ en Red Tomato, según el mes en que se haga y según el
+  coste de posesión. Todas las cifras en euros.}
+  \label{tab:t04:promocion}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{$H = 2$~€/ud.\ y mes}
+    & \multicolumn{2}{c}{$H = 6$~€/ud.\ y mes} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Escenario} & \textbf{Coste} & \textbf{Beneficio}
+                       & \textbf{Coste} & \textbf{Beneficio} \\
+    \midrule
+    Sin promoción       & 422\,660 & 217\,340 & 441\,260 & 198\,740 \\
+    Promoción en enero  & 422\,080 & 221\,320 & 432\,080 & 211\,320 \\
+    Promoción en abril  & 438\,920 & 211\,220 & 455\,060 & 195\,080 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La conclusión es clara y es contraintuitiva para quien venga de marketing: \textbf{conviene promocionar
+en el valle, no en el pico}. La promoción de enero aporta 3980~€ de beneficio; la de abril destruye
+6120~€. Y eso que la de abril genera más ingreso, porque mueve más unidades: 650\,140~€ frente a
+643\,400~€. Lo que ocurre es que todas esas unidades hay que fabricarlas en el mes en el que la
+fábrica ya estaba al límite, con subcontratación y con 1260 unidades servidas con retraso.
+
+El efecto se acentúa cuando el inventario es caro. Con $H = 6$~€ en lugar de 2~€, la promoción de
+enero pasa a valer 12\,580~€, porque además de aprovechar la capacidad ociosa evita tener que
+guardar producto hasta la primavera. La lección general: el valor de una promoción no está en las
+unidades que mueve, sino en \emph{dónde} las coloca respecto del perfil de capacidad. Decidir eso
+sin un plan agregado delante es decidir a ciegas, y es exactamente la clase de decisión para la que
+existe la reunión mensual de S\&OP.
+
+\subsection{Cuando hay más de una etapa}
+
+Los dos modelos anteriores tratan la fábrica como una sola etapa. Cuando hay varias secciones
+encadenadas, cada una con su capacidad, el modelo necesita un balance por etapa, igual que el de
+inventario encadena los periodos. La segunda parte del caso JD-Motor es un buen ejemplo compacto.
+
+\begin{caso}{JD-Motor (II): dos secciones y un almacén con huecos}
+  La fabricación tiene ahora dos secciones. La de \textbf{montaje de motores} monta hasta 2200
+  motores por bimestre en horario normal; mediante un turno de sábados, pactado con el comité, puede
+  añadir hasta un 10\,\% más (220 motores) con un sobrecoste de 530~€ cada uno, pero solo en los dos
+  bimestres pico (mayo-junio y noviembre-diciembre). Además se pueden subcontratar hasta 300 motores
+  por bimestre a 580~€ de sobrecoste. La de \textbf{montaje de camiones} monta hasta 2800 camiones
+  por bimestre y consume un motor por camión.
+
+  El almacén tiene ahora 300 ubicaciones; cada una admite un camión o dos motores. Almacenar un
+  camión cuesta 230~€ por bimestre y un motor, 40~€. Hay que mantener un stock de seguridad de 50
+  camiones durante todo el año, y los motores montados y consumidos en el mismo bimestre no generan
+  coste de almacenaje. Se parte de 14 camiones y ningún motor.
+\end{caso}
+
+El modelo añade a lo ya conocido una segunda ecuación de balance,
+
+\[
+  E_{t-1} + \bigl( n_t + s_t + u_t \bigr) = A_t + E_t,
+\]
+
+donde $E_t$ es el stock de motores, $n_t$ los montados en horario normal, $s_t$ los de sábado, $u_t$
+los subcontratados y $A_t$ los camiones montados, que son también los motores consumidos; y una
+restricción de almacén que acopla los dos inventarios porque comparten ubicaciones:
+
+\[
+  T_t + \frac{E_t}{2} \le 300, \qquad T_t \ge 50 .
+\]
+
+El óptimo cuesta \textbf{1\,026\,680~€} y es un plan que ningún criterio sencillo habría encontrado:
+monta 2436 camiones en el primer bimestre y 1520 en el segundo —por encima de la demanda de 1440—,
+usa los sábados al máximo en los dos bimestres en que están permitidos (220 motores cada uno),
+subcontrata 1136 motores repartidos de forma desigual, y sobre todo \emph{acumula 340 motores en el
+segundo bimestre}, que es flojo, para liberar ubicaciones y tener piezas listas para el pico de
+mayo-junio. Guardar motores en vez de camiones es más barato —40~€ frente a 230~€— y ocupa la mitad
+de sitio, así que el almacén de anticipación se hace, siempre que se pueda, con la pieza y no con el
+producto terminado.
+
+Un plan razonable pero sin optimizar, que anticipe solo lo mínimo, cuesta 1\,167\,080~€. La
+diferencia, 140\,400~€, es lo que vale haber formulado el problema.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~8, «Aggregate Planning in a Supply Chain», de donde sale el caso Red Tomato, y
+        capítulo~9, «Sales and Operations Planning: Planning Supply and Demand», que desarrolla el
+        análisis de promociones.
+  \item Jacobs, F. R., Berry, W., Whybark, D. C. y Vollmann, T. \emph{Manufacturing Planning and
+        Control for Supply Chain Management}. El encaje del S\&OP en el sistema MPC y el ejemplo
+        numérico de la empresa XYZ que recorre este tema.
+  \item Wallace, T. y Stahl, R. \emph{Sales and Operations Planning: The How-To Handbook}. El
+        proceso, no el cálculo: cómo se monta el ciclo mensual, quién asiste y qué se lleva a cada
+        reunión. Es el libro al que acudir si alguna vez hay que implantar un S\&OP.
+  \item Los libros del material del tema. El fichero
+        \texttt{SOP\_XYZ\_sol\_pub.xlsx} trae los cuatro planes de la empresa XYZ resueltos, y
+        \texttt{SOP\_XYZ\_Plantilla\_pub.xlsx} es la plantilla vacía para rehacerlos. Los acompañan
+        cinco vídeos de explicación.
+  \item El caso JD-Motor completo, con su enunciado, su plantilla y su solución, para practicar la
+        formulación con varias etapas y restricciones de almacén.
+\end{itemize}

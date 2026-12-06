@@ -1,0 +1,43 @@
+% Armonizacion de oferta y demanda en niveles acumulados: la distancia
+% vertical entre las dos curvas es el inventario (o la demanda no servida) y
+% la horizontal, el adelanto o el retraso. Redibujo propio de la presentacion.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1.15cm, y=1cm]
+
+\draw[eje] (0,0) -- (9.0,0);
+\draw[eje] (0,0) -- (0,5.7);
+\node[rotulo, anchor=north east] at (9.0,-0.08) {$t$};
+\node[rotulo, anchor=north west, align=left] at (0.05,5.7) {Niveles\\acumulados};
+
+% --- Demanda acumulada prevista ------------------------------------------
+\draw[curva] plot[smooth] coordinates
+  {(0,0) (1,0.35) (2,0.80) (3,1.45) (4,2.60) (5,3.75) (6,4.40) (7,4.78) (8,5.00)};
+
+% --- Produccion acumulada decidida ---------------------------------------
+\draw[curvaalt] (0,0) -- (2,1.60) -- (3,2.30) -- (4,2.62) -- (5,2.88)
+             -- (6,3.10) -- (7,4.10) -- (8,5.00);
+
+% --- Lecturas en dos instantes -------------------------------------------
+\draw[guia] (2,0) -- (2,1.60);
+\draw[guia] (6,0) -- (6,4.40);
+\draw[guia] (8,0) -- (8,5.00);
+\draw[cota] (2,0.80) -- (2,1.60);
+\draw[cota] (6,3.10) -- (6,4.40);
+
+\node[rotulo, anchor=north] at (2,-0.08) {$t_1$};
+\node[rotulo, anchor=north] at (6,-0.08) {$t_2$};
+\node[rotulo, anchor=east] at (1.94,0.80) {$D_1$};
+\node[rotulo, anchor=east] at (1.94,1.60) {$P_1$};
+\node[rotulo, anchor=west] at (6.06,4.40) {$D_2$};
+\node[rotulo, anchor=west] at (6.06,3.10) {$P_2$};
+\node[rotulo, anchor=west] at (2.08,1.18) {inventario};
+\node[rotulo, anchor=east] at (5.90,3.75) {d\'eficit};
+
+\node[rotulo, anchor=south west] at (2.30,2.72) {producci\'on acumulada};
+\node[rotulo, anchor=north west] at (4.55,1.55) {demanda acumulada};
+\node[rotulo, anchor=south east, align=right] at (7.94,5.05)
+  {horizonte de\\planificaci\'on};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,52 @@
+% Las dos familias de palancas del S&OP sobre el mismo perfil de demanda
+% mensual (indice, media = 100): actuar sobre la demanda para alisarla, o
+% actuar sobre la oferta para seguirla. Redibujo propio de la presentacion.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.50cm, y=0.040cm]
+
+% Perfil comun: indice mensual de demanda (enero..diciembre).
+\def\perfil{(1,81) (2,93) (3,118) (4,105) (5,105) (6,118) (7,138) (8,73)
+            (9,78) (10,101) (11,97) (12,108)}
+
+% ---------------------------------------------------------------- panel (a)
+\begin{scope}
+  \draw[eje] (0.4,60) -- (13.2,60);
+  \draw[eje] (0.4,60) -- (0.4,152);
+  \foreach \y in {60,100,140} {
+    \node[rotulo, anchor=east] at (0.3,\y) {\y\,\%};
+    \draw[guia] (0.4,\y) -- (12.8,\y);
+  }
+  \foreach \i/\m in {1/E,2/F,3/M,4/A,5/M,6/J,7/J,8/A,9/S,10/O,11/N,12/D}
+    \node[rotulo, anchor=north] at (\i,58) {\m};
+  \draw[curva] plot coordinates \perfil;
+  \draw[flujo] (6.72,134) -- (6.72,108);
+  \draw[flujo] (8.30,78) -- (8.30,104);
+  \node[rotulo, anchor=north, align=center] at (6.6,44)
+    {(a) actuar sobre la demanda:\\desplazarla en el tiempo};
+\end{scope}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{scope}[xshift=7.3cm]
+  \draw[eje] (0.4,60) -- (13.2,60);
+  \draw[eje] (0.4,60) -- (0.4,152);
+  \foreach \y in {60,100,140} {
+    \node[rotulo, anchor=east] at (0.3,\y) {\y\,\%};
+    \draw[guia] (0.4,\y) -- (12.8,\y);
+  }
+  \foreach \i/\m in {1/E,2/F,3/M,4/A,5/M,6/J,7/J,8/A,9/S,10/O,11/N,12/D}
+    \node[rotulo, anchor=north] at (\i,58) {\m};
+  \draw[curva] plot coordinates \perfil;
+  % produccion nivelada: una sola tasa para todo el ano
+  \draw[curvaalt] (0.6,101.25) -- (12.6,101.25);
+  % capacidad escalonada, que persigue la demanda a saltos
+  \draw[line width=0.6pt]
+    (0.6,88) -- (2.5,88) -- (2.5,114) -- (3.5,114) -- (3.5,106) --
+    (5.5,106) -- (5.5,114) -- (6.5,114) -- (6.5,140) -- (7.5,140) --
+    (7.5,74) -- (9.5,74) -- (9.5,96) -- (12.6,96);
+  \node[rotulo, anchor=north, align=center] at (6.6,44)
+    {(b) actuar sobre la oferta:\\nivelar o seguir la demanda};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

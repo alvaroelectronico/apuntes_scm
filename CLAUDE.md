@@ -165,8 +165,10 @@ legibles a cualquier tamaño. La fuente de cada una es un documento `standalone`
 `figuras/<tema>/tikz/<nombre>.tex` que empieza por `\input{figuras/_tikz-base}`. Ese preámbulo
 común fija la tipografía (de palo seco, para que los rótulos se distingan del cuerpo del texto y
 salgan iguales en los tres estilos) y define los estilos que usan todas las figuras: `eje`,
-`curva`, `curvaalt` y `rotulo` para las gráficas; `proveedor`, `destino`, `centro`, `cliente`,
-`flujo`, `vacio`, `info` y `cabecera` para los esquemas de red. Se compilan con
+`curva`, `curvaalt`, `rotulo`, `guia` (línea de referencia punteada), `cota` (flecha de doble
+punta) y `barra` para las gráficas; `proveedor`, `destino`, `centro`, `cliente`, `flujo`, `vacio`,
+`info` y `cabecera` para los esquemas de red, y `bloque` para los diagramas de cajas. Se compilan
+con
 
 ```bash
 python -I herramientas/compilar-tikz.py tema-06            # todas las del tema

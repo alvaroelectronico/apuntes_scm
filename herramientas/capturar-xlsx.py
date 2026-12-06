@@ -29,6 +29,19 @@ BASE = (
 #   nombre del fichero -> (libro, hoja, rango [, recorte extra en puntos
 #   (arriba, derecha, abajo, izquierda)])
 TEMAS = {
+    "tema-04": {
+        "libros": {
+            "xyz": os.path.join(
+                BASE, "tema4_s&op", "caso_vollmann_esp", "SOP_XYZ_sol_pub.xlsx"),
+            "tomato": os.path.join(
+                BASE, "tema4_s&op", "caso_red_tomato",
+                "caso_red_tomato_plantilla_solucion.xlsx"),
+        },
+        "capturas": {
+            "xls-sop-optimo":   ("xyz", "Opt", "A1:R35"),
+            "xls-red-tomato":   ("tomato", "Caso base", "A1:P25"),
+        },
+    },
     "tema-05": {
         "libros": {
             "telecom": os.path.join(

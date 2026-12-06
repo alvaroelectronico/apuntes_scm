@@ -1,0 +1,40 @@
+% El ciclo mensual de S&OP en cinco pasos. Redibujo propio, en espanol, del
+% esquema de Wallace y Stahl (2000) que usa la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+\def\dx{2.25}
+\def\dy{1.75}
+
+% --- Los cinco escalones: cabecera (Paso n) y cuerpo ----------------------
+\foreach \i/\t in {0/{Lanzar los informes\\de previsi\'on},
+                   1/{Planificaci\'on\\de la demanda},
+                   2/{Planificaci\'on\\de la oferta},
+                   3/{Reuni\'on\\preparatoria},
+                   4/{Reuni\'on ejecutiva\\de S\&OP}} {
+  \node[bloque, minimum width=2.4cm, minimum height=0.5cm,
+        font=\small\itshape] at (\i*\dx+1.2, \i*\dy+1.45) {Paso \the\numexpr\i+1\relax};
+  \node[bloque, minimum width=2.4cm, minimum height=1.2cm]
+        at (\i*\dx+1.2, \i*\dy+0.6) {\t};
+}
+
+% --- Salidas de cada paso, que alimentan el siguiente ---------------------
+\foreach \i/\s in {0/{Previsiones estad\'isticas\\y hojas de la red comercial},
+                   1/{Previsi\'on de la direcci\'on;\\hojas de primera pasada},
+                   2/{Restricciones de capacidad;\\hojas de segunda pasada},
+                   3/{Recomendaciones y orden\\del d\'ia de la reuni\'on}} {
+  \draw[flujo] (\i*\dx+2.4, \i*\dy+0.6) -- (\i*\dx+2.62, \i*\dy+0.6);
+  \node[rotulo, anchor=west, align=left] at (\i*\dx+2.78, \i*\dy+0.6) {\s};
+  \draw[flujo] (\i*\dx+2.7, \i*\dy+1.22) -- (\i*\dx+2.7, \i*\dy+\dy);
+}
+
+\draw[flujo] (4*\dx+2.4, 4*\dy+0.6) -- (4*\dx+2.62, 4*\dy+0.6);
+\node[rotulo, anchor=west, align=left] at (4*\dx+2.78, 4*\dy+0.6)
+  {Decisiones y plan\\de juego autorizado};
+
+\draw[flujo] (0.45,-0.6) -- (0.45,0);
+\node[rotulo, anchor=north west] at (0.3,-0.62) {Fin de mes};
+
+\end{tikzpicture}
+\end{document}
