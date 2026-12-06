@@ -1,0 +1,24 @@
+% Red de suministro multinivel: proveedores, fabricas, almacenes y mercados.
+% Redibujo propio del esquema de la presentacion del tema (Chopra y Meindl).
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % --- Nodos ---------------------------------------------------------------
+  \foreach \i in {0,...,2} \node[proveedor] (s\i) at (0,-1.1*\i) {};
+  \foreach \i in {0,...,3} \node[destino, minimum width=7mm, minimum height=7mm]
+    (p\i) at (2.9,-1.1*\i) {};
+  \foreach \i in {0,...,5} \node[destino, minimum width=4mm, minimum height=9mm]
+    (a\i) at (6.3,-0.95*\i) {};
+  \foreach \i in {0,...,4} \node[proveedor] (m\i) at (9.4,-1.0*\i) {};
+
+  \node[cabecera, anchor=south] at (0,0.75)   {Proveedores};
+  \node[cabecera, anchor=south] at (2.9,0.75) {Fábricas};
+  \node[cabecera, anchor=south] at (6.3,0.75) {Almacenes};
+  \node[cabecera, anchor=south] at (9.4,0.75) {Mercados};
+
+  % --- Flujos: solo los del primer nodo de cada etapa, como en el original --
+  \foreach \i in {0,...,3} \draw[flujo] (s0) -- (p\i);
+  \foreach \i in {0,...,2} \draw[flujo] (p0) -- (a\i);
+  \foreach \i in {0,...,3} \draw[flujo] (a0) -- (m\i);
+\end{tikzpicture}
+\end{document}

@@ -49,6 +49,18 @@ TEMAS = {
             "cash-to-cash":       (37, list(range(3, 12))),
         },
     },
+    "tema-05": {
+        "pptx": (
+            r"C:\Users\alvaro\OneDrive - Universidad Politécnica de Madrid"
+            r"\docencia\rs_teams\General\tema5_localizacion"
+            r"\RS_T5_Localización (25-26).pptx"
+        ),
+        "figuras": {
+            "plataformas-inditex": (5,  [2]),
+            "marco-chopra":        (14, [2]),
+            "cobertura-mapa":      (30, list(range(6, 23))),
+        },
+    },
     "tema-06": {
         "pptx": (
             r"C:\Users\alvaro\OneDrive - Universidad Politécnica de Madrid"

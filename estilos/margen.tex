@@ -6,6 +6,17 @@
 \usepackage{amssymb}
 \usepackage{microtype}
 
+% tufte-book suprime \subsubsection por principio tipográfico y da error si se
+% usa. Los apuntes la emplean como rótulo de apartado dentro de una subsección,
+% así que se restituye aquí con un encabezado discreto en cursiva.
+\makeatletter
+\renewcommand{\subsubsection}{%
+  \@startsection{subsubsection}{3}{\z@}%
+    {1.2\baselineskip \@plus .4\baselineskip \@minus .2\baselineskip}%
+    {0.4\baselineskip}%
+    {\normalfont\itshape}}
+\makeatother
+
 \newenvironment{definicion}[1]
   {\par\medskip\noindent\textbf{Definición: #1.}\quad\itshape\ignorespaces}
   {\par\medskip}

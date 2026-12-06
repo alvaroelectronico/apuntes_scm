@@ -110,6 +110,7 @@ temas/tema-02-prevision.tex
 ...
 figuras/tema-01/*.pdf        % figuras del tema, vectoriales, extraídas del pptx
 herramientas/extraer-figuras.py  % extrae esas figuras del pptx
+herramientas/capturar-xlsx.py    % captura rangos de los xlsx del material como PDF
 compilar-estilos.sh          % compila un PDF por estilo en build/ para compararlos
 ```
 
@@ -184,6 +185,30 @@ Un aviso de `pgf`: su aritmética no pasa de 16\,384, de modo que una potencia a
 desborda con «Dimension too large» aunque el resultado final sea pequeño. Hay que reescribir la
 expresión con exponenciales o con factores más pequeños.
 
+#### Capturas de hojas de cálculo
+
+Varios temas (localización, previsión, S&OP) traen libros de Excel que son el enunciado y la
+solución de los ejercicios. Cuando los apuntes remiten a ellos conviene reproducir la hoja tal
+como la ve el alumno, y para eso está `herramientas/capturar-xlsx.py`: fija el rango como área
+de impresión y lo exporta a PDF con Excel vía COM, que es **vectorial** —nada de capturas de
+pantalla en mapa de bits—, imprimiendo la cuadrícula y los encabezados de fila y columna para
+que el texto pueda citar celdas concretas (`B35`, `H25`).
+
+```bash
+python -I herramientas/capturar-xlsx.py tema-05            # todas las del tema
+python -I herramientas/capturar-xlsx.py tema-05 <nombre>   # solo una
+```
+
+Para añadir una captura, ampliar el diccionario `TEMAS`: por cada tema, los libros de origen con
+un alias, y por cada captura el alias del libro, la hoja y el rango, más un recorte extra
+opcional en puntos. El resultado va a `figuras/<tema>/<nombre>.pdf` junto a las demás figuras.
+Se trabaja siempre sobre una copia en `build/_xlsx` (el material docente es de solo lectura, y
+además Excel abre en vista protegida lo que viene de la carpeta temporal del sistema).
+
+Por convenio, estas capturas se nombran con el prefijo `xls-`. Salen anchas —una hoja de ocho
+columnas ronda los 800 pt—, así que se insertan a ancho completo y en el estilo `margen` quedan
+apretadas.
+
 #### Insertar figuras en el texto
 
 En el texto se insertan con `\figuraRS[ancho]{tema-01/nombre}{pie}{etiqueta}`, nunca con un
@@ -205,7 +230,9 @@ El estilo se elige con una línea de `main.tex`:
   cajas de color (`tcolorbox`) para definiciones, ejemplos y casos.
 - `margen` — tipo Tufte (`tufte-book`): columna de texto estrecha y margen ancho para notas al margen
   (`\sidenote`) y figuras pequeñas. Muy legible, pero deja poco sitio a tablas anchas y por defecto
-  no numera capítulos ni secciones.
+  no numera capítulos ni secciones. La clase suprime `\subsubsection` y da error si se usa, así que
+  `estilos/margen.tex` la restituye: los temas pueden usar `\subsubsection*` como rótulo de
+  apartado igual que en los otros dos estilos.
 
 Añadir un estilo = añadir `estilos/<nombre>.tex` que empiece por `\documentclass`, haga
 `\input{estilos/_base}` y defina `definicion`, `ejemplo` y `caso`. Los ficheros de `estilos/` que

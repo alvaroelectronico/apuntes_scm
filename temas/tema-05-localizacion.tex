@@ -1,115 +1,909 @@
 % Tema 5. Diseño de la red: modelos de localización
 % Fuentes:
-%   - tema5_localizacion/RS_T5_Localización (25-26).pptx (36 diapositivas; guion del capítulo)
-%   - Caso TelecomOne y HighOptic.xlsx (+ plantilla), Cobertura total y parcial.xlsx (+ plantilla)
-%   - Chopra & Meindl, figura 5-2 (marco de decisiones de diseño de la red), citada en el pptx
-% Estado: guion pendiente de revisión.
+%   - rs_teams/General/tema5_localizacion/RS_T5_Localización (25-26).pptx (guion, 36 diap.)
+%   - Chopra & Meindl, cap. 5 "Network Design in the Supply Chain" (recurso que declara la diap. 4)
+%   - tema5_localizacion/Caso TelecomOne y HighOptic.xlsx (+ plantilla)
+%   - tema5_localizacion/Cobertura total y parcial.xlsx (+ plantilla)
+%   - tema5_localizacion/antiguo/metodologia_localizacion.txt
+%   - Current, Daskin y Schilling, "Discrete Network Location Models" (en antiguo/)
+% Figuras: figuras/tema-05/
+%   plataformas-inditex -> pptx, diapositiva 5 (herramientas/extraer-figuras.py)
+%   marco-chopra        -> pptx, diapositiva 14; Chopra & Meindl, figura 5-2 (traducción española)
+%   cobertura-mapa      -> pptx, diapositiva 30
+%   red-multinivel      -> TikZ (figuras/tema-05/tikz/), redibujo de la diapositiva 25 en español
+%   xls-*               -> capturas de los dos libros de Excel del material del tema, hechas con
+%                          herramientas/capturar-xlsx.py (área de impresión a PDF: son vectoriales
+%                          y conservan la cuadrícula y los encabezados de fila y columna)
+% Los resultados numéricos que se citan se han recalculado con un solver independiente y coinciden
+%   con los del xlsx: 14 886 + 12 865 (parte I), 47 401 (parte II) y 49 717 (parte III) k$; y en
+%   cobertura, 3 centros (con cuatro óptimos alternativos) y 1 250 de demanda cubierta con P = 2.
+% Estado: desarrollado.
 
 \chapter{Diseño de la red: modelos de localización}
 \label{cap:t05}
 
-\begin{guion}
-  \item Objetivos: reconocer los factores que determinan una localización y formular y resolver
-        los modelos de localización básicos con programación lineal entera mixta.
-  \item Enlace con el tema 1: estas son las decisiones estratégicas, las caras e irreversibles.
-\end{guion}
+Con este tema empieza el bloque de \emph{diseño} de la red de suministro. Hasta ahora se ha
+trabajado con una red dada: se preveía su demanda (tema~\ref{cap:t02}), se dimensionaban sus
+stocks (tema~\ref{cap:t03}) y se casaban oferta y demanda a medio plazo (tema~\ref{cap:t04}). A
+partir de aquí la red deja de ser un dato y pasa a ser la decisión.
+
+Diseñar una red son, en realidad, dos preguntas encadenadas: dónde se ponen las instalaciones y
+cómo se mueve el producto entre ellas. Este tema se ocupa de la primera y el
+tema~\ref{cap:t06} de la segunda. El orden no es casual: la localización condiciona el transporte
+mucho más de lo que el transporte condiciona la localización.
+
+Son, además, las decisiones más caras y más difíciles de deshacer de toda la asignatura. Una
+previsión mala se corrige el mes que viene; un almacén mal situado se arrastra quince años. Por
+eso merece la pena dedicarles un modelo formal, y no solo buen juicio.
 
 \section{Las decisiones de diseño de la red}
 \label{sec:t05:decisiones}
 
-\begin{guion}
-  \item Las cuatro preguntas del diseño: qué papel juega cada centro, dónde se ubica, cuánta
-        capacidad tiene y a qué mercados sirve.
-  \item Cuándo se replantean: adquisiciones, cambios de demanda, de costes o de regulación.
-  \item Recordatorio del tema 1: horizonte, coste unitario, reversibilidad y frecuencia; dónde
-        caen aquí las decisiones de localización.
-  \item Dos configuraciones extremas: cada planta sirve a su mercado local frente a «cualquier
-        planta puede servir a cualquier mercado»; qué implica cada una.
-\end{guion}
+Diseñar la red de suministro consiste en responder a cuatro preguntas que no se pueden contestar
+por separado:
+
+\begin{enumerate}
+  \item \textbf{¿Qué papel juega cada centro?} Qué procesos se realizan en él: fabricar, montar,
+        almacenar, consolidar, reparar, atender pedidos.
+  \item \textbf{¿Dónde se ubica?} En qué país, en qué región y, al final, en qué parcela.
+  \item \textbf{¿Cuánta capacidad tiene?} Cuántas unidades por periodo puede producir o mover.
+  \item \textbf{¿A qué mercados sirve y de quién se abastece?} Qué clientes tiene asignados y de
+        qué proveedores o plantas recibe.
+\end{enumerate}
+
+Están encadenadas porque la respuesta a cada una cambia las demás. Un centro que solo consolida
+necesita menos superficie que uno que almacena, y por tanto puede permitirse una parcela más cara
+y mejor situada; una planta con mucha capacidad solo se justifica si sirve a varios mercados, y
+servir a varios mercados exige estar razonablemente cerca de todos ellos. Esta es la razón de
+fondo por la que el diseño de redes se modela con un único problema de optimización y no con
+cuatro decisiones sucesivas.
+
+\begin{definicion}{Localización de instalaciones}
+  Decisión de determinar el lugar donde se van a ubicar las instalaciones de la red —plantas,
+  almacenes, oficinas, talleres de reparación, puntos de recogida— y qué actividades se van a
+  realizar en cada una, junto con su capacidad y los mercados a los que atienden.
+\end{definicion}
+
+\subsection{Por qué y cuándo se replantea la red}
+
+Una red no se diseña una vez y para siempre, pero tampoco se rediseña todos los años. Se
+replantea cuando algo rompe el equilibrio anterior:
+
+\begin{description}
+  \item[Obsolescencia de las instalaciones existentes.] El edificio o el proceso ya no sirven:
+        altura libre insuficiente para la nueva estantería, imposibilidad de automatizar,
+        normativa ambiental que no se puede cumplir donde se está.
+  \item[Fusiones y adquisiciones.] Dos redes que se suman casi nunca forman una buena red: hay
+        instalaciones redundantes y solapamientos de mercado. Es el caso que se desarrolla en la
+        sección~\ref{sec:t05:modelos}.
+  \item[Mejora del nivel de servicio.] Prometer entrega en 24 horas donde antes se prometían 72
+        obliga a acercar el stock al cliente, y eso significa más instalaciones o distintas.
+  \item[Cambios en la demanda o nuevos productos.] El mercado se desplaza geográficamente, cambia
+        de tamaño o aparece una gama con requisitos logísticos diferentes.
+  \item[Cambios en los recursos.] Sube el coste de la mano de obra en el país donde se fabrica,
+        se abre un corredor ferroviario, cambia el precio de la energía.
+  \item[Agotamiento de las fuentes de materia prima.] Determinante en las industrias extractivas
+        y en la agroalimentaria, donde la instalación nace atada a un yacimiento o a una comarca.
+\end{description}
+
+\subsection{Dónde caen estas decisiones}
+
+En el esquema de niveles de decisión del tema~\ref{cap:t01}, la localización está en el extremo
+estratégico de los cuatro ejes a la vez, y conviene verlo explícitamente porque de ahí sale todo
+lo demás:
+
+\begin{description}
+  \item[Horizonte temporal: largo.] Una planta se amortiza en décadas; un centro de distribución
+        se alquila por diez o quince años.
+  \item[Coste unitario: alto.] Se decide sobre decenas o centenares de millones de euros.
+  \item[Reversibilidad: baja.] Cerrar una instalación cuesta dinero —indemnizaciones,
+        desmantelamiento, penalizaciones— y cuesta tiempo.
+  \item[Frecuencia: baja.] Se decide una vez cada muchos años, y casi nunca por la misma persona
+        dos veces.
+\end{description}
+
+La consecuencia práctica es incómoda: son las decisiones sobre las que menos se aprende por
+experiencia, porque nadie las repite lo suficiente. De ahí que se apoyen en modelos.
+
+\subsection{Dos configuraciones extremas}
+
+Entre todas las configuraciones posibles conviene fijar los dos extremos, porque casi todas las
+redes reales son una mezcla de ambos.
+
+En un extremo, \textbf{cada planta sirve a su mercado local}. La red se descompone en subredes
+independientes, una por región, y cada una se gestiona sola. Es el modelo clásico del automóvil:
+Toyota ha fabricado tradicionalmente en Estados Unidos los coches que vende en Estados Unidos.
+Las ventajas son el plazo de entrega corto, el transporte barato, la inmunidad frente al tipo de
+cambio y frente a los aranceles. El inconveniente es la rigidez: si la demanda europea cae y la
+americana sube, la capacidad sobrante de un lado no sirve de nada en el otro.
+
+En el otro extremo, \textbf{cualquier planta puede servir a cualquier mercado}. Todas las
+instalaciones forman una única reserva de capacidad que se asigna donde haga falta. Es la lógica
+de la red de centros logísticos de Amazon: el pedido sale del centro que convenga en ese momento.
+Se gana flexibilidad y se aprovechan las economías de escala, a costa de más transporte, plazos
+más largos y exposición a divisas y aranceles.
+
+La decisión real está casi siempre en medio, y rara vez es la misma para toda la gama: lo
+habitual es fabricar localmente lo voluminoso y lo de demanda estable, y centralizar lo pequeño,
+lo caro y lo de demanda incierta. Es la misma idea que reaparecerá en el tema~\ref{cap:t07} al
+hablar de qué red corresponde a qué producto.
+
+\figuraRS[0.85]{tema-05/plataformas-inditex}{Las plataformas logísticas de Inditex en España, tal
+como las recoge la presentación del tema. Cada punto es la respuesta simultánea a las cuatro
+preguntas del diseño: qué se hace allí, dónde está, de qué tamaño es y a qué tiendas
+sirve.}{fig:t05:inditex}
 
 \section{Factores que determinan la localización}
 \label{sec:t05:factores}
 
-\begin{guion}
-  \item Mercados y fuentes de abastecimiento: a qué extremo conviene acercarse según el producto.
-  \item Mano de obra: coste, cualificación, disponibilidad, marco laboral.
-  \item Infraestructura de transporte y comunicaciones; suministros básicos.
-  \item Terrenos y edificación; marco jurídico; impuestos y servicios públicos.
-  \item Calidad de vida, clima, actitud de la comunidad hacia la empresa.
-  \item Por qué la decisión es difícil: muchos factores, varios cualitativos, infinitas
-        alternativas, multidecisor y multicriterio, largo plazo con previsiones, naturaleza
-        dinámica. Se buscan soluciones satisfactorias, no óptimos.
-  \item Clasificación de los métodos: naturaleza de la técnica, factor dominante, número de
-        instalaciones, número de alternativas, agregación geográfica, horizonte.
-\end{guion}
+Antes de formular ningún modelo hay que saber qué entra en él. La lista de factores que influyen
+en una localización es larga, y solo una parte se deja traducir a un coste por unidad.
+
+\subsection{Los factores, por grupos}
+
+\begin{description}
+  \item[Ubicación de los mercados.] Dónde están los clientes y dónde está la competencia. Pesa
+        más cuanto más frágil o perecedero sea el producto final, más caro sea transportarlo y
+        más valore el cliente la cercanía. Una panadería industrial o una embotelladora de agua
+        se ponen junto al mercado.
+  \item[Ubicación de las fuentes de abastecimiento.] Simétrico del anterior, pero aguas arriba:
+        seguridad de suministro, materiales frágiles o perecederos, coste del transporte de
+        entrada. Una cementera se pone junto a la cantera y una conservera junto al puerto
+        pesquero.
+  \item[Mano de obra.] Disponibilidad y grado de cualificación, coste y tasa de rotación, nivel
+        de sindicalización y actitud ante el trabajo. No es solo el salario: una planta muy
+        automatizada necesita pocos operarios pero muy cualificados, y eso cambia por completo el
+        mapa de ubicaciones aceptables.
+  \item[Infraestructura.] Carretera, ferrocarril, puerto y aeropuerto; también la red de
+        telecomunicaciones. Lo relevante no es que exista, sino la conexión efectiva: un polígono
+        a 40~km de la autopista está peor comunicado que uno a 5~km de un nudo.
+  \item[Suministros básicos.] Energía, agua, y la gestión de desechos, vertidos y contaminación.
+        Decisivo en procesos intensivos —centros de datos, industria química, papel—, hasta el
+        punto de que a menudo es el primer filtro.
+  \item[Terrenos y edificación.] Disponibilidad y precio del suelo, y si existe nave construida o
+        hay que levantarla, con los plazos que eso implica.
+  \item[Marco jurídico.] Normativa nacional, autonómica y local: laboral, del suelo y
+        medioambiental. Una licencia que tarda dos años es un coste, aunque no figure en ninguna
+        factura.
+  \item[Impuestos y servicios públicos.] Presión fiscal e incentivos a la inversión, relaciones
+        entre divisas, y la calidad de la administración y los servicios de emergencia.
+  \item[Calidad de vida.] Educación, sanidad, seguridad, transporte público, cultura, ocio y
+        coste de la vida. Importa porque determina si se puede atraer y retener al personal
+        cualificado que la instalación necesita.
+  \item[Clima.] Efecto directo sobre la fabricación y sobre los costes de climatización y de
+        conservación.
+  \item[Actitud hacia la empresa.] De las autoridades y de la comunidad. Un proyecto con
+        oposición vecinal puede retrasarse años o no llegar a construirse.
+\end{description}
+
+\subsection{Por qué la decisión es difícil}
+
+Visto lo anterior, se entiende que el problema no sea fácil, y conviene nombrar las razones
+porque explican qué se le puede pedir a un modelo y qué no:
+
+\begin{itemize}
+  \item Intervienen muchos factores y muy distintos entre sí.
+  \item Varios son cualitativos y no se dejan monetizar sin forzarlos.
+  \item El número de emplazamientos alternativos es, en la práctica, infinito.
+  \item Es una decisión multidecisor y multicriterio: intervienen producción, logística,
+        finanzas, recursos humanos y la dirección, y no ordenan igual las alternativas.
+  \item El horizonte es largo, así que se decide sobre previsiones y estimaciones, no sobre
+        datos.
+  \item El problema es dinámico: la mejor localización de hoy no es la de dentro de diez años.
+\end{itemize}
+
+De ahí una conclusión que conviene asumir desde el principio: en localización no se busca el
+óptimo verdadero, sino una solución satisfactoria y bien argumentada. Los modelos de las
+secciones siguientes dan óptimos, sí, pero óptimos \emph{del modelo}, que es una simplificación
+deliberada del problema.
+
+\subsection{Cómo se clasifican los métodos}
+
+La variedad de métodos disponibles se ordena bien con seis criterios, que sirven además para
+situar los modelos de este tema (tabla~\ref{tab:t05:metodos}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Criterios para clasificar los métodos de localización, y dónde caen los modelos de
+  este tema.}
+  \label{tab:t05:metodos}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Criterio} & \textbf{Opciones} & \textbf{Aquí} \\
+    \midrule
+    Naturaleza de la técnica  & Exacta, heurística, simulación  & Exacta (MILP) \\
+    Factor dominante          & Coste, transporte, accesibilidad & Coste y accesibilidad \\
+    N.º de instalaciones      & Una sola, varias a la vez        & Varias a la vez \\
+    N.º de alternativas       & Continuo, discreto               & Discreto \\
+    Agregación geográfica     & Mundial, nacional, regional, local & Regional \\
+    Horizonte                 & Estático, dinámico               & Estático \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Las dos columnas de la derecha dicen bastante sobre el alcance de lo que viene. Que el número de
+alternativas sea \emph{discreto} significa que no se busca un punto cualquiera del mapa, sino que
+se parte de una lista de ubicaciones candidatas y se elige un subconjunto; encontrar las
+candidatas es un trabajo previo que el modelo no hace. Y que el modelo sea \emph{estático}
+significa que decide para un escenario de demanda, no para una trayectoria: la manera habitual de
+recuperar el carácter dinámico es resolver varios escenarios, como se discute en la
+sección~\ref{sec:t05:practica}.
 
 \section{Un marco en cuatro fases}
 \label{sec:t05:marco}
 
-\begin{guion}
-  \item Fase I: definir el diseño, qué etapas incluye la red y qué parte se subcontrata.
-  \item Fase II: identificar regiones a partir de la previsión por país, número aproximado de
-        instalaciones y asignación de instalaciones a mercados.
-  \item Fase III: seleccionar un conjunto de ubicaciones potenciales dentro de cada región.
-  \item Fase IV: elegir las ubicaciones finales.
-  \item Qué tipo de modelo se usa en cada fase y qué datos exige.
-\end{guion}
+Conviene no plantear la localización como un único problema gigante, sino como una secuencia de
+decisiones cada vez más finas. Chopra y Meindl proponen un marco en cuatro fases
+(figura~\ref{fig:t05:marco}) que es el que organiza el resto del tema.
+
+\figuraRS[0.85]{tema-05/marco-chopra}{Marco para las decisiones de diseño de la red de suministro.
+Cada fase recibe su propio conjunto de factores y acota el espacio de decisión de la siguiente.
+Fuente: Chopra y Meindl, figura~5-2.}{fig:t05:marco}
+
+\begin{description}
+  \item[Fase I. Definir el diseño de la red.] Qué etapas incluye la red propia y qué parte se
+        subcontrata. Se alimenta de la estrategia competitiva, de las restricciones internas
+        —capital disponible, estrategia de crecimiento, red ya existente— y de la competencia
+        global. Es la fase menos cuantitativa y la más determinante: decide qué hay que
+        localizar.
+  \item[Fase II. Configuración de instalaciones regionales.] En qué regiones se ubicarán las
+        instalaciones, con qué función y con qué capacidad aproximada. Se parte de una previsión
+        de demanda por país o región —incluida su variabilidad— y se determinan el número
+        aproximado de instalaciones, las regiones candidatas y la asignación de instalaciones a
+        mercados. Aquí entran los aranceles e incentivos fiscales, el tamaño y la homogeneidad de
+        la demanda regional, los riesgos político y de tipo de cambio, las tecnologías de
+        producción y los costes agregados de logística.
+  \item[Fase III. Ubicaciones potenciales deseables.] Dentro de cada región elegida, se
+        selecciona un conjunto de emplazamientos concretos candidatos. Pesan la infraestructura
+        disponible, los métodos de producción y las habilidades necesarias.
+  \item[Fase IV. Elección de las ubicaciones finales.] Se eligen las definitivas entre las
+        potenciales, con el detalle de los costes de factores —mano de obra, materiales, costes
+        específicos del emplazamiento— y de los costes logísticos de transporte, inventario y
+        coordinación.
+\end{description}
+
+El encaje con los modelos es directo: los de las fases II y IV son los de este tema, con la
+diferencia de que en la fase~II los candidatos son regiones y la demanda está muy agregada,
+mientras que en la fase~IV los candidatos son parcelas concretas y los costes están estimados con
+precisión. El mismo modelo matemático, con datos de granularidad muy distinta.
 
 \section{Modelos de localización con programación lineal entera mixta}
 \label{sec:t05:modelos}
 
-\begin{guion}
-  \item Elementos comunes a todos los modelos: conjuntos (plantas candidatas, clientes),
-        parámetros (costes fijos, costes de transporte, capacidades, demandas), variables de
-        apertura binarias y variables de flujo continuas.
-  \item El patrón que se repite: coste fijo de abrir frente a coste variable de servir.
-\end{guion}
+Todos los modelos que siguen comparten la misma anatomía, de modo que merece la pena fijarla una
+vez.
+
+\begin{description}
+  \item[Conjuntos.] $I$, el de instalaciones candidatas, con índice $i$; $J$, el de mercados o
+        nodos de demanda, con índice $j$.
+  \item[Parámetros.] La demanda $D_j$ de cada mercado; la capacidad $K_i$ de cada instalación; el
+        coste fijo $f_i$ de tenerla abierta durante el periodo; y el coste unitario $c_{ij}$ de
+        producir en $i$ y servir a $j$.
+  \item[Variables.] Binarias de apertura, $y_i \in \{0,1\}$, que valen 1 si la instalación $i$ se
+        abre; y continuas de flujo, $x_{ij} \ge 0$, la cantidad que $i$ envía a $j$.
+  \item[Objetivo.] Minimizar la suma del coste fijo de las instalaciones abiertas y del coste
+        variable de servir a los mercados.
+\end{description}
+
+El patrón que se repite en todos ellos es un \textbf{compromiso entre coste fijo y coste
+variable}. Abrir muchas instalaciones encarece la parte fija y abarata la variable, porque cada
+mercado se sirve desde más cerca; abrir pocas hace lo contrario. Como el coste fijo crece a
+saltos y el variable de forma continua, el óptimo casi nunca está en ninguno de los dos extremos.
+Es exactamente la misma tensión que el tema~\ref{cap:t06} analizará en forma de curvas.
+
+Una advertencia sobre la escala temporal, porque es un error frecuente al construir estos
+modelos: los costes fijos y los variables tienen que estar referidos al \emph{mismo periodo}. En
+el caso que sigue, todo está expresado por mes: capacidad mensual, demanda mensual y coste fijo
+mensual. Si se mezclan costes fijos anuales con flujos mensuales, el modelo abre instalaciones de
+más o de menos por un factor doce.
+
+\subsection*{Los libros de Excel del tema}
+
+Los tres modelos de esta sección están implementados en los dos libros de Excel que acompañan al
+tema, y las figuras que siguen son capturas de esos libros:
+
+\begin{description}
+  \item[\texttt{Caso TelecomOne y HighOptic.xlsx}] Cuatro hojas: \texttt{Telecom One} y
+        \texttt{Highoptic} con los dos problemas de transporte de la parte~I,
+        \texttt{Telecom-optic} con el modelo de localización con capacidad de la parte~II y
+        \texttt{Telecom-optic\_Single sourcing} con la variante de suministrador único de la
+        parte~III.
+  \item[\texttt{Cobertura total y parcial.xlsx}] Dos hojas, una por modelo de cobertura.
+\end{description}
+
+De cada uno existe además una versión \emph{(plantilla)} con los datos puestos y las celdas de
+variables, fórmulas y función objetivo vacías: es la que hay que rellenar. La recomendación es
+clara: formular el modelo en papel primero y pasarlo después a la hoja, no al revés.
+
+Las tres hojas usan el mismo código de color, que conviene respetar al construir modelos propios
+porque hace la hoja legible de un vistazo: \textbf{verde} para los parámetros —datos que el
+solver no toca—, \textbf{azul oscuro} para las celdas que el solver modifica —las variables de
+decisión— y \textbf{azul claro} para las celdas calculadas con fórmulas a partir de las
+anteriores: restricciones y función objetivo.
 
 \subsection{Problema de transporte}
+\label{sec:t05:transporte}
 
-\begin{guion}
-  \item Formulación con instalaciones ya dadas: minimizar coste de transporte sujeto a demanda y
-        capacidad.
-  \item Caso TelecomOne y HighOptic, parte I: planteamiento, resolución y lectura de la solución.
-\end{guion}
+El punto de partida no es todavía un modelo de localización. Supongamos que las instalaciones ya
+existen y lo único que hay que decidir es qué planta sirve a qué mercado y en qué cantidad. Es el
+\textbf{problema de transporte} o de asignación de la demanda, y es una decisión táctica, no
+estratégica: se revisa cada año o cada temporada, sin mover un ladrillo.
 
-\subsection{Localización con capacidad (\emph{capacitated facility location})}
+\begin{align}
+  \min\quad      & \sum_{i \in I} \sum_{j \in J} c_{ij}\, x_{ij}
+                 \label{eq:t05:transporte-obj} \\
+  \text{sujeto a}\quad
+                 & \sum_{j \in J} x_{ij} \le K_i, & & i \in I
+                 \label{eq:t05:transporte-cap} \\
+                 & \sum_{i \in I} x_{ij} \ge D_j, & & j \in J
+                 \label{eq:t05:transporte-dem} \\
+                 & x_{ij} \ge 0, & & i \in I,\; j \in J \nonumber
+\end{align}
 
-\begin{guion}
-  \item Añadir las variables binarias de apertura y el coste fijo.
-  \item La restricción de enlace entre apertura y flujo; por qué sin ella el modelo no tiene
-        sentido.
-  \item Caso TelecomOne y HighOptic, parte II (la fusión en TelecomOptic): qué plantas cerrar.
-  \item Parte III: restricción de suministrador único por cliente; qué cambia en el modelo y en la
-        solución, y qué cuesta esa restricción.
-\end{guion}
+La función objetivo~\eqref{eq:t05:transporte-obj} suma el coste de todos los envíos. La
+restricción~\eqref{eq:t05:transporte-cap} impide que una planta produzca más de lo que puede, y
+la~\eqref{eq:t05:transporte-dem} obliga a cubrir la demanda de cada mercado. Conviene fijarse en
+el sentido de las desigualdades: la capacidad es un techo y la demanda un suelo. Al minimizar
+coste, la segunda se cumplirá con igualdad —servir de más solo añade coste—, de modo que escribir
+$\ge$ o $=$ da lo mismo aquí; pero $\ge$ es más robusta si después se añaden términos que premien
+servir más.
+
+\begin{caso}{TelecomOne y HighOptic (I): ¿quién sirve a quién?}
+  TelecomOne y HighOptic fabrican material de telecomunicación basado en fibra óptica en Estados
+  Unidos. TelecomOne opera en el este, con plantas en Baltimore, Memphis y Wichita, y mercados en
+  Atlanta, Boston y Chicago. HighOptic opera en el oeste, con plantas en Cheyenne y Salt Lake
+  City, y mercados en Denver, Omaha y Portland.
+
+  Con las plantas que cada una tiene, ¿qué mercados debería servir cada planta para minimizar los
+  costes variables de producción y transporte?
+\end{caso}
+
+Los datos están en la tabla~\ref{tab:t05:datos}. Obsérvese que recoge los costes de las cinco
+plantas a los seis mercados, pero en esta primera parte solo son relevantes los dos bloques
+propios: las plantas del este a los mercados del este, y las del oeste a los del oeste. Las
+cuatro casillas cruzadas no existen todavía como alternativa, porque las empresas son
+independientes. El resto de la tabla hará falta enseguida.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Datos del caso TelecomOne y HighOptic. Costes de producción, inventario y transporte
+  en miles de dólares por cada mil unidades; capacidad y demanda en miles de unidades al mes;
+  coste fijo en miles de dólares al mes.}
+  \label{tab:t05:datos}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    & \multicolumn{6}{c}{\textbf{Mercado}} & & \\
+    \cmidrule(lr){2-7}
+    \textbf{Planta} & Atlanta & Boston & Chicago & Denver & Omaha & Portland
+      & \textbf{$K_i$} & \textbf{$f_i$} \\
+    \midrule
+    \multicolumn{9}{l}{\emph{TelecomOne (este)}} \\
+    Baltimore      & 1675 &  400 &  685 & 1630 & 1160 & 2800 & 18 & 7650 \\
+    Memphis        &  380 & 1355 &  543 & 1045 &  665 & 2321 & 22 & 4100 \\
+    Wichita        &  922 & 1646 &  700 &  508 &  311 & 1797 & 31 & 2200 \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{HighOptic (oeste)}} \\
+    Cheyenne       & 1460 & 1940 &  970 &  100 &  495 & 1200 & 24 & 3500 \\
+    Salt Lake City & 1925 & 2400 & 1425 &  500 &  950 &  800 & 27 & 5000 \\
+    \midrule
+    \textbf{Demanda $D_j$} & 10 & 8 & 14 & 6 & 7 & 11 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Son, por tanto, dos problemas de transporte independientes. El del este asigna 32 miles de
+unidades de demanda entre tres plantas con 71 de capacidad; el del oeste, 24 entre dos plantas
+con 51. En ambos sobra capacidad holgadamente, lo que anticipa el resultado de la parte~II.
+
+Resolviendo el problema del este se obtiene que Baltimore sirve Boston (8) y parte de Chicago
+(2), y Memphis sirve Atlanta (10) y el resto de Chicago (12); Wichita no produce nada. El coste
+es de 14\,886 k\$ al mes. En el oeste, Cheyenne sirve Denver (6) y Omaha (7), y Salt Lake City
+sirve Portland (11), con un coste de 12\,865 k\$. En total, \textbf{27\,751 k\$ al mes} de coste
+variable.
+
+Merece la pena leer la solución del este, porque enseña cómo se comporta este tipo de modelo.
+Chicago se sirve \emph{desde dos plantas a la vez}, repartido 2 y 12. No es un capricho del
+solver: Memphis es la planta más barata para Chicago (543 frente a 685), pero solo tiene 22 de
+capacidad y ya dedica 10 a Atlanta, donde su ventaja es aún mayor (380 frente a 922 de Wichita);
+agotada esa capacidad, los 2 restantes de Chicago van a la segunda opción más barata. El reparto
+de un mercado entre varias plantas es la norma en estos modelos, no la excepción, y es
+precisamente lo que la parte~III prohibirá.
+
+\figuraRS[1.0]{tema-05/xls-transporte}{Hoja \texttt{Telecom One} del libro \texttt{Caso TelecomOne
+y HighOptic.xlsx}: el problema de transporte del mercado oriental, ya resuelto. En verde los
+parámetros, en azul oscuro las variables que modifica el solver y en azul claro las celdas
+calculadas.}{fig:t05:xls-transporte}
+
+La figura~\ref{fig:t05:xls-transporte} muestra cómo se traslada el
+modelo~\eqref{eq:t05:transporte-obj}--\eqref{eq:t05:transporte-dem} a una hoja de cálculo. La
+estructura merece atención porque se repite en los demás modelos del tema:
+
+\begin{itemize}
+  \item Los \textbf{parámetros} ocupan la parte de arriba: la matriz de costes en \texttt{B7:D9},
+        la demanda en \texttt{B10:D10} y las capacidades y costes fijos en \texttt{B14:C16}.
+  \item Las \textbf{variables} $x_{ij}$ son la matriz \texttt{B21:D23}, con la misma forma que la
+        de costes. Esa correspondencia no es estética: permite escribir la función objetivo en
+        \texttt{B35} como un solo \texttt{SUMPRODUCT(B7:D9;B21:D23)}, que es literalmente la
+        ecuación~\eqref{eq:t05:transporte-obj}.
+  \item Las \textbf{restricciones} no se escriben en el solver comparando dos rangos, sino que se
+        calculan como \emph{holguras} en la hoja. La capacidad excedente de cada planta,
+        \texttt{B27:B29}, es $K_i - \sum_j x_{ij}$, y la demanda no satisfecha de cada mercado,
+        \texttt{B32:D32}, es $D_j - \sum_i x_{ij}$. En el solver basta entonces con pedir que el
+        primer bloque sea $\ge 0$ y el segundo $\le 0$, que es lo que documenta el recuadro
+        \emph{Restricciones en el solver} a la derecha de la hoja.
+\end{itemize}
+
+Esa última idea —escribir la holgura como fórmula y restringir su signo— es la que hace legibles
+estas hojas. Un solver con quince restricciones apuntadas a celdas sueltas es imposible de
+revisar; uno con dos restricciones apuntadas a dos bloques, y los bloques visibles en la hoja,
+se lee en diez segundos. Conviene además elegir el método \emph{Simplex LP} en el cuadro de
+diálogo del solver: el modelo es lineal, y el método de gradiente reducido generalizado que
+Excel trae por defecto puede quedarse en una solución que no sea la óptima.
+
+\subsection{Localización con capacidad}
+\label{sec:t05:cfl}
+
+Hasta aquí las instalaciones estaban dadas. El modelo de localización aparece cuando se decide
+además cuáles abrir, y por tanto cuáles cerrar.
+
+\begin{caso}{TelecomOne y HighOptic (II): la fusión}
+  Las dos compañías deciden fusionarse y crear TelecomOptic. Hay que rediseñar la red de
+  suministro, y la primera pregunta es evidente: con la fusión, ¿hacen falta las cinco fábricas?
+\end{caso}
+
+El modelo es el de transporte con dos añadidos: las variables binarias $y_i$ de apertura y el
+coste fijo en la función objetivo. Es el \emph{capacitated plant location model}.
+
+\begin{align}
+  \min\quad      & \sum_{i \in I} f_i\, y_i
+                   + \sum_{i \in I} \sum_{j \in J} c_{ij}\, x_{ij}
+                 \label{eq:t05:cfl-obj} \\
+  \text{sujeto a}\quad
+                 & \sum_{j \in J} x_{ij} \le K_i\, y_i, & & i \in I
+                 \label{eq:t05:cfl-enlace} \\
+                 & \sum_{i \in I} x_{ij} \ge D_j, & & j \in J
+                 \label{eq:t05:cfl-dem} \\
+                 & x_{ij} \ge 0, \quad y_i \in \{0,1\} & & \nonumber
+\end{align}
+
+Toda la novedad está en la restricción~\eqref{eq:t05:cfl-enlace}, que es la misma de capacidad de
+antes pero con $y_i$ multiplicando al segundo miembro. Hace dos trabajos a la vez: si $y_i = 1$
+limita la producción de la planta a su capacidad, y si $y_i = 0$ fuerza $\sum_j x_{ij} \le 0$, es
+decir, cierra la planta de verdad.
+
+Conviene detenerse en por qué esta restricción es imprescindible, porque es el error
+característico al formular el modelo por primera vez. Sin el enlace, el coste fijo del
+objetivo~\eqref{eq:t05:cfl-obj} y los flujos serían independientes: el solver pondría todas las
+$y_i$ a cero —así no paga nada fijo— y seguiría enviando producto desde plantas cerradas. La
+solución saldría más barata que la mejor solución real y no tendría ningún sentido. El enlace es
+lo único que hace que abrir una instalación sea el precio de poder usarla.
+
+Resolviendo el modelo con los datos de la tabla~\ref{tab:t05:datos}, la red óptima de TelecomOptic
+abre \textbf{Baltimore, Cheyenne y Memphis}, y cierra Salt Lake City y Wichita. El coste total es
+de \textbf{47\,401 k\$ al mes}: 15\,250 de costes fijos y 32\,151 de costes variables. Las
+asignaciones son Baltimore a Boston (8) y Chicago (2), Memphis a Atlanta (10) y Chicago (12), y
+Cheyenne a Denver (6), Omaha (7) y Portland (11).
+
+\figuraRS[1.0]{tema-05/xls-localizacion}{Hoja \texttt{Telecom-optic}: el modelo de localización
+con capacidad resuelto. La columna~H contiene las variables de apertura $y_i$, y las filas 33 a
+37 calculan $K_i y_i - \sum_j x_{ij}$, que es la restricción de enlace
+escrita como holgura.}{fig:t05:xls-localizacion}
+
+En la hoja (figura~\ref{fig:t05:xls-localizacion}) el cambio respecto al modelo anterior es
+pequeño y muy localizado. Aparece una columna más de variables, \texttt{H25:H29}, declarada
+\emph{binaria} en el solver; el bloque de capacidad excedente pasa de $K_i - \sum_j x_{ij}$ a
+$K_i y_i - \sum_j x_{ij}$ —compárese \texttt{B33} con la celda equivalente de la hoja
+anterior—; y la función objetivo de \texttt{B43} suma un segundo \texttt{SUMPRODUCT}, el de los
+costes fijos por las aperturas.
+
+\subsubsection*{De dónde sale el ahorro}
+
+El número 47\,401 dice poco por sí solo. Lo interesante es descomponer la diferencia respecto a
+la situación de partida, porque separa dos efectos que se suelen confundir.
+
+Antes de la fusión, las dos empresas gastaban 27\,751 k\$ de coste variable (parte~I) más 22\,450
+de costes fijos de las cinco plantas: \textbf{50\,201 k\$} en total.
+
+El primer efecto es la \textbf{reasignación de mercados}, que no requiere cerrar nada. Con las
+cinco plantas abiertas pero pudiendo cruzar este y oeste, el coste variable óptimo baja a
+26\,463 k\$. El único cambio es que Omaha deja de servirse desde Cheyenne, a 495, y pasa a
+servirse desde Wichita, a 311: $184 \times 7 = 1\,288$ k\$ de ahorro al mes. Eso es lo que vale
+la fusión por el mero hecho de poder mirar el mapa entero, sin tocar un solo activo.
+
+El segundo efecto es el \textbf{cierre de instalaciones}, y hay que mirarlo planta por planta:
+
+\begin{itemize}
+  \item \textbf{Wichita} no produce nada en la solución de cinco plantas salvo los 7 de Omaha, y
+        reasignarlos a Cheyenne cuesta 1\,288. Cerrarla ahorra 2\,200 de coste fijo, así que sale
+        a cuenta por 912.
+  \item \textbf{Salt Lake City} sí produce: los 11 de Portland. Cerrarla obliga a servir Portland
+        desde Cheyenne, a 1\,200 en lugar de 800, lo que son $400 \times 11 = 4\,400$ k\$ más de
+        coste variable. A cambio se ahorran 5\,000 de coste fijo. Sale a cuenta, pero por solo
+        \textbf{600 k\$ al mes}.
+\end{itemize}
+
+En conjunto, cerrar las dos plantas ahorra 1\,512 k\$ sobre la red de cinco plantas ya
+reoptimizada, y el ahorro total de la fusión es de 2\,800 k\$ mensuales. Dos lecturas que
+conviene sacar de aquí:
+
+\begin{description}
+  \item[El cierre fácil y el cierre dudoso no se parecen.] Wichita se cierra porque no se usaba;
+        es una decisión casi gratuita. Salt Lake City se cierra por un margen del 1,3\,\% sobre el
+        coste de la red. Un error del 10\,\% en el coste fijo de Salt Lake City, o en el coste de
+        servir Portland desde Cheyenne, invierte la decisión. La solución dice «ciérrala», pero
+        la lectura honesta es «da casi igual, y si da casi igual decidirá otra cosa»: la
+        capacidad de reserva ante un pico de demanda, el coste de despido, o la voluntad de
+        mantener presencia en el oeste.
+  \item[Lo barato de una fusión es reorganizar, no cerrar.] De los 2\,800 de ahorro, 1\,288
+        —casi la mitad— se consiguen sin cerrar nada. Es un resultado habitual y vale la pena
+        recordarlo cuando se justifica una integración.
+\end{description}
+
+\subsubsection*{Un detalle de la hoja: los ceros que no son cero}
+
+En la figura~\ref{fig:t05:xls-localizacion} algunas celdas que deberían valer cero muestran
+valores como $1{,}78 \times 10^{-15}$ o $-8{,}88 \times 10^{-16}$. No es un error del modelo: es
+la precisión finita con la que trabaja el solver, que da por satisfecha una restricción dentro de
+una tolerancia. Conviene saberlo por dos razones prácticas: no hay que asustarse al verlos, y no
+hay que construir fórmulas que comparen esas celdas con cero exacto, porque fallarán. Al leer la
+solución, se redondea.
+
+\subsection{Un único suministrador por mercado}
+\label{sec:t05:single}
+
+La solución de la parte~II reparte Chicago entre dos plantas. Sobre el papel es óptimo, pero en la
+operación diaria significa dos interlocutores, dos calendarios de entrega y dos juegos de
+procedimientos para un mismo cliente.
+
+\begin{caso}{TelecomOne y HighOptic (III): un único suministrador}
+  Los gestores de la red quieren una red simple, en la que cada mercado se abastezca desde una
+  única planta, para reducir los costes de gestión. ¿Qué red resulta y cuánto cuesta esa
+  simplicidad?
+\end{caso}
+
+La formulación cambia de naturaleza: ya no se decide \emph{cuánto} envía cada planta a cada
+mercado, sino \emph{si} lo hace. La variable de flujo continua $x_{ij}$ se sustituye por una
+binaria de asignación $z_{ij}$, que vale 1 si la planta $i$ es la que sirve al mercado $j$. La
+cantidad deja de ser una variable y pasa a ser un dato: si $z_{ij} = 1$, la planta envía $D_j$.
+
+\begin{align}
+  \min\quad      & \sum_{i \in I} f_i\, y_i
+                   + \sum_{i \in I} \sum_{j \in J} c_{ij}\, D_j\, z_{ij}
+                 \label{eq:t05:ss-obj} \\
+  \text{sujeto a}\quad
+                 & \sum_{j \in J} D_j\, z_{ij} \le K_i\, y_i, & & i \in I
+                 \label{eq:t05:ss-cap} \\
+                 & \sum_{i \in I} z_{ij} = 1, & & j \in J
+                 \label{eq:t05:ss-unico} \\
+                 & y_i,\; z_{ij} \in \{0,1\} & & \nonumber
+\end{align}
+
+La restricción~\eqref{eq:t05:ss-unico} es la que impone el suministrador único, y obsérvese que
+ahora es una \emph{igualdad}: cada mercado tiene exactamente una planta asignada, ni ninguna ni
+dos. El modelo es más difícil de resolver que el anterior —todas las variables son binarias—,
+aunque a este tamaño la diferencia no se nota.
+
+La solución óptima cuesta \textbf{49\,717 k\$ al mes} y abre \textbf{Salt Lake City, Memphis y
+Wichita}: Salt Lake City sirve Denver y Portland, Memphis sirve Atlanta y Boston, y Wichita sirve
+Chicago y Omaha. Baltimore y Cheyenne cierran.
+
+\figuraRS[1.0]{tema-05/xls-single-sourcing}{Hoja \texttt{Telecom-optic\_Single sourcing}. La
+matriz \texttt{B25:G29} contiene las binarias $z_{ij}$ y la fila~30 comprueba que cada mercado
+tiene exactamente un suministrador. Las filas 33 a 37 calculan las cantidades $D_j z_{ij}$, que
+son las que entran en la función objetivo y en la restricción de
+capacidad.}{fig:t05:xls-single}
+
+En la hoja (figura~\ref{fig:t05:xls-single}) aparece un bloque nuevo que no estaba en los
+modelos anteriores: la matriz \texttt{B33:G37}, que multiplica cada binaria por la demanda de su
+mercado, $D_j z_{ij}$. No es una restricción ni una variable, sino un paso intermedio de cálculo,
+y existe por comodidad: con las cantidades ya calculadas, la función objetivo y la restricción de
+capacidad se escriben igual que en el modelo anterior, con un \texttt{SUMPRODUCT} contra la
+matriz de costes. Es un buen hábito al modelar en hoja de cálculo —sacar a celdas visibles los
+productos intermedios— porque permite comprobar el modelo a ojo.
+
+\subsubsection*{Qué cuesta la simplicidad}
+
+El resultado se lee comparándolo con el de la parte~II:
+
+\begin{itemize}
+  \item \textbf{El sobrecoste es de 2\,316 k\$ al mes}, un 4,9\,\% sobre los 47\,401 anteriores.
+        Esa cifra es la respuesta cuantitativa a la pregunta de los gestores: la red simple cuesta
+        un 5\,\% más, y toca decidir si los costes de gestión que ahorra compensan.
+  \item \textbf{La red cambia por completo}, y esto es lo verdaderamente instructivo. No es que
+        la solución anterior se retoque un poco: se abren tres plantas distintas de las tres de
+        antes. Baltimore y Cheyenne, que estaban abiertas, cierran; Salt Lake City y Wichita, que
+        estaban cerradas, abren.
+\end{itemize}
+
+¿Por qué un cambio tan radical? La clave es Chicago, el mercado grande (14) que antes se repartía.
+Con suministrador único tiene que ir entero a una planta. Memphis, la opción natural, tiene 22 de
+capacidad y le salen más a cuenta Atlanta (10) y Boston (8), que suman 18: no le caben los 14 de
+Chicago. Hace falta entonces una planta con hueco suficiente, y Wichita —la de mayor capacidad,
+31, y menor coste fijo, 2\,200— pasa de no abrirse a sostener Chicago y Omaha. Una vez abierta
+Wichita, Baltimore se queda sin carga que justifique sus 7\,650 de coste fijo, el más alto de las
+cinco, y cierra.
+
+La lección general vale para cualquier modelo entero: \textbf{añadir una restricción no recorta
+la solución anterior, la sustituye}. La intuición de que «la solución restringida se parecerá a
+la libre» es falsa en programación entera, y es la razón por la que estos problemas se resuelven
+con un solver en lugar de a ojo.
 
 \subsection{Modelos de cobertura}
+\label{sec:t05:cobertura}
 
-\begin{guion}
-  \item \textbf{Cobertura total} (\emph{set covering}): minimizar el número (o coste) de
-        instalaciones garantizando que todo punto de demanda queda cubierto dentro de una
-        distancia o tiempo máximo. Formulación y ejemplo.
-  \item \textbf{Cobertura parcial} (\emph{maximal covering}): con un número dado de instalaciones,
-        maximizar la demanda cubierta. Formulación y ejemplo.
-  \item Cuándo tiene sentido cada uno: servicios de emergencia, retail, red de recogida.
-\end{guion}
+Los modelos anteriores minimizan coste. Hay una familia distinta de problemas en los que lo que
+importa no es cuánto cuesta servir, sino si se llega o no se llega: servicios de emergencia que
+deben alcanzar cualquier punto en menos de diez minutos, una red comercial que quiere tener
+tienda a menos de veinte minutos de cada cliente, una red de recogida de residuos, una red de
+antenas. Son los \textbf{modelos de cobertura}.
 
-\subsection{Extensión: red multinivel}
+La idea común es sustituir el coste de servir por una relación binaria de cobertura. Se fija una
+\textbf{distancia de cobertura} $D_c$ —que puede ser una distancia, un tiempo de viaje o un
+plazo— y se dice que la instalación $i$ cubre al nodo $j$ si $d_{ij} \le D_c$. Para cada nodo de
+demanda $j$ se define entonces el conjunto
 
-\begin{guion}
-  \item Varias etapas encadenadas (proveedores, plantas, centros de distribución, mercados).
-  \item Cómo crecen variables y restricciones; el balance en los nodos intermedios.
-  \item Límites prácticos del enfoque: tamaño del modelo y calidad de los datos.
-\end{guion}
+\[
+  N_j = \{\, i \in I \;:\; d_{ij} \le D_c \,\},
+\]
+
+el de las instalaciones candidatas que podrían cubrirlo. Toda la geometría del problema queda
+resumida en esos conjuntos: a partir de aquí, las distancias no vuelven a aparecer. Esto tiene una
+consecuencia importante y a menudo incómoda: la cobertura es un umbral, y por tanto un nodo a
+$D_c + 1$ metros cuenta exactamente igual que uno al otro lado del país.
+
+\begin{definicion}{Distancia de cobertura}
+  Distancia, tiempo o plazo máximo $D_c$ dentro del cual se considera que una instalación presta
+  servicio a un nodo de demanda. Es un parámetro de decisión, no un dato físico: fijarlo más
+  estrecho encarece la red y fijarlo más amplio la abarata, de modo que conviene resolver el
+  modelo para varios valores.
+\end{definicion}
+
+\subsubsection*{Cobertura total}
+
+El primer modelo pregunta cuántas instalaciones hacen falta como mínimo para que \emph{todos} los
+nodos queden cubiertos. Con $x_i \in \{0,1\}$ indicando si se abre la instalación $i$:
+
+\begin{align}
+  \min\quad      & \sum_{i \in I} x_i \label{eq:t05:sc-obj} \\
+  \text{sujeto a}\quad
+                 & \sum_{i \in N_j} x_i \ge 1, & & j \in J \label{eq:t05:sc-cob} \\
+                 & x_i \in \{0,1\} & & \nonumber
+\end{align}
+
+Es el \emph{set covering problem}. La restricción~\eqref{eq:t05:sc-cob} dice, para cada nodo de
+demanda, que al menos una de las instalaciones que lo cubrirían tiene que abrirse. Si en lugar de
+minimizar el número de instalaciones se quiere minimizar su coste, basta con escribir
+$\sum_i f_i x_i$ en el objetivo; la estructura no cambia.
+
+\begin{ejemplo}{Cobertura de una red de fibra óptica}
+  Una empresa de telecomunicaciones planifica una red de fibra en una región. Hay ocho centros
+  candidatos desde los que dar cobertura y ocho mercados que conectar. Cada centro tiene un
+  alcance limitado, de modo que solo puede abastecer a los mercados que le caen cerca
+  (figura~\ref{fig:t05:cobertura-mapa}). Los conjuntos $N_j$ resultantes son los de la
+  tabla~\ref{tab:t05:cobertura}.
+
+  Resolviendo el modelo~\eqref{eq:t05:sc-obj}--\eqref{eq:t05:sc-cob} hacen falta \textbf{tres
+  centros}, y una solución óptima es abrir los centros 2, 5 y 7: el 2 cubre los mercados 2 y 5,
+  el 5 cubre el 3, el 6, el 7 y el 8, y el 7 cubre el 1, el 3, el 4 y el 6. Entre los tres cubren
+  los ocho mercados, y algunos por partida doble.
+\end{ejemplo}
+
+\figuraRS[0.7]{tema-05/cobertura-mapa}{El ejemplo de cobertura: ocho centros candidatos, cada uno
+con su zona de alcance, y ocho mercados (los nodos numerados pequeños). Un mercado queda cubierto
+si cae dentro de la zona de algún centro abierto.}{fig:t05:cobertura-mapa}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Matriz de cobertura del ejemplo: en cada fila, los mercados que ese centro puede
+  cubrir. Leída por columnas da los conjuntos $N_j$.}
+  \label{tab:t05:cobertura}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Centro} & \textbf{Mercados que cubre} \\
+    \midrule
+    1 & 1, 2 \\
+    2 & 2, 5 \\
+    3 & 3, 4 \\
+    4 & 5, 7 \\
+    5 & 3, 6, 7, 8 \\
+    6 & 2 \\
+    7 & 1, 3, 4, 6 \\
+    8 & 1, 5, 7, 8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figuraRS[0.9]{tema-05/xls-cobertura-total}{Hoja \texttt{cobertura\_total} del libro
+\texttt{Cobertura total y parcial.xlsx}. La matriz verde es la de la
+tabla~\ref{tab:t05:cobertura}; la columna azul oscuro son las $x_i$; la fila \emph{Nodo cubierto}
+calcula $\sum_{i \in N_j} x_i$ para cada mercado, y es la que el solver obliga a ser
+$\ge 1$.}{fig:t05:xls-cobertura-total}
+
+La hoja (figura~\ref{fig:t05:xls-cobertura-total}) es la implementación más limpia de las tres,
+porque el modelo es el más sencillo. Una advertencia al leerla: las dos últimas filas de la
+columna de instalaciones están etiquetadas como 9 y 10, pero son los centros 7 y 8 de la
+tabla~\ref{tab:t05:cobertura}; la matriz de cobertura sí es la correcta. Y una observación sobre
+el resultado: la fila \emph{Nodo cubierto} muestra valores de 1 y de 2. Los nodos con un 2 están
+cubiertos por dos centros a la vez, lo que no aporta nada al objetivo pero tampoco cuesta: la
+restricción solo exige al menos uno.
+
+Hay un detalle que la hoja no deja ver y conviene saber. El óptimo de este problema no es único:
+además de $\{2, 5, 7\}$, también cubren los ocho mercados con tres centros las combinaciones
+$\{1, 7, 8\}$, $\{2, 7, 8\}$ y $\{6, 7, 8\}$. El solver devuelve una cualquiera de ellas, la
+primera que encuentra, y eso es todo lo que puede decir: el modelo las considera equivalentes.
+Elegir entre ellas requiere criterios que el modelo no tiene —coste del suelo, posibilidad de
+ampliación, redundancia ante un fallo—, y es una buena ilustración de la advertencia de la
+sección~\ref{sec:t05:factores} sobre óptimos del modelo frente a decisiones satisfactorias. Por
+eso, cuando se resuelve un problema de cobertura de verdad, interesa buscar \emph{todas} las
+soluciones óptimas y no solo una.
+
+\subsubsection*{Cobertura parcial}
+
+La cobertura total tiene un problema evidente: el coste lo fija el nodo peor situado. Si un
+mercado está aislado, hace falta un centro entero para él, por poca demanda que tenga. Cuando el
+presupuesto está dado y no alcanza para cubrirlo todo, la pregunta se invierte: con $P$
+instalaciones, ¿cuál es la máxima demanda que se puede cubrir?
+
+Hacen falta dos elementos nuevos: la demanda $H_j$ de cada nodo —hasta ahora los nodos eran todos
+iguales— y una variable binaria $z_j$ que indica si el nodo $j$ queda cubierto.
+
+\begin{align}
+  \max\quad      & \sum_{j \in J} H_j\, z_j \label{eq:t05:mc-obj} \\
+  \text{sujeto a}\quad
+                 & z_j \le \sum_{i \in N_j} x_i, & & j \in J \label{eq:t05:mc-enlace} \\
+                 & \sum_{i \in I} x_i \le P, & & \label{eq:t05:mc-presupuesto} \\
+                 & x_i,\; z_j \in \{0,1\} & & \nonumber
+\end{align}
+
+La restricción~\eqref{eq:t05:mc-enlace} es un enlace del mismo tipo que el de la
+ecuación~\eqref{eq:t05:cfl-enlace}: un nodo solo puede declararse cubierto si se ha abierto alguna
+instalación que lo cubra. Como el objetivo premia que $z_j = 1$, no hace falta forzar la
+implicación contraria: el solver pondrá $z_j$ a 1 siempre que pueda. La
+restricción~\eqref{eq:t05:mc-presupuesto} es el presupuesto.
+
+\begin{ejemplo}{La misma red, con presupuesto para dos centros}
+  La empresa del ejemplo anterior solo puede habilitar $P = 2$ centros. Las demandas de los ocho
+  mercados son 200, 250, 150, 300, 200, 150, 50 y 75, que suman 1\,375.
+
+  La solución óptima abre los centros \textbf{2 y 7} y cubre los mercados 1 a 6, con una demanda
+  de \textbf{1\,250}, el 90,9\,\% del total. Quedan fuera los mercados 7 y 8.
+\end{ejemplo}
+
+\figuraRS[0.9]{tema-05/xls-cobertura-parcial}{Hoja
+\texttt{cobertuta\_parcial\_maximademanda}. Sobre la hoja anterior se añaden la fila de demanda
+$H_j$, la fila de variables $z_j$ —en azul oscuro, porque también las fija el solver— y la
+demanda cubierta, cuyo total es la función objetivo.}{fig:t05:xls-cobertura-parcial}
+
+Los números de este ejemplo dicen tres cosas que conviene no dejar pasar:
+
+\begin{description}
+  \item[Los rendimientos son decrecientes, y mucho.] Con un solo centro —el 7— se cubre el
+        58,2\,\% de la demanda; con dos, el 90,9\,\%; con tres, el 100\,\%. El primer centro
+        aporta 800 unidades de demanda cubierta, el segundo 450 y el tercero 125. Esta forma es
+        característica de los problemas de cobertura y es el argumento habitual para recortar un
+        plan: el último tramo de cobertura es siempre el más caro.
+  \item[Lo que queda fuera no es casual.] Los dos mercados descubiertos, el 7 y el 8, son
+        precisamente los dos más pequeños, con 50 y 75 unidades. El modelo sacrifica a los nodos
+        de poca demanda, que suelen ser los periféricos. Es una propiedad del modelo, no un
+        defecto, pero hay que tenerla presente: si esos nodos no son prescindibles —un servicio
+        de emergencias, una obligación de servicio universal—, el modelo de cobertura parcial es
+        el instrumento equivocado y hay que volver al de cobertura total.
+  \item[La solución no sale de la de cobertura total.] La solución con tres centros era
+        $\{2, 5, 7\}$; la de dos no es ni $\{2, 5\}$ ni $\{2, 7\}$ por casualidad: es $\{2, 7\}$
+        porque maximiza demanda, no porque fuera un subconjunto de la anterior. Otra vez: en
+        programación entera, los óptimos no se anidan.
+\end{description}
+
+Al implementar este modelo en la hoja hay un punto que la figura no muestra y que es el error más
+frecuente: la restricción de enlace~\eqref{eq:t05:mc-enlace} hay que declararla explícitamente en
+el cuadro de diálogo del solver, comparando la fila de $z_j$ con la fila que cuenta cuántas
+instalaciones cubren cada nodo. Si se olvida, el solver marca todos los nodos como cubiertos sin
+abrir nada y devuelve la demanda total.
+
+\subsection{Extensión: la red multinivel}
+\label{sec:t05:multinivel}
+
+Los modelos anteriores tienen dos niveles: instalaciones y mercados. Una red real suele tener
+más: proveedores que abastecen a fábricas, fábricas que abastecen a almacenes y almacenes que
+sirven a mercados (figura~\ref{fig:t05:multinivel}).
+
+\figuraRS[0.77]{tema-05/red-multinivel}{Red de suministro multinivel. Cada etapa puede tener sus
+propias decisiones de apertura y su propia capacidad, y el producto fluye de una a la
+siguiente.}{fig:t05:multinivel}
+
+La extensión del modelo es conceptualmente directa. Hay un conjunto de variables de flujo por
+cada pareja de etapas consecutivas y un conjunto de variables de apertura por cada etapa en la
+que se decida localización. Lo único verdaderamente nuevo son las \textbf{restricciones de
+balance} en los nodos intermedios: todo lo que entra en un almacén tiene que salir de él,
+
+\[
+  \sum_{p} x_{pa} \;=\; \sum_{m} x_{am} \qquad \text{para cada almacén } a,
+\]
+
+con las de capacidad y enlace aplicadas a cada etapa como en la
+ecuación~\eqref{eq:t05:cfl-enlace}. Conviene fijarse en que es una \emph{igualdad}: un nodo
+intermedio no almacena de un periodo a otro en un modelo estático, solo transforma el flujo.
+
+Lo que sí crece es el tamaño. Con $S$ proveedores, $P$ plantas, $A$ almacenes y $M$ mercados, el
+número de variables de flujo pasa de $P \times M$ a $S{\times}P + P{\times}A + A{\times}M$, y
+cada etapa con decisión de apertura añade sus binarias. Un problema de diseño de red de una
+multinacional —decenas de candidatos por etapa, centenares de mercados, varios productos y varios
+periodos— llega con facilidad a cientos de miles de variables, y ahí la formulación deja de ser
+el problema y empiezan a serlo el tiempo de cálculo y, sobre todo, los datos.
+
+Porque ese es el límite práctico real, y conviene decirlo sin rodeos: en un modelo de este tamaño
+nadie conoce los $c_{ij}$ con precisión. Son costes estimados a varios años vista, con tipos de
+cambio y precios de la energía que no se saben. Refinar la formulación mientras los datos tienen
+un error del 20\,\% es gastar esfuerzo en el sitio equivocado.
 
 \section{Las decisiones de diseño en la práctica}
 \label{sec:t05:practica}
 
-\begin{guion}
-  \item El modelo informa la decisión, no la toma: factores cualitativos, política de empresa,
-        riesgo.
-  \item Sensibilidad de la solución a los datos de entrada (demanda prevista, costes de
-        transporte, tipo de cambio).
-  \item Por qué conviene resolver escenarios en lugar de un único caso.
-\end{guion}
+Conviene terminar saliendo del modelo, porque la distancia entre lo que el modelo dice y lo que
+la empresa decide es, aquí, mayor que en ningún otro tema de la asignatura.
+
+\subsection{El modelo informa la decisión, no la toma}
+
+Todo lo que no se puede escribir como un coste por unidad se ha quedado fuera de los modelos de
+la sección anterior: la actitud de la comunidad, la calidad de vida, el riesgo político, la
+cultura de la organización. No es un defecto de la formulación, sino el precio de tenerla. El uso
+correcto es tratar el resultado como lo que es —el coste logístico de cada alternativa, calculado
+de forma consistente— y ponerlo sobre la mesa junto a los criterios que no entraron.
+
+Hay además cinco avisos recurrentes, de esos que solo se aprenden pagándolos:
+
+\begin{description}
+  \item[No subestimar la vida útil de las instalaciones.] Se decide con la demanda de los
+        próximos cinco años y el edificio dura treinta.
+  \item[No pasar por alto las implicaciones culturales.] Trasladar un proceso a un país con otra
+        cultura de trabajo y otra relación con la jerarquía tiene un coste de aprendizaje que no
+        aparece en ninguna hoja.
+  \item[No ignorar la calidad de vida.] Determina si se puede contratar y retener al personal
+        cualificado, y por tanto si la instalación llegará a funcionar como se proyectó.
+  \item[Atención a aranceles, tipos de cambio e incentivos fiscales.] Pueden cambiar el signo de
+        la comparación entre dos alternativas, y son justamente lo más volátil del cálculo.
+  \item[Los costes de desmantelamiento son relevantes.] Cerrar cuesta dinero —indemnizaciones,
+        restauración del suelo, penalizaciones contractuales— y rara vez se incluye en el modelo,
+        que suele tratar el cierre como un simple ahorro de coste fijo. En el caso de
+        TelecomOptic, el cierre de Salt Lake City salía a cuenta por 600 k\$ al mes: cualquier
+        coste de desmantelamiento razonable se come varios años de ese ahorro.
+\end{description}
+
+\subsection{Sensibilidad y escenarios}
+
+La solución de un modelo de localización depende de datos que son previsiones: la demanda futura
+por mercado, los costes de transporte, los tipos de cambio, los precios de la energía. Preguntarse
+cuánto cambia la solución si esos datos cambian no es un refinamiento opcional, es parte del
+análisis.
+
+El caso de TelecomOptic sirve de ejemplo a escala pequeña. El cierre de Salt Lake City se decide
+por 600 k\$ sobre un coste total de 47\,401: un margen del 1,3\,\%. Basta con que el coste de
+servir Portland desde Cheyenne esté un 15\,\% infravalorado para que la decisión se invierta. La
+conclusión no es que el modelo esté mal, sino que su respuesta a esa pregunta concreta es «da
+casi igual», y conviene saberlo.
+
+La forma práctica de incorporar esto es resolver \textbf{varios escenarios} en lugar de un único
+caso —demanda alta, central y baja; combustible caro y barato; con arancel y sin él— y fijarse en
+qué decisiones se repiten en todos. Las que aparecen en todos los escenarios son robustas y se
+pueden tomar con tranquilidad; las que cambian de un escenario a otro son las que conviene
+retrasar, dejar abiertas o resolver con una opción flexible —alquilar en vez de comprar,
+contratar capacidad a un operador logístico en vez de construir—. Esa es, en el fondo, la mejor
+respuesta que la optimización puede dar a un problema cuyos datos no se conocen: no un número,
+sino la distinción entre lo que ya se puede decidir y lo que todavía no.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~5, «Network Design in the Supply Chain», del que salen el marco en cuatro fases y
+        el caso TelecomOptic.
+  \item Current, J., Daskin, M. y Schilling, D. «Discrete Network Location Models». Panorámica de
+        la familia completa de modelos de localización discreta, con los de cobertura, los de
+        $p$-mediana y los de $p$-centro.
+  \item Daskin, M. \emph{Network and Discrete Location: Models, Algorithms, and Applications}.
+        El tratamiento de referencia, si se quiere ir más allá de la formulación.
+  \item Los dos libros de Excel del material del tema y sus plantillas:
+        \texttt{Caso TelecomOne y HighOptic.xlsx} y
+        \texttt{Cobertura total y parcial.xlsx}. Resolver las plantillas desde cero es el mejor
+        modo de comprobar que la formulación se entiende.
+\end{itemize}
