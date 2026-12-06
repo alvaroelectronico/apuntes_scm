@@ -29,6 +29,18 @@ BASE = (
 #   nombre del fichero -> (libro, hoja, rango [, recorte extra en puntos
 #   (arriba, derecha, abajo, izquierda)])
 TEMAS = {
+    "tema-02": {
+        "libros": {
+            "ejemplos": os.path.join(
+                BASE, "tema2_prevision", "RS_T2_Prevision_Ejemplos.xlsx"),
+        },
+        "capturas": {
+            "xls-estacionario": ("ejemplos", "Estacionario", "B3:I16"),
+            "xls-tendencia":    ("ejemplos", "Tendencia", "B4:G21"),
+            "xls-winters":      ("ejemplos", "Silver-Winters", "B3:J28"),
+            "xls-errores":      ("ejemplos", "Errores", "B3:K16"),
+        },
+    },
     "tema-04": {
         "libros": {
             "xyz": os.path.join(

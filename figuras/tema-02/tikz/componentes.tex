@@ -1,0 +1,47 @@
+% Los cuatro componentes sobre la serie real de 36 meses del ejemplo del
+% tema: nivel y tendencia (recta de regresion), estacionalidad (desviacion
+% repetida respecto de la recta) y componente aleatorio. Dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.295cm, y=0.0105cm]
+
+\draw[eje] (0,0) -- (38.5,0);
+\draw[eje] (0,0) -- (0,545);
+\node[rotulo, anchor=south west, align=left] at (-0.5,550) {ventas (ud.)};
+
+\foreach \y in {0,100,200,300,400,500} {
+  \node[rotulo, anchor=east] at (-0.6,\y) {\y};
+  \draw[guia] (0,\y) -- (37.5,\y);
+}
+\foreach \t/\r in {1/{a\~no 1}, 13/{a\~no 2}, 25/{a\~no 3}} {
+  \draw[guia] (\t-0.5,0) -- (\t-0.5,500);
+  \node[rotulo, anchor=south west, font=\scriptsize] at (\t-0.3,505) {\r};
+}
+
+% Serie observada.
+\draw[curva]
+  (1,190) -- (2,200) -- (3,205) -- (4,237) -- (5,270) -- (6,309) -- (7,339)
+  -- (8,374) -- (9,356) -- (10,256) -- (11,245) -- (12,223) -- (13,197)
+  -- (14,214) -- (15,233) -- (16,250) -- (17,284) -- (18,296) -- (19,338)
+  -- (20,389) -- (21,370) -- (22,277) -- (23,238) -- (24,216) -- (25,208)
+  -- (26,227) -- (27,254) -- (28,273) -- (29,310) -- (30,345) -- (31,420)
+  -- (32,479) -- (33,467) -- (34,331) -- (35,294) -- (36,270);
+
+% Recta de regresion sobre la serie completa: nivel y tendencia.
+\draw[curvaalt] (1,236.0) -- (36,340.9);
+
+\foreach \t in {1,6,12,18,24,30,36}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,-6) {\t};
+\node[rotulo, anchor=north] at (18.5,-48) {mes};
+
+% Estacionalidad: desviacion respecto de la recta, que se repite cada ano.
+\draw[cota] (8,257.0) -- (8,374);
+\draw[cota] (12,269.0) -- (12,223);
+\draw[cota] (20,293.0) -- (20,389);
+\node[rotulo, anchor=south, font=\scriptsize] at (8,382) {estacionalidad};
+
+\node[rotulo, anchor=north west, font=\scriptsize] at (25.4,295)
+  {nivel y tendencia};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,33 @@
+% Estadio del ciclo de vida del producto y tecnica de prevision aplicable.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+\draw[eje] (0,0) -- (10.6,0);
+\draw[eje] (0,0) -- (0,4.5);
+\node[rotulo, anchor=south east] at (10.6,0.08) {tiempo};
+\node[rotulo, anchor=south west] at (-0.1,4.55) {ventas};
+
+\draw[curva] plot[smooth] coordinates
+  {(0.2,0.12) (1.0,0.18) (1.6,0.40) (2.2,1.30) (2.9,2.70) (3.6,3.30)
+   (5.0,3.45) (6.6,3.45) (7.6,3.30) (8.3,2.40) (8.9,1.00) (9.4,0.15)};
+
+\foreach \x in {1.6,3.6,7.6} \draw[guia] (\x,0) -- (\x,3.6);
+
+\node[rotulo, anchor=south] at (0.85,3.72) {lanzamiento};
+\node[rotulo, anchor=south] at (2.6,3.72) {crecimiento};
+\node[rotulo, anchor=south] at (5.6,3.72) {madurez};
+\node[rotulo, anchor=south] at (9.1,3.72) {declive};
+
+\node[rotulo, anchor=north, align=center] at (0.85,-0.15)
+  {cualitativos\\(sin hist\'orico)};
+\node[rotulo, anchor=north, align=center] at (2.6,-0.15)
+  {modelos con\\tendencia};
+\node[rotulo, anchor=north, align=center] at (5.6,-0.15)
+  {modelos estacionarios\\y estacionales};
+\node[rotulo, anchor=north, align=center] at (9.1,-0.15)
+  {tendencia\\negativa};
+
+\end{tikzpicture}
+\end{document}

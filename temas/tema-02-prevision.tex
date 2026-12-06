@@ -1,141 +1,1105 @@
 % Tema 2. Previsión de la demanda
 % Fuentes:
-%   - tema2_prevision/RS_T2_Prevision_2.pptx (89 diapositivas; guion del capítulo)
-%   - RS_T2_Prevision_Ejemplos.xlsx, RS_T2_EjemploAdicional.pdf, RS_T2_TareaPrevision.xlsx
+%   - tema2_prevision/RS_T2_Prevision_2.pptx (94 diapositivas, 2 ocultas; guion del capítulo).
+%     El pdf de la carpeta es una exportación anterior y solo llega a la diapositiva 81.
+%   - RS_T2_Prevision_Ejemplos.xlsx: TODOS los ejemplos numéricos del capítulo salen de sus
+%     hojas (Estacionario, Tendencia, Silver-Winters, Errores, Ej. Adicional simple y doble,
+%     Ej. Adicional estacionalidad).
+%   - RS_T2_TareaPrevision.xlsx (tarea evaluable individual), RS_T2_EjemploAdicional.pdf
 %   - Silver, Pyke, Thomas (2017), cap. 3 "Forecasting Models and Techniques"
-%   - Chopra & Meindl, capítulo de previsión (el tema lo sigue fielmente)
-% Estado: guion pendiente de revisión.
+%   - Chopra & Meindl, cap. 7 "Demand Forecasting in a Supply Chain"
+%   - Curso_2024-2025/metodologia_prevision.txt
+% Figuras: figuras/tema-02/. Siete dibujadas en TikZ (fuente en figuras/tema-02/tikz/) y
+%   cinco capturas vectoriales del xlsx (prefijo xls-, herramientas/capturar-xlsx.py).
+% Todos los resultados numéricos se han recalculado de forma independiente y coinciden con el
+%   xlsx: ejemplo estacionario, previsión del mes 13 = 1284,0 / 1275,8 / 1285,1 / 1291,0 /
+%   1274,2 / 1288,3 y MAD de los meses 7-12 = 20,3 / 16,6 / 20,1 / 19,6 / 16,1 / 19,4;
+%   tendencia, a0 = 19,13 y b0 = 1,343, previsión de julio 28,53 y de mayo 43,58;
+%   Winters, índices 0,869 / 1,061 / 1,317 / 0,753, recta 49,94 + 1,683 t, previsiones
+%   68,2 / 85,2 / 107,9 / 62,9 y, tras D17 = 75, 87,0 / 110,4 / 64,5;
+%   errores, AE 7,25, MAD 7,90, MSE 81,90, MAPE 4,5 %, alfa óptimo 0,8 (MSE 53,5);
+%   ejemplo adicional, MAPE 22,7 / 19,1 / 21,9 / 19,7 / 13,8 / 21,2 % en el primer año y
+%   10,7 % (estática) frente a 3,3 % (adaptativa) en el tercero.
+% Aviso sobre el xlsx (comunicado): en la hoja "Ej. Adicional estacionalidad" el bloque
+%   E47:E58 (índices medios por mes) está escrito a mano y no se recalcula; los meses 2 a 6
+%   difieren en torno al 0,3 % de los índices vivos de E11:E22, que son los que alimentan toda
+%   la hoja a través de F47:F58. Aquí se usan los índices recalculados. Además, la columna AJ
+%   de la hoja "Ej. Adicional simple y doble" divide el error absoluto por el nivel alisado en
+%   vez de por la demanda, así que el MAPE del alisado doble sale 18,2 % en vez de 21,2 %.
+% Estado: desarrollado.
 
 \chapter{Previsión de la demanda}
 \label{cap:t02}
 
-\begin{guion}
-  \item Objetivos: papel de la previsión en la red, componentes de una serie, técnicas, aplicarlas
-        a nivel básico, estimar y controlar el error.
-  \item Es el primer tema con cálculo; todo lo que sigue (stocks, S\&OP) parte de aquí.
-\end{guion}
+Todo lo que se planifica en una red de suministro se planifica contra un número que todavía no
+ha ocurrido. Cuántas unidades fabricar la semana que viene, cuánto material pedir al proveedor,
+cuántos almacenes abrir, cuánta gente contratar para la campaña: ninguna de esas decisiones puede
+esperar a conocer la demanda, porque para entonces ya es tarde. Hay que decidir antes, y para
+decidir antes hay que estimar.
+
+Ese es el asunto de este tema, y es el primero del curso que trae cálculo. Conviene decir desde
+el principio qué se puede esperar de él. Una previsión no es un pronóstico que acierte: es una
+estimación que viene acompañada de una medida de cuánto suele equivocarse. Las dos cosas son
+igual de importantes. Un número sin su error no sirve para decidir nada, porque no dice cuánto
+margen hay que dejarse; de hecho, el tema siguiente —la gestión de stocks— consiste en buena
+medida en convertir ese error en unidades de inventario.
+
+El capítulo recorre primero para qué sirven las previsiones y qué principios se cumplen siempre,
+sea cual sea la técnica; después presenta los métodos de serie temporal que se usan en la
+práctica, de menos a más complicados; y termina con las medidas de error y con los mecanismos
+que avisan de que un modelo ha dejado de funcionar.
 
 \section{Para qué sirve prever}
 \label{sec:t02:papel}
 
-\begin{guion}
-  \item Qué se prevé y en qué punto de la red: demanda del consumidor frente a pedidos de la
-        siguiente etapa; el fabricante no ve la demanda real.
-  \item La previsión es el punto de partida de toda la planificación: compras, producción,
-        inventarios, capacidad, personal.
-  \item Prever no es adivinar: es acotar el error y decidir con él.
-\end{guion}
+\begin{definicion}{Previsión de la demanda}
+  Proyección de la demanda esperada en el futuro, dadas unas determinadas condiciones de entorno.
+\end{definicion}
+
+La coletilla final no es un adorno. Una previsión siempre lo es \emph{bajo supuestos}: con estos
+precios, con esta cartera de productos, sin que entre un competidor nuevo, sin que se rompa la
+cadena de un proveedor. Cuando esos supuestos cambian, la previsión deja de ser válida aunque el
+modelo matemático siga funcionando. Prever no es adivinar el futuro: es proyectar el pasado bajo
+condiciones declaradas, y después vigilar si esas condiciones se mantienen.
+
+\subsection*{Qué se prevé, y en qué punto de la red}
+
+La demanda de verdad —la del consumidor final— solo la observa la última etapa de la red. El
+minorista ve lo que compran las personas. El almacén que le sirve no ve eso: ve los pedidos del
+minorista. El fabricante ve los pedidos del almacén, y el proveedor, los del fabricante. Cada
+etapa, salvo la última, prevé sobre una serie que ya está filtrada por las decisiones de
+reaprovisionamiento de quien tiene delante (figura~\ref{fig:t02:red}).
+
+\figuraRS[0.86]{tema-02/red-prevision}{Dónde se observa la demanda en una red de suministro. Solo
+la última etapa ve la demanda del consumidor; aguas arriba, lo que se observa son los pedidos de
+la etapa siguiente.}{fig:t02:red}
+
+Esto tiene una consecuencia que se desarrolla en el tema~\ref{cap:t08}: los pedidos son mucho más
+variables que la demanda que los originó, porque incorporan lotes, plazos y decisiones de stock.
+Prever sobre pedidos es, por tanto, más difícil que prever sobre demanda, y el error crece a
+medida que se sube por la red. La solución no es un modelo mejor, sino compartir información: que
+el fabricante trabaje con los datos de salida del punto de venta en vez de con los pedidos que le
+llegan.
+
+\subsection*{Para qué se usa}
+
+La previsión es el punto de partida de toda la planificación, pero no hay «una» previsión de la
+empresa: hay tantas como decisiones, y cada una tiene su horizonte, su unidad y su destinatario.
+La tabla~\ref{tab:t02:horizontes} recoge las más habituales.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Previsiones típicas de una empresa industrial, por horizonte.}
+  \label{tab:t02:horizontes}
+  \begin{tabular}{lp{0.20\linewidth}lp{0.26\linewidth}}
+    \toprule
+    Plazo & Qué se prevé & Quién la necesita & Para qué \\
+    \midrule
+    Largo  & entorno a 5 años     & comercial            & potencial del mercado \\
+           & ventas a 5 años      & producción           & dimensionar la red \\
+    \addlinespace
+    Medio  & ventas del año       & finanzas             & presupuestos \\
+           &                      & ventas               & cuotas de venta \\
+           &                      & distribución         & contratos de transporte \\
+           &                      & producción           & planificación y stocks \\
+           &                      & compras              & planes con proveedores \\
+    \addlinespace
+    Corto  & ventas del trimestre & producción           & materiales y capacidad \\
+           &                      & compras              & planes de entrega \\
+    \addlinespace
+    Muy corto & ventas de la semana & producción         & programación \\
+           &                      & distribución         & rutas y expedición \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Merece la pena fijarse en que la misma empresa necesita simultáneamente una previsión agregada a
+cinco años y una previsión de referencia concreta para la semana que viene. No son versiones
+gruesa y fina del mismo número: son objetos distintos, con modelos distintos y con errores de
+magnitud muy distinta. Entender por qué es el contenido de la sección siguiente.
 
 \section{Principios básicos de la previsión}
 \label{sec:t02:principios}
 
-\begin{guion}
-  \item Toda previsión lleva un error asociado; la previsión sin su error es inútil.
-  \item A mayor agregación, mejor previsión. Agregación en el tiempo (demanda horaria vs. diaria)
-        y en el alcance (un modelo de vehículo vs. total de vehículos).
-  \item A mayor horizonte, peor previsión para un mismo nivel de agregación.
-  \item Horizonte y nivel de agregación se eligen juntos: largo plazo $\Rightarrow$ más agregación.
-  \item Consecuencia práctica: cada decisión de la red pide una previsión con su horizonte y su
-        agregación, no «la» previsión de la empresa.
-\end{guion}
+Hay cuatro afirmaciones que se cumplen con independencia de la técnica que se use. Son casi
+obvias cuando se enuncian, pero se incumplen constantemente en la práctica.
+
+\subsection*{Toda previsión lleva un error asociado}
+
+No existe la previsión exacta. Parte de la demanda es irreducible: depende de decisiones
+individuales que ningún modelo puede explicar. Por eso una previsión sin su error es información
+incompleta, y por eso el tema termina midiendo errores. Lo que un buen modelo consigue no es
+eliminar el error, sino acercarse al suelo que marca el componente aleatorio de la serie, y
+—sobre todo— que ese error no esté sesgado.
+
+La consecuencia práctica es que la pregunta útil nunca es «¿cuánto vamos a vender?», sino
+«¿cuánto vamos a vender y con qué margen de incertidumbre?». Con lo primero no se puede
+dimensionar un stock de seguridad; con lo segundo sí.
+
+\subsection*{Cuanto mayor es la agregación, mejor es la previsión}
+
+Agregar es sumar demandas antes de prever, y mejora siempre la precisión relativa, porque las
+desviaciones de unas unidades compensan las de otras. Hay dos formas de agregar:
+
+\begin{description}[leftmargin=0pt, labelindent=0pt, style=nextline]
+  \item[En el tiempo.] Es más fácil prever cuánto repostará una gasolinera un lunes entero que a
+    qué hora exacta llegará cada coche. La demanda horaria es errática; la diaria, mucho más
+    estable.
+  \item[En el alcance.] Es más fácil prever cuántos vehículos venderá Ford en España el año que
+    viene que cuántos venderá del modelo Kuga, y más fácil esto último que cuántos venderá del
+    Kuga híbrido en color gris con acabado alto.
+\end{description}
+
+El efecto es cuantificable: si se agregan $m$ demandas independientes con la misma desviación
+típica $\sigma$, la desviación típica de la suma es $\sigma\sqrt{m}$ mientras que la media
+esperada se multiplica por $m$, de modo que el error \emph{relativo} se divide por $\sqrt{m}$.
+Con demandas correlacionadas la mejora es menor, pero el sentido es el mismo.
+
+\subsection*{A mayor horizonte, peor es la previsión}
+
+Para un mismo nivel de agregación, prever a doce meses vista es peor que prever a un mes. La
+razón es doble: hay más tiempo para que el componente aleatorio se acumule, y hay más tiempo para
+que cambien las condiciones de entorno bajo las que se hizo la previsión.
+
+\subsection*{Horizonte y agregación se eligen juntos}
+
+De los dos principios anteriores sale el tercero, que es el verdaderamente operativo: las
+previsiones a largo plazo exigen un nivel de agregación alto, y solo las de corto plazo pueden
+permitirse bajar al detalle. Pedir una previsión a tres años por referencia y por semana no es
+ambicioso: es pedir un número sin contenido.
+
+Y de aquí sale la consecuencia práctica que conviene retener. Cada decisión de la red pide su
+propia previsión, con su horizonte y su agregación. La decisión de abrir un almacén se toma con
+una previsión agregada a varios años; la decisión de cuántas unidades reponer mañana, con una
+previsión por referencia a días vista. Confundirlas —usar la previsión anual para programar la
+semana, o la semanal para dimensionar la capacidad— es un error frecuente y caro.
 
 \section{Cómo se elige una técnica}
 \label{sec:t02:seleccion}
 
-\begin{guion}
-  \item Compromiso entre el coste del sistema de previsión y el coste de equivocarse.
-  \item Precisión exigida, datos disponibles, horizonte, estabilidad del patrón.
-  \item Estadio del ciclo de vida del producto: lanzamiento (sin datos) frente a madurez.
-  \item Mapa de métodos: cualitativos, series temporales, causales, simulación.
-  \item Cualitativos: cuándo (largo plazo, sin histórico fiable); Delphi, estudios de mercado,
-        analogía del ciclo de vida, agregación de la fuerza de ventas.
-  \item Causales: la demanda como función de variables explicativas (PIB, precio, publicidad).
-  \item Combinar métodos suele dar mejor resultado que usar uno solo.
-\end{guion}
+\subsection*{El compromiso de fondo}
+
+Montar un sistema de previsión cuesta dinero: datos, software, personas que lo mantienen y lo
+interpretan. Equivocarse también cuesta dinero: stock de más, roturas, horas extra, transporte
+urgente. Los dos costes se mueven en sentidos opuestos con la precisión que se persigue, de modo
+que la suma tiene un mínimo interior (figura~\ref{fig:t02:coste}).
+
+\figuraRS[0.62]{tema-02/coste-precision}{El coste total tiene un mínimo interior: afinar más allá
+de cierto punto cuesta más de lo que ahorra.}{fig:t02:coste}
+
+La lectura es que la técnica correcta no es la más sofisticada, sino la que deja el coste total
+más bajo. A la izquierda del óptimo están los modelos ingenuos, que son baratos pero dejan un
+error caro; a la derecha, los modelos causales exhaustivos, que afinan poco más y cuestan mucho
+más. En gestión de operaciones lo habitual es quedarse en la zona central, con modelos sencillos
+bien mantenidos.
+
+\subsection*{Los factores que deciden}
+
+Además del coste, pesan la precisión que la decisión exige, los datos disponibles, el horizonte
+—como se ha visto— y la estabilidad del patrón: una serie cuyo comportamiento cambia cada pocos
+meses no admite un modelo con muchos parámetros, porque no da tiempo a estimarlos.
+
+Hay un factor más, que a menudo decide por sí solo: el estadio del ciclo de vida del producto
+(figura~\ref{fig:t02:ciclo}). En el lanzamiento no hay histórico, de modo que no cabe ningún
+método cuantitativo y hay que recurrir a juicio experto o a la analogía con productos parecidos.
+En el crecimiento hay datos, pero con tendencia marcada. En la madurez la serie se estabiliza y
+es cuando mejor funcionan los modelos estacionarios y estacionales. En el declive vuelve a haber
+tendencia, ahora negativa.
+
+\figuraRS[0.75]{tema-02/ciclo-vida}{Estadio del ciclo de vida y técnica de previsión razonable en
+cada uno.}{fig:t02:ciclo}
+
+\subsection*{El mapa de métodos}
+
+Las técnicas se agrupan en cuatro familias (tabla~\ref{tab:t02:metodos}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Familias de métodos de previsión.}
+  \label{tab:t02:metodos}
+  \begin{tabular}{lp{0.28\linewidth}p{0.30\linewidth}}
+    \toprule
+    Familia & En qué se basa & Cuándo se usa \\
+    \midrule
+    Cualitativos      & opiniones ordenadas            & sin histórico fiable; largo plazo \\
+    Series temporales & historia de la propia demanda  & patrón estable; corto y medio plazo \\
+    Causales          & variables explicativas         & la demanda depende de factores conocidos \\
+    Simulación        & reproducción del comportamiento & interacciones complejas; escenarios \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Los \textbf{métodos cualitativos} parten de información subjetiva, aunque pueden incorporar datos
+históricos, y la procesan de forma ordenada para acabar produciendo un número. Se usan cuando no
+hay serie que analizar —productos nuevos, mercados nuevos— o cuando el horizonte es tan largo que
+el pasado dice poco. Los habituales son los estudios de mercado, el método Delphi (consulta
+iterativa y anónima a un panel de expertos, con realimentación entre rondas para que converjan
+sin que nadie arrastre al grupo), la analogía del ciclo de vida de un producto parecido y la
+agregación de las estimaciones de la fuerza de ventas. Este último tiene un sesgo conocido y
+sistemático: si las previsiones de los comerciales se usan para fijarles objetivos, los
+comerciales las bajan.
+
+Los \textbf{métodos causales} escriben la demanda como función de variables explicativas:
+ventas en función del PIB, del precio propio, del precio de la competencia o de la inversión en
+publicidad. Aportan algo que ningún modelo de serie temporal puede dar —la respuesta a «¿qué
+pasaría si bajamos el precio un 5\,\%?»— pero exigen conocer el valor futuro de las variables
+explicativas, lo que a menudo traslada el problema en vez de resolverlo.
+
+Los \textbf{modelos de serie temporal} son los que ocupan el resto del capítulo, por tres razones:
+son los que más se usan en la gestión de operaciones, son los que alimentan los temas siguientes y
+son los únicos que se pueden automatizar para miles de referencias.
+
+Un último apunte, bien documentado empíricamente: combinar las previsiones de varios métodos suele
+dar mejor resultado que usar el mejor de ellos por separado, porque los errores de unos compensan
+en parte los de otros. Promediar dos previsiones mediocres a menudo bate a cualquiera de las dos.
 
 \section{Series temporales y sus componentes}
 \label{sec:t02:series}
 
-\begin{guion}
-  \item Hipótesis de fondo: lo que pasó explica lo que pasará; la demanda se descompone en
-        componentes.
-  \item Nivel o referencia: escala de la serie.
-  \item Tendencia: tasa de crecimiento o declive.
-  \item Estacionalidad: patrón cíclico de periodo conocido; pueden superponerse varias.
-  \item Ciclo: oscilación de duración no previsible (distinguirlo de la estacionalidad).
-  \item Componente aleatorio: lo que ningún modelo explica; marca el suelo del error alcanzable.
-  \item Gráfico de una serie real identificando los cuatro componentes.
-\end{guion}
+\begin{definicion}{Serie temporal}
+  Conjunto de observaciones del valor de una variable a lo largo del tiempo, tomadas a intervalos
+  regulares.
+\end{definicion}
+
+Trabajar con series temporales supone aceptar una hipótesis fuerte: que la demanda futura es
+función de la demanda observada en el pasado, es decir, que lo que ha venido ocurriendo va a
+seguir ocurriendo. Es una hipótesis razonable en productos maduros y en horizontes cortos, y es
+falsa justo cuando más falta haría acertar: cuando algo cambia.
+
+Sobre esa hipótesis se añade una segunda idea, que es la que hace manejable el problema: la
+demanda se puede descomponer en componentes que se estiman por separado.
+
+\begin{description}[leftmargin=0pt, labelindent=0pt, style=nextline]
+  \item[Nivel o componente estacionario.] La escala de la serie, el valor alrededor del cual
+    fluctúa. Si solo existiera este componente, la serie sería constante salvo ruido.
+  \item[Tendencia.] La tasa de crecimiento o de declive a lo largo del tiempo. No tiene por qué
+    ser lineal, aunque los modelos de este tema la traten como tal.
+  \item[Estacionalidad.] Un patrón de subidas y bajadas de periodo conocido y constante, generado
+    por el clima, el calendario o las costumbres de compra. Pueden superponerse varias: una
+    estacionalidad anual (el verano) sobre una semanal (el sábado) sobre una diaria (la hora de
+    comer).
+  \item[Componente aleatorio.] Lo que queda sin explicar. No se puede prever por definición; lo
+    único que se puede hacer con él es medirlo, porque marca el suelo del error alcanzable y es
+    la materia prima del stock de seguridad.
+\end{description}
+
+Conviene distinguir la estacionalidad del \textbf{ciclo}. Los dos son oscilaciones, pero la
+estacionalidad tiene periodo conocido y fijo —doce meses, siete días— mientras que el ciclo
+(el ciclo económico, por ejemplo) tiene duración variable e impredecible. Por eso la
+estacionalidad se puede modelar con índices repetitivos y el ciclo no: el ciclo acaba apareciendo
+como un cambio de nivel o de tendencia que el modelo tiene que perseguir sobre la marcha.
+
+La figura~\ref{fig:t02:componentes} muestra los componentes sobre la serie real de 36 meses que se
+usará en los ejemplos del capítulo. Se distinguen bien el nivel y la tendencia, representados por
+la recta de regresión; la estacionalidad, que lleva la demanda muy por encima de esa recta en
+agosto y muy por debajo en diciembre, y lo hace de forma parecida los tres años; y, en la
+diferencia que queda entre la serie y la recta corregida por la estacionalidad, el componente
+aleatorio.
+
+\figuraRS[0.85]{tema-02/componentes}{Los componentes de una serie real: nivel y tendencia (recta
+de regresión), estacionalidad (desviación respecto de esa recta que se repite cada año) y
+componente aleatorio (lo que queda).}{fig:t02:componentes}
 
 \section{Modelos de serie temporal de modelo fijo}
 \label{sec:t02:modelofijo}
 
-\begin{guion}
-  \item Qué son: el modelo subyacente se fija a priori y solo se actualizan sus parámetros.
-  \item Ventajas (sencillos, baratos, pocos datos, flexibles) e inconveniente (exactitud limitada).
-        Son los más usados en gestión de operaciones.
-  \item Metodología en cuatro etapas: elegir modelo, estimar parámetros, prever, revisar
-        periódicamente la validez.
-  \item Los tres modelos subyacentes del tema: estacionario, con tendencia, con tendencia y
-        estacionalidad.
-\end{guion}
+\begin{definicion}{Modelo fijo}
+  Modelo de previsión en el que la forma funcional se establece \emph{a priori}, a partir de
+  supuestos sobre qué componentes tiene la serie, y en el que solo se actualizan los parámetros a
+  medida que llegan datos nuevos.
+\end{definicion}
+
+Fijar el modelo de antemano es renunciar a algo. Un procedimiento que analizara la serie y
+eligiera su propia estructura (al estilo de los modelos ARIMA) ajustaría mejor. A cambio, los
+modelos fijos son conceptualmente sencillos, baratos de implantar, necesitan pocos datos y se
+adaptan deprisa a los cambios, porque solo tienen que reestimar dos o tres números. Su exactitud
+es limitada, pero su aplicación está extendidísima en gestión de operaciones, y por una razón de
+escala: una empresa con veinte mil referencias no puede identificar un modelo para cada una, pero
+sí puede correr la misma fórmula veinte mil veces.
+
+El procedimiento tiene cuatro etapas:
+
+\begin{enumerate}[nosep]
+  \item Seleccionar el modelo subyacente apropiado, mirando la serie.
+  \item Estimar los parámetros del modelo e inicializarlo.
+  \item Utilizarlo para prever la demanda futura, actualizándolo cada periodo.
+  \item Verificar periódicamente que sigue siendo válido.
+\end{enumerate}
+
+La cuarta etapa es la que más se olvida y la que da contenido a la última sección del tema. Un
+modelo que funcionaba puede dejar de hacerlo sin que nadie se entere, y entonces el sistema sigue
+produciendo números con toda normalidad: números equivocados.
+
+Los tres modelos subyacentes del tema, en orden creciente de complicación, son
+\[
+  D_t = a + \varepsilon_t,
+  \qquad
+  D_t = a + b\,t + \varepsilon_t,
+  \qquad
+  D_t = (a + b\,t)\,F_t + \varepsilon_t,
+\]
+donde $D_t$ es la demanda real del periodo $t$, $a$ el componente estacionario, $b$ la pendiente
+de la tendencia, $F_t$ el índice de estacionalidad y $\varepsilon_t$ el componente aleatorio.
+
+\subsection*{Notación}
+
+Toda la notación del capítulo descansa en una distinción que conviene fijar antes de empezar:
+una cosa es el \emph{parámetro} del modelo y otra la \emph{estimación} que de él se tiene al final
+de un periodo concreto.
+
+\begin{description}[leftmargin=0pt, labelindent=0pt, style=nextline]
+  \item[$\hat D_{t,t+\tau}$] Previsión de la demanda del periodo $t+\tau$ calculada \emph{al final
+    del periodo} $t$. Cuando $\tau = 1$ y no hay ambigüedad se abrevia $\hat D_t$.
+  \item[$\hat a_t$] Estimación del componente estacionario al final del periodo $t$.
+  \item[$\hat b_t$] Estimación de la pendiente de la tendencia al final del periodo $t$.
+  \item[$\hat F_t$] Estimación del índice de estacionalidad para el periodo $t+\rho$, siendo
+    $\rho$ el número de periodos del ciclo.
+  \item[$e_t$] Error de la previsión del periodo $t$.
+\end{description}
+
+El subíndice doble de $\hat D_{t,t+\tau}$ parece pedante, pero evita el error más común del tema:
+confundir la previsión del mes de mayo hecha en abril con la hecha en enero. Son números
+distintos, con errores de magnitud muy distinta, y en las hojas de cálculo aparecen en columnas
+distintas.
 
 \subsection{Modelo estacionario}
 
-\begin{guion}
-  \item Modelo: $D_t = a + \varepsilon_t$. La serie fluctúa alrededor de un valor central.
-  \item ¿Basta con la media de todo el histórico? El problema del cambio de nivel.
-  \item \textbf{Media móvil simple}: fórmula, elección de $n$, inicialización.
-  \item Sensibilidad frente a estabilidad: $n$ grande $\Rightarrow$ previsión estable pero lenta;
-        $n$ pequeño $\Rightarrow$ rápida pero nerviosa. Valores habituales 3--12.
-  \item \textbf{Media móvil ponderada}: pesos $w_i$, $n+1$ parámetros, cómo se eligen los pesos.
-  \item \textbf{Alisado exponencial simple}: fórmula recursiva; ponderación que decae
-        geométricamente con la antigüedad.
-  \item Formulación alternativa: corregir la previsión anterior con una fracción $\alpha$ del error.
-  \item Papel de $\alpha$: equivalencia aproximada con $n$ de la media móvil.
-  \item Inicialización: sin datos, primera demanda; con datos, media de varios periodos; cuánto
-        pesa el valor inicial y cuándo deja de notarse.
-  \item Ejemplo numérico completo (Silver, Pyke, Thomas) con la hoja de cálculo de la asignatura.
-\end{guion}
+El modelo subyacente es $D_t = a + \varepsilon_t$: la serie fluctúa alrededor de un valor central
+que no cambia. Bajo esa hipótesis, lo lógico sería estimar $a$ con la media de toda la historia
+disponible, que es el estimador de menor varianza.
+
+El problema es que la hipótesis casi nunca se cumple del todo. El nivel cambia —entra un
+competidor, sube el precio, se amplía la red comercial— y la media de toda la historia arrastra
+indefinidamente datos de un régimen que ya no existe. Los métodos que siguen son todos variantes
+de la misma idea: usar solo la historia reciente, o pesarla más que la antigua.
+
+\subsubsection*{Media móvil simple}
+
+La previsión es la media de las $n$ últimas demandas observadas:
+\begin{equation}
+  \hat D_{t,t+\tau} = \hat a_t = \bar D_{t,n}
+  = \frac{1}{n}\bigl(D_{t-n+1} + \dots + D_{t-1} + D_t\bigr)
+  = \frac{\sum_{i=t-n+1}^{t} D_i}{n}.
+  \label{eq:t02:mm}
+\end{equation}
+
+Obsérvese que la previsión es la misma para todos los horizontes $\tau$: si el modelo dice que la
+serie es plana, la mejor estimación de dentro de un mes y de dentro de seis es el mismo número.
+
+Para actualizarla no hace falta rehacer la suma. Al entrar un dato nuevo y salir el más antiguo,
+\begin{equation}
+  \bar D_{t,n} = \bar D_{t-1,n} + \frac{1}{n}\bigl(D_t - D_{t-n}\bigr),
+  \label{eq:t02:mmrec}
+\end{equation}
+que es la forma en que se implanta en la práctica, porque solo exige guardar la media anterior y
+el dato que sale.
+
+\begin{ejemplo}{Actualización de una media móvil}
+  La previsión para el periodo $t$, calculada con una media móvil simple de 4 periodos, fue
+  $2083{,}0$. El valor real más antiguo de los que se usaron para obtenerla fue 1945, y la
+  demanda real del periodo $t$ ha sido 1975. La previsión para el periodo siguiente es,
+  aplicando~\eqref{eq:t02:mmrec},
+  \[
+    \bar D_{t,4} = 2083{,}0 + \frac{1975 - 1945}{4} = 2083{,}0 + 7{,}5 = 2090{,}5 .
+  \]
+  No ha hecho falta conocer los otros tres datos.
+\end{ejemplo}
+
+El único parámetro es $n$, y gobierna el compromiso central de todo el tema:
+
+\begin{description}[leftmargin=0pt, labelindent=0pt, style=nextline]
+  \item[$n$ grande.] Baja sensibilidad. La previsión es estable y filtra bien el ruido, pero tarda
+    en reaccionar a un cambio real de nivel. Es lo aconsejable cuando el componente estacionario
+    es estable de verdad.
+  \item[$n$ pequeño.] Alta sensibilidad. Responde deprisa a los cambios, pero también persigue el
+    ruido y produce previsiones nerviosas.
+\end{description}
+
+Los valores habituales van de 3 a 12. El panel (a) de la figura~\ref{fig:t02:sensibilidad} enseña
+el efecto con una serie que salta de 100 a 130 en el periodo 7: la media móvil de 3 periodos
+alcanza el nivel nuevo en tres meses; la de 9, en nueve. Ninguna de las dos se adelanta, y las
+dos se quedan por debajo mientras dura la transición.
+
+\figuraRS[1.0]{tema-02/sensibilidad}{Respuesta a un cambio de nivel de 100 a 130 en el periodo 7.
+Cuanto más estable es el método —$n$ grande o $\alpha$ pequeño—, más tarda en incorporar el
+cambio.}{fig:t02:sensibilidad}
+
+Para inicializar hacen falta $n$ datos. Si no se tienen, se empieza con menos y se va ampliando la
+ventana hasta llegar a $n$.
+
+\subsubsection*{Media móvil ponderada}
+
+La media móvil simple pesa igual los $n$ periodos, lo que es discutible: la demanda del mes pasado
+dice más sobre el mes que viene que la de hace diez meses. La media móvil ponderada lo corrige:
+\begin{equation}
+  \hat D_{t,t+\tau} = \hat a_t = \sum_{i=1}^{n} w_i\, D_{t-i+1},
+  \qquad \sum_{i=1}^{n} w_i = 1 .
+  \label{eq:t02:mmp}
+\end{equation}
+
+Ahora hay $n+1$ parámetros: la ventana $n$ y los $n$ pesos. Normalmente se eligen decrecientes
+—$w_1 > w_2 > \dots > w_n$— y se determinan con la experiencia y con simulación sobre datos
+históricos. Es frecuente darlos en forma de pesos absolutos y normalizarlos después: unos pesos
+$(3; 2; 1)$ se convierten en $(0{,}500;\ 0{,}333;\ 0{,}167)$.
+
+A cambio de la flexibilidad se pierden dos cosas: la fórmula recursiva~\eqref{eq:t02:mmrec}, que
+ya no vale, y la sencillez de tener un solo parámetro que ajustar. El método siguiente recupera
+las dos.
+
+\subsubsection*{Alisado exponencial simple}
+
+El modelo subyacente es el mismo, $D_t = a + \varepsilon_t$, pero la estimación se actualiza con
+una fórmula recursiva de un solo parámetro:
+\begin{equation}
+  \hat D_{t,t+\tau} = \hat a_t = \alpha\,D_t + (1-\alpha)\,\hat a_{t-1},
+  \qquad 0 \le \alpha \le 1 .
+  \label{eq:t02:aes}
+\end{equation}
+
+Donde $\alpha$ es la \emph{constante de alisado}. A primera vista~\eqref{eq:t02:aes} solo mezcla
+el último dato con la estimación anterior, pero si se desarrolla hacia atrás aparece lo que
+realmente hace:
+\begin{align}
+  \hat a_t &= \alpha D_t + (1-\alpha)\bigl[\alpha D_{t-1} + (1-\alpha)\hat a_{t-2}\bigr] \nonumber \\
+           &= \alpha D_t + \alpha(1-\alpha) D_{t-1} + \alpha(1-\alpha)^2 D_{t-2} + \dots \nonumber \\
+           &= \alpha \sum_{i=0}^{t-1} (1-\alpha)^i D_{t-i} + (1-\alpha)^t \hat a_0 .
+  \label{eq:t02:aesdes}
+\end{align}
+
+Es decir: una media ponderada de \emph{toda} la historia, con pesos que decaen en progresión
+geométrica. Tiene la flexibilidad de la media móvil ponderada —pondera más lo reciente— pero con
+un solo parámetro y con una regla recursiva que no obliga a guardar los datos antiguos. De ahí su
+popularidad.
+
+Hay una segunda lectura de~\eqref{eq:t02:aes} que es la que mejor explica qué significa $\alpha$.
+Reordenando,
+\begin{equation}
+  \hat a_t = \hat a_{t-1} + \alpha\,\bigl(D_t - \hat a_{t-1}\bigr) = \hat a_{t-1} + \alpha\,e_t .
+  \label{eq:t02:aeserror}
+\end{equation}
+La estimación nueva es la anterior corregida con una fracción $\alpha$ del error cometido. El
+supuesto implícito es que una parte del error se debe a un cambio real de nivel —y hay que
+incorporarla— y el resto es ruido —y hay que ignorarlo—. La constante $\alpha$ es, literalmente,
+la fracción del error que se atribuye a un cambio de nivel.
+
+Con eso, el papel de $\alpha$ es inmediato: $\alpha$ grande significa que $(1-\alpha)$ es pequeño,
+los periodos alejados pesan casi nada y la previsión persigue al último dato; $\alpha$ pequeño
+significa que los cambios tardan en incorporarse pero el ruido se filtra. El panel (b) de la
+figura~\ref{fig:t02:sensibilidad} lo ilustra: con $\alpha = 0{,}6$ el salto está absorbido en tres
+periodos; con $\alpha = 0{,}1$, doce periodos después todavía falta casi un tercio del camino.
+
+Los valores habituales están entre $0{,}1$ y $0{,}3$, aunque no es obligatorio; la forma correcta
+de fijarlo, cuando hay datos suficientes, es simular qué error se habría cometido con distintos
+valores, como se hace en la sección~\ref{sec:t02:error}.
+
+Es útil saber que hay una equivalencia aproximada entre $\alpha$ y la ventana $n$ de una media
+móvil. Si se calcula la antigüedad media del dato que entra en cada previsión, la media móvil da
+$(n-1)/2$ y el alisado exponencial da $(1-\alpha)/\alpha$. Igualando,
+\begin{equation}
+  \alpha = \frac{2}{n+1} .
+  \label{eq:t02:equiv}
+\end{equation}
+Una media móvil de 3 periodos se comporta aproximadamente como $\alpha = 0{,}5$; una de 12, como
+$\alpha \approx 0{,}15$; y el valor $\alpha = 0{,}1$ equivale a promediar unos 19 periodos. Visto
+así, el rango habitual de $\alpha$ es bastante conservador.
+
+\subsubsection*{Inicialización}
+
+La recursión~\eqref{eq:t02:aes} necesita un valor de partida $\hat a_0$. Las dos reglas habituales
+son:
+
+\begin{itemize}[nosep]
+  \item Si no hay datos, tomar la primera demanda conocida.
+  \item Si los hay, tomar la media de varios periodos anteriores y arrancar desde ahí.
+\end{itemize}
+
+La elección importa menos de lo que parece, porque según~\eqref{eq:t02:aesdes} el peso del valor
+inicial es $(1-\alpha)^t$ y se desvanece. Con $\alpha = 0{,}1$ todavía pesa un 35\,\% a los diez
+periodos y un 12\,\% a los veinte; con $\alpha = 0{,}6$ ha caído por debajo del 1\,\% a los nueve.
+Es decir: cuanto más estable es el modelo, más tiempo arrastra su propia inicialización, y más
+conviene arrancarlo con un valor sensato en vez de con el primer dato que aparezca.
+
+\subsubsection*{El ejemplo del tema}
+
+La hoja \texttt{Estacionario} del libro de ejemplos recoge doce meses de demanda de un producto y
+aplica sobre ellos los cuatro métodos con seis parametrizaciones
+(figura~\ref{fig:t02:xlsestacionario}): medias móviles de 3 y de 6 periodos, medias ponderadas con
+pesos $(0{,}4;\ 0{,}3;\ 0{,}3)$ y $(0{,}7;\ 0{,}2;\ 0{,}1)$, y alisados exponenciales con
+$\alpha = 0{,}1$ y $\alpha = 0{,}6$, estos últimos inicializados con la demanda del primer mes.
+
+\figuraRS[1.0]{tema-02/xls-estacionario}{Hoja \texttt{Estacionario} del libro de ejemplos. Cada
+columna es la previsión para el mes de la fila, calculada al final del mes
+anterior.}{fig:t02:xlsestacionario}
+
+Conviene leer la hoja con cuidado, porque la disposición es la que se usará en todo el tema: en la
+fila del mes $t$ está la previsión \emph{para} ese mes, calculada al final del mes $t-1$. Por eso
+la media móvil de 3 periodos no tiene valor hasta el mes 4 (su primer valor, $1265{,}67$, es la
+media de los meses 1 a 3) y la de 6 no lo tiene hasta el mes 7.
+
+La serie es genuinamente estacionaria: oscila entre 1243 y 1295 alrededor de una media de
+$1273{,}3$, sin tendencia apreciable. La tabla~\ref{tab:t02:estacionario} resume lo que cada
+método predice para el mes 13 y lo que habría acertado en los meses 7 a 12, que son los únicos en
+los que los seis métodos están disponibles a la vez.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ejemplo estacionario: previsión para el mes 13 y error cometido en los meses 7 a 12.}
+  \label{tab:t02:estacionario}
+  \begin{tabular}{lrrr}
+    \toprule
+    Método & Previsión mes 13 & MAD & MSE \\
+    \midrule
+    Media móvil, $n=3$                    & 1284{,}0 & 20{,}3 & 559{,}6 \\
+    Media móvil, $n=6$                    & 1275{,}8 & 16{,}6 & 382{,}6 \\
+    Ponderada $(0{,}4;0{,}3;0{,}3)$       & 1285{,}1 & 20{,}1 & 521{,}3 \\
+    Ponderada $(0{,}7;0{,}2;0{,}1)$       & 1291{,}0 & 19{,}6 & 425{,}4 \\
+    Alisado, $\alpha = 0{,}1$             & 1274{,}2 & 16{,}1 & 359{,}9 \\
+    Alisado, $\alpha = 0{,}6$             & 1288{,}3 & 19{,}4 & 425{,}5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Los dos métodos más estables —la media móvil de 6 periodos y el alisado con $\alpha = 0{,}1$— son
+los que menos se equivocan, y por un margen apreciable: su MSE es alrededor de un tercio menor
+que el de la media móvil de 3 periodos. No es casualidad: es lo que predice la teoría
+cuando la serie es estacionaria de verdad. Si el nivel no cambia, toda la reactividad que se
+añade al método se gasta en perseguir ruido.
+
+Merece la pena fijarse también en la dispersión de las previsiones para el mes 13: van de
+$1274{,}2$ a $1291{,}0$, casi 17 unidades de diferencia entre métodos que miran los mismos datos.
+La elección del método, y del parámetro dentro del método, no es un detalle.
 
 \subsection{Modelo con tendencia: alisado exponencial doble (Holt)}
 
-\begin{guion}
-  \item Modelo: $D_t = a + bt + \varepsilon_t$.
-  \item Por qué el alisado simple se queda sistemáticamente por detrás cuando hay tendencia.
-  \item Las dos ecuaciones de actualización (nivel y pendiente) y la de previsión a $k$ periodos.
-  \item Inicialización por regresión lineal sobre los primeros periodos.
-  \item Ejemplo numérico.
-\end{guion}
+Cuando la serie crece o decrece de forma sostenida, todos los métodos de la sección anterior
+fallan de la misma manera: se quedan sistemáticamente por detrás. La razón es estructural. Un
+método estacionario estima el nivel como un promedio de datos pasados, y si la serie sube, los
+datos pasados valen menos que el dato presente; la previsión queda por debajo, y el error es
+positivo mes tras mes. No es ruido: es sesgo. Eso es justo lo que se verá en el ejemplo de la
+sección~\ref{sec:t02:error}, donde once de los doce errores del año salen positivos.
+
+El modelo subyacente es ahora $D_t = a + b\,t + \varepsilon_t$ y el método —alisado exponencial
+doble, o método de Holt— alisa dos componentes en paralelo, con dos constantes:
+\begin{align}
+  \hat a_t &= \alpha\, D_t + (1-\alpha)\,\bigl(\hat a_{t-1} + \hat b_{t-1}\bigr),
+  \label{eq:t02:holta} \\
+  \hat b_t &= \beta\, \bigl(\hat a_t - \hat a_{t-1}\bigr) + (1-\beta)\,\hat b_{t-1},
+  \label{eq:t02:holtb} \\
+  \hat D_{t,t+\tau} &= \hat a_t + \tau\, \hat b_t .
+  \label{eq:t02:holtprev}
+\end{align}
+
+Las tres ecuaciones dicen cosas distintas y conviene leerlas por separado. La primera actualiza el
+nivel, pero no compara el dato nuevo con el nivel anterior, sino con el nivel anterior
+\emph{más la pendiente}: es decir, con lo que el modelo esperaba. La segunda actualiza la
+pendiente alisando la última variación observada del nivel con la pendiente anterior. Y la
+tercera, por primera vez en el tema, da previsiones distintas según el horizonte: $\tau$ periodos
+hacia delante son $\tau$ pendientes más.
+
+En cuanto a los parámetros, se recomienda en general $\alpha \ge \beta$ —el nivel se mueve más
+deprisa que la pendiente— y hay una relación típica, que no es obligatoria, entre ambos:
+\begin{equation}
+  \alpha = \frac{4\beta}{(1+\beta)^2} .
+  \label{eq:t02:alfabeta}
+\end{equation}
+Con $\beta = 0{,}2$ sale $\alpha = 0{,}8/1{,}44 = 5/9 \approx 0{,}556$, que son los valores del
+ejemplo del tema.
+
+\subsubsection*{Inicialización}
+
+Hacen falta dos valores de partida, $\hat a_0$ y $\hat b_0$, y la forma natural de obtenerlos es
+ajustar una recta de regresión a los primeros periodos disponibles:
+\begin{equation}
+  \hat b_{\mathrm{INI}} = \frac{\sum D_t T_t - N\,\bar D\,\bar T}{\sum T_t^2 - N\,\bar T^2},
+  \qquad
+  \hat a_{\mathrm{INI}} = \bar D - \hat b_{\mathrm{INI}}\,\bar T ,
+  \label{eq:t02:regresion}
+\end{equation}
+donde $T_t$ es el índice temporal y $N$ el número de periodos usados. En una hoja de cálculo, la
+función \texttt{ESTIMACION.LINEAL(rango demanda; rango periodo)} devuelve directamente los dos
+coeficientes.
+
+\begin{ejemplo}{Alisado doble sobre seis meses}
+  Se conocen las demandas de enero a junio de un producto: 20, 25, 21, 22, 27 y 28~unidades. La
+  regresión sobre esos seis puntos da $\hat b_0 = 1{,}343$ y $\hat a_0 = 19{,}13$, de modo que la
+  recta ajustada vale $19{,}13 + 1{,}343\,t$. Evaluada en $t = 6$, el nivel al final de junio es
+  \[
+    \hat a_6 = 19{,}13 + 6 \cdot 1{,}343 = 27{,}19 ,
+  \]
+  y la previsión para julio, aplicando~\eqref{eq:t02:holtprev} con $\tau = 1$,
+  \[
+    \hat D_{6,7} = 27{,}19 + 1 \cdot 1{,}34 = 28{,}53 \ \text{unidades}.
+  \]
+  La demanda real de julio fue 27, de modo que el primer error es $e_7 = -1{,}53$.
+\end{ejemplo}
+
+A partir de ahí el modelo se actualiza mes a mes con~\eqref{eq:t02:holta}
+y~\eqref{eq:t02:holtb}. La hoja \texttt{Tendencia} del libro de ejemplos lleva la cuenta hasta el
+mes 16 (figura~\ref{fig:t02:xlstendencia}): los seis primeros meses son la inicialización —la
+pendiente permanece congelada en $1{,}34$ y el nivel avanza sobre la recta— y a partir del mes 7
+empiezan a entrar datos reales.
+
+\figuraRS[0.94]{tema-02/xls-tendencia}{Hoja \texttt{Tendencia}. Los seis primeros meses son la
+inicialización por regresión; a partir del séptimo se actualizan nivel y pendiente con
+$\alpha = 5/9$ y $\beta = 0{,}2$.}{fig:t02:xlstendencia}
+
+\begin{ejemplo}{Continuación del alisado doble}
+  La empresa ha seguido previendo hasta marzo del año siguiente (mes 15), y al final de ese mes
+  tenía $\hat a_{15} = 39{,}13$ y $\hat b_{15} = 1{,}90$. La demanda de abril (mes 16) ha sido de
+  42~unidades. Actualizando,
+  \begin{align*}
+    \hat a_{16} &= \tfrac{5}{9}\cdot 42 + \tfrac{4}{9}\,(39{,}13 + 1{,}90) = 41{,}57, \\
+    \hat b_{16} &= 0{,}2\,(41{,}57 - 39{,}13) + 0{,}8 \cdot 1{,}90 = 2{,}01,
+  \end{align*}
+  y la previsión para mayo es $\hat D_{16,17} = 41{,}57 + 2{,}01 = 43{,}58$ unidades.
+\end{ejemplo}
+
+Vale la pena mirar la columna de la pendiente en la hoja. En los meses 10 a 12, cuando la demanda
+cae a 25, 25 y 26, la pendiente estimada baja de $1{,}66$ a $-0{,}03$: el modelo llega a creer que
+la serie ha dejado de crecer. En los meses 13 y 14, con demandas de 36 y 41, vuelve a subir hasta
+$1{,}94$. Esa es la cara amarga del alisado doble: al extrapolar la pendiente hacia delante,
+amplifica cualquier tropiezo de la serie. Si lo que había detrás de la caída no era un cambio de
+tendencia sino estacionalidad, el modelo se equivocará dos veces, y de forma creciente con el
+horizonte. Ese es exactamente el caso del ejemplo que cierra la sección siguiente.
 
 \subsection{Modelo con tendencia y estacionalidad: método de Winters}
 
-\begin{guion}
-  \item Estacionalidad aditiva frente a multiplicativa; cuál es más habitual y por qué.
-  \item Modelo: $D_t = (a + bt)\,F_t + \varepsilon_t$; qué representa el índice $F_t$.
-  \item Las tres ecuaciones de actualización ($\alpha$, $\beta$, $\gamma$).
-  \item Inicialización paso a paso (mínimo dos ciclos): media móvil centrada, índices brutos,
-        promediado, normalización, desestacionalización y regresión para nivel y tendencia.
-  \item Ejemplo numérico completo del tema, con la hoja de cálculo.
-  \item Rangos habituales de los parámetros; qué indica que todos los $F_t$ estén cerca de 1.
-  \item Avisos: periodos de distinta duración, estacionalidades que cambian.
-\end{guion}
+\subsubsection*{Aditiva o multiplicativa}
+
+La estacionalidad se puede incorporar de dos maneras. La \emph{aditiva} supone que en agosto se
+venden 300 unidades más que la media, sea cual sea la media. La \emph{multiplicativa} supone que
+en agosto se vende un 40\,\% más que la media. Para la demanda de productos la segunda es casi
+siempre la correcta, y por una razón sencilla: cuando el negocio crece, el pico de agosto crece
+con él. Una estacionalidad aditiva ajustada sobre una serie que ha doblado su tamaño se queda
+corta en los picos y se pasa en los valles. El método de Winters usa estacionalidad
+multiplicativa.
+
+\begin{definicion}{Índice de estacionalidad}
+  $F_t$ es el factor por el que se multiplica el nivel medio de la serie para obtener el valor
+  esperado del periodo $t$. Se repite cíclicamente cada $\rho$ periodos y el conjunto de índices
+  de un ciclo está normalizado, de modo que $\sum_{t=1}^{\rho} F_t = \rho$.
+\end{definicion}
+
+Un índice de $1{,}32$ significa «en este periodo se vende un 32\,\% por encima de lo normal». La
+normalización —que sumen $\rho$, es decir, que promedien 1— es lo que garantiza que los índices
+solo reparten la demanda del ciclo sin alterar su total.
+
+\subsubsection*{El método}
+
+El modelo subyacente es $D_t = (a + b\,t)\,F_t + \varepsilon_t$ y hay ahora tres ecuaciones de
+actualización, una por componente:
+\begin{align}
+  \hat a_t &= \alpha\,\frac{D_t}{\hat F_{t-\rho}} + (1-\alpha)\,\bigl(\hat a_{t-1} + \hat b_{t-1}\bigr),
+  \label{eq:t02:wa} \\
+  \hat b_t &= \beta\,\bigl(\hat a_t - \hat a_{t-1}\bigr) + (1-\beta)\,\hat b_{t-1},
+  \label{eq:t02:wb} \\
+  \hat F_t &= \gamma\,\frac{D_t}{\hat a_t} + (1-\gamma)\,\hat F_{t-\rho},
+  \label{eq:t02:wf} \\
+  \hat D_{t,t+\tau} &= \bigl(\hat a_t + \tau\,\hat b_t\bigr)\,\hat F_{t+\tau-\rho} .
+  \label{eq:t02:wprev}
+\end{align}
+
+La estructura es la de Holt con dos retoques. En~\eqref{eq:t02:wa} el dato nuevo se
+\emph{desestacionaliza} antes de usarlo —se divide por el índice que le corresponde— para que el
+nivel no suba en agosto solo porque es agosto. Y~\eqref{eq:t02:wf} actualiza el índice del
+periodo comparando la demanda con el nivel ya estimado; el índice que se corrige es el que se
+usará dentro de $\rho$ periodos, es decir, el año que viene por estas fechas.
+
+Los rangos habituales son $\alpha$ entre $0{,}1$ y $0{,}3$, $\beta < \alpha$ y $\gamma$ entre
+$0{,}1$ y $0{,}4$. Como los tres interactúan, lo razonable es fijarlos por simulación y, si se
+puede, con un conjunto de datos distinto del que se usó para calcular los índices iniciales.
+
+\subsubsection*{Inicialización, paso a paso}
+
+Es la parte larga del método y hacen falta al menos dos ciclos completos de datos. El
+procedimiento tiene dos mitades.
+
+Primero se estiman los índices de estacionalidad:
+
+\begin{enumerate}[nosep]
+  \item Se calcula una media móvil de $\rho$ periodos \textbf{centrada}. Si $\rho$ es impar basta
+    con la media móvil ordinaria. Si es par —y lo es casi siempre: 4 trimestres, 12 meses— una
+    media de $\rho$ periodos cae entre dos de ellos y no sobre ninguno, así que se toma una media
+    ponderada de $\rho + 1$ periodos con pesos $\tfrac12, 1, \dots, 1, \tfrac12$
+    (figura~\ref{fig:t02:centrada}). Esta media móvil representa la serie sin estacionalidad.
+  \item Se divide cada demanda real por su media móvil centrada. El cociente es un índice de
+    estacionalidad bruto, uno por cada periodo de cada ciclo.
+  \item Si hay datos suficientes, se promedian los índices brutos que corresponden al mismo
+    periodo del ciclo: todos los terceros trimestres juntos, todos los eneros juntos.
+  \item Se normaliza el conjunto, multiplicando cada índice por $\rho / \sum F_i$ para que la
+    suma dé exactamente $\rho$.
+\end{enumerate}
+
+\figuraRS[0.61]{tema-02/media-centrada}{Media móvil centrada con un ciclo de número par de
+periodos: la media de cuatro trimestres cae entre dos de ellos (a), así que se toma una media
+ponderada de cinco con pesos $\tfrac12,1,1,1,\tfrac12$ (b).}{fig:t02:centrada}
+
+Después se estiman el nivel y la tendencia iniciales:
+
+\begin{enumerate}[nosep, resume]
+  \item Se elimina el efecto estacional dividiendo cada demanda real por el índice normalizado que
+    le corresponde. El resultado es la serie \emph{desestacionalizada}.
+  \item Se ajusta una recta de regresión a esa serie, con~\eqref{eq:t02:regresion}. Su ordenada en
+    el origen y su pendiente son $\hat a_0$ y $\hat b_0$.
+\end{enumerate}
+
+\subsubsection*{El ejemplo del tema}
+
+La hoja \texttt{Silver-Winters} aplica el procedimiento a dieciséis trimestres de demanda
+($\rho = 4$), y lo hace de forma que se puede seguir columna a columna
+(figura~\ref{fig:t02:xlswinters}).
+
+\figuraRS[1.0]{tema-02/xls-winters}{Hoja \texttt{Silver-Winters}: inicialización completa del
+método sobre cuatro años de datos trimestrales, desde la media móvil centrada hasta las cuatro
+previsiones del año siguiente.}{fig:t02:xlswinters}
+
+La media móvil centrada existe de $t = 3$ a $t = 14$, porque en los extremos faltan datos a un
+lado. Eso deja tres estimaciones brutas por trimestre, que al promediarse dan $0{,}866$ para el
+primer trimestre, $1{,}058$ para el segundo, $1{,}313$ para el tercero y $0{,}751$ para el cuarto.
+Suman $3{,}988$ en vez de 4, así que se normalizan multiplicando por $4/3{,}988$:
+\[
+  F_1 = 0{,}869, \quad F_2 = 1{,}061, \quad F_3 = 1{,}317, \quad F_4 = 0{,}753 .
+\]
+El negocio tiene, por tanto, un tercer trimestre un 32\,\% por encima de lo normal y un cuarto un
+25\,\% por debajo.
+
+Dividiendo cada demanda por su índice se obtiene la serie desestacionalizada, que sube de 49,5 a
+81,0 a lo largo de los cuatro años. La regresión sobre esos dieciséis puntos da
+\[
+  \hat a_0 = 49{,}94, \qquad \hat b_0 = 1{,}683 ,
+\]
+y por tanto un nivel al final del trimestre 16 de $\hat a_{16} = 49{,}94 + 16 \cdot 1{,}683 =
+76{,}87$ unidades por trimestre.
+
+Con eso ya se puede prever el año siguiente completo, aplicando~\eqref{eq:t02:wprev} con
+$\tau = 1, 2, 3, 4$:
+\begin{align*}
+  \hat D_{16,17} &= (76{,}87 + 1{,}68)\cdot 0{,}869 = 68{,}2, \\
+  \hat D_{16,18} &= (76{,}87 + 2\cdot 1{,}68)\cdot 1{,}061 = 85{,}2,
+\end{align*}
+y análogamente $107{,}9$ para el trimestre 19 y $62{,}9$ para el 20.
+
+\begin{ejemplo}{Actualización de los tres componentes}
+  Termina el trimestre 17 y la demanda real ha sido 75, frente a los $68{,}2$ previstos. Con
+  $\alpha = 0{,}2$, $\beta = 0{,}1$ y $\gamma = 0{,}3$, las tres actualizaciones son:
+  \begin{align*}
+    \hat a_{17} &= 0{,}2\,\frac{75}{0{,}869} + 0{,}8\,(76{,}87 + 1{,}68) = 80{,}11, \\
+    \hat b_{17} &= 0{,}1\,(80{,}11 - 76{,}87) + 0{,}9 \cdot 1{,}68 = 1{,}84, \\
+    \hat F_{17} &= 0{,}3\,\frac{75}{80{,}11} + 0{,}7 \cdot 0{,}869 = 0{,}889 .
+  \end{align*}
+  Las previsiones para el resto del año se rehacen con los valores nuevos: $87{,}0$ para el
+  trimestre 18, $110{,}4$ para el 19 y $64{,}5$ para el 20, frente a los $85{,}2$, $107{,}9$ y
+  $62{,}9$ de antes. Y el índice del primer trimestre, que se usará dentro de un año, ha subido de
+  $0{,}869$ a $0{,}889$: el modelo ha empezado a aprender que ese trimestre es algo menos flojo de
+  lo que creía.
+\end{ejemplo}
+
+\subsubsection*{Avisos}
+
+Tres cautelas antes de aplicar el método.
+
+La primera: si todos los índices de estacionalidad salen cercanos a 1, probablemente no hay
+estacionalidad y conviene suprimirla. Un modelo con tres constantes de alisado estimadas sobre
+ruido ajusta peor que uno con dos.
+
+La segunda: los periodos del ciclo rara vez son equivalentes. Febrero tiene menos días que marzo,
+y un mes puede tener cuatro o cinco fines de semana según el año. Parte de lo que el método
+atribuye a estacionalidad es en realidad calendario, y conviene corregirlo antes —trabajando con
+demanda por día laborable, por ejemplo— en lugar de dejar que el índice lo absorba.
+
+Y la tercera: las estacionalidades cambian. Cuando el cambio es previsible (una campaña que se
+adelanta, una fiesta que se mueve) tiene más sentido intervenir a mano sobre los índices que
+esperar a que $\gamma$ los corrija con un año de retraso.
+
+\subsubsection*{Previsión estática frente a previsión adaptativa}
+
+Hay una diferencia práctica importante entre hacer la previsión del año entero una sola vez, al
+final del año anterior, y rehacerla cada mes con el dato que acaba de llegar. A la primera se la
+llama previsión \emph{estática} y a la segunda, \emph{adaptativa}. La estática es la que necesita
+el presupuesto y la planificación de capacidad, que se hacen una vez al año; la adaptativa es la
+que necesita la reposición.
+
+El ejemplo de 36 meses que aparecía en la figura~\ref{fig:t02:componentes} permite comparar las
+dos. Inicializando el método de Winters con los dos primeros años —media móvil centrada de 12
+periodos, índices normalizados de $0{,}723$ (enero) a $1{,}394$ (agosto), recta
+$260{,}9 + 0{,}769\,t$— se prevé el tercer año completo. Lo que ocurre entonces es que el negocio
+crece bastante más de lo que decía la tendencia ajustada, y la figura~\ref{fig:t02:adaptativa}
+muestra el resultado.
+
+\figuraRS[0.70]{tema-02/estatica-adaptativa}{Tercer año del ejemplo: la previsión estática, hecha
+al final del mes 24, se queda corta todos los meses; la adaptativa recupera el nivel en dos o tres
+periodos.}{fig:t02:adaptativa}
+
+La previsión estática se queda por debajo de la demanda real \emph{los doce meses}, con un MAPE
+del 10{,}7\,\% y un error medio de $+38{,}6$ unidades. La adaptativa, con $\alpha = 0{,}5$,
+$\beta = 0{,}4$ y $\gamma = 0{,}3$, detecta el cambio en los primeros meses y lo incorpora: su
+MAPE baja al 3{,}3\,\% y su error medio es de $-0{,}3$ unidades, es decir, prácticamente sin
+sesgo. El coste de no actualizar, en este ejemplo, es multiplicar el error por tres.
+
+Esto no significa que la previsión estática esté mal hecha. Significa que no hay que usarla para
+lo que no sirve: congelar una previsión durante doce meses es aceptable para presupuestar, y es
+inaceptable para reponer.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Métodos estacionarios y con tendencia aplicados a una serie fuertemente estacional
+    (primer año del ejemplo de 36 meses).}
+  \label{tab:t02:adicional}
+  \begin{tabular}{lrrr}
+    \toprule
+    Método & MAD & MAPE & MSE \\
+    \midrule
+    Media móvil, $n=3$                   & 62{,}6 & 22{,}7\,\% & 4457 \\
+    Ponderada $(3;2;1)$                  & 52{,}7 & 19{,}1\,\% & 3380 \\
+    Alisado simple, $\alpha = 0{,}1$     & 69{,}1 & 21{,}9\,\% & 7093 \\
+    Alisado simple, $\alpha = 0{,}5$     & 54{,}9 & 19{,}7\,\% & 3423 \\
+    Alisado simple, $\alpha = 0{,}9$     & 38{,}3 & 13{,}8\,\% & 2040 \\
+    Alisado doble, $0{,}5$ y $0{,}4$     & 56{,}4 & 21{,}2\,\% & 5089 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{ejemplo}{Qué pasa si se elige mal el modelo}
+  Vale la pena ver qué habría ocurrido si, en vez de Winters, se hubieran aplicado a esta misma
+  serie los métodos de las secciones anteriores. La tabla~\ref{tab:t02:adicional} recoge el error
+  de cada uno sobre el primer año.
+
+  Ninguno baja del 13\,\% de error, frente al 3{,}3\,\% de Winters. Y hay dos lecturas más, menos
+  evidentes. La primera es que entre los métodos estacionarios gana el más nervioso,
+  $\alpha = 0{,}9$ —justo lo contrario que en el ejemplo de la hoja \texttt{Estacionario}—, porque
+  cuando la serie se mueve de verdad, perseguir el último dato es mejor que promediar. La segunda
+  es que el alisado doble es de los peores, con un error medio de $-44$ unidades: visto solo el
+  primer semestre, la serie parecía crecer de forma sostenida, el modelo extrapoló esa pendiente
+  y se dio de bruces con la caída de octubre. Usar un modelo con tendencia sobre una serie
+  estacional no es un error pequeño: es equivocarse en la dirección contraria y con el horizonte
+  en contra.
+\end{ejemplo}
 
 \section{Medida y control del error}
 \label{sec:t02:error}
 
-\begin{guion}
-  \item Error de una previsión y error de un conjunto de previsiones.
-  \item Medidas: desviación media, MAD, error cuadrático medio, error porcentual medio; qué
-        penaliza cada una y cuándo usarlas.
-  \item Para qué sirve el error: dimensionar el stock de seguridad (enlace con el tema 3).
-  \item Determinación de las constantes de alisado por simulación «qué hubiera pasado si»,
-        separando periodos de inicialización y de ajuste.
-  \item \textbf{Señal de seguimiento}: para qué sirve, qué detecta (sesgo sistemático por mala
-        estimación de parámetros o modelo equivocado).
-  \item Señal de error acumulado, umbral $k$ y cuándo salta la alarma; ejemplo en el que el error
-        medio parece sano pero el acumulado se dispara.
-  \item Acciones correctoras y su compromiso: intervenir sin que haya cambiado la serie frente a
-        no intervenir cuando sí ha cambiado.
-  \item Opciones: subir temporalmente las constantes, reinicializar, cambiar de modelo.
-\end{guion}
+\subsection*{Cómo se mide}
+
+El error de una previsión concreta es la diferencia entre lo que ocurrió y lo que se había
+previsto:
+\begin{equation}
+  e_t = D_t - \hat D_{t-\tau,t} .
+  \label{eq:t02:error}
+\end{equation}
+
+Importa el detalle del subíndice: hay que comparar la demanda con la previsión hecha $\tau$
+periodos antes, no con la última disponible. Medir el error contra una previsión actualizada el
+mismo día produce un número excelente y completamente inútil.
+
+Para un conjunto de $n$ previsiones se usan cuatro medidas (tabla~\ref{tab:t02:medidas}), y cada
+una dice algo que las otras no.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Medidas del error de un conjunto de previsiones.}
+  \label{tab:t02:medidas}
+  \begin{tabular}{p{0.28\linewidth}lp{0.30\linewidth}}
+    \toprule
+    Medida & Expresión & Qué detecta \\
+    \midrule
+    Error medio (AE)
+      & $\displaystyle \frac{1}{n}\sum_{t=1}^{n} e_t$
+      & el sesgo: si no es casi cero, el modelo se equivoca siempre en el mismo sentido \\
+    \addlinespace
+    Error absoluto medio (MAD)
+      & $\displaystyle \frac{1}{n}\sum_{t=1}^{n} \lvert e_t\rvert$
+      & la magnitud típica del error, en unidades de demanda \\
+    \addlinespace
+    Error porcentual absoluto medio (MAPE)
+      & $\displaystyle \frac{100}{n}\sum_{t=1}^{n} \left\lvert \frac{e_t}{D_t}\right\rvert$
+      & la magnitud relativa; permite comparar productos de distinto tamaño \\
+    \addlinespace
+    Error cuadrático medio (MSE)
+      & $\displaystyle \frac{1}{n}\sum_{t=1}^{n} e_t^2$
+      & lo mismo, penalizando los errores grandes mucho más que los pequeños \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El error medio es la única que detecta el sesgo, y por eso no puede faltar: un modelo con MAD
+pequeño pero AE claramente positivo está fallando de forma sistemática, y eso es mucho peor que
+fallar mucho al azar, porque los errores no se compensan en el inventario, se acumulan. El MAD y
+el MSE miden lo mismo en escalas distintas; la elección entre ellos depende de cuánto más caro sea
+un error grande que dos pequeños. El MAPE es el que permite comparar entre productos, y tiene una
+limitación conocida: se dispara cuando $D_t$ es pequeño, de modo que no sirve en artículos de
+demanda muy baja o intermitente.
+
+\subsection*{Para qué sirve el error}
+
+La aplicación inmediata está en el tema~\ref{cap:t03}: el stock de seguridad se dimensiona a
+partir de la desviación típica del error de previsión, no de la variabilidad de la demanda. Esa
+desviación se estima de dos formas equivalentes,
+\begin{equation}
+  \hat\sigma = \sqrt{\mathit{MSE}}
+  \qquad\text{o bien}\qquad
+  \hat\sigma = \sqrt{\pi/2}\ \mathit{MAD} = 1{,}25\ \mathit{MAD},
+  \label{eq:t02:sigma}
+\end{equation}
+donde la segunda supone que los errores siguen una distribución normal. Que las dos den valores
+parecidos es, de hecho, un indicio de que la hipótesis de normalidad es aceptable; que difieran
+mucho indica que hay errores atípicos dominando el MSE.
+
+\subsection*{Cómo se eligen las constantes de alisado}
+
+La forma honrada de fijar $\alpha$, $\beta$ y $\gamma$ es la simulación «qué hubiera pasado si».
+Se recorre la historia con distintas combinaciones de parámetros, se calcula el error que se
+habría cometido con cada una y se elige la mejor. Con una hoja de cálculo basta para probar unas
+decenas de combinaciones; con más parámetros conviene un optimizador.
+
+Hay una precaución metodológica que se incumple a menudo: si es posible, hay que partir la
+historia en dos trozos, uno para inicializar el modelo y otro, distinto, para ajustar los
+parámetros. Si se usan los mismos datos para las dos cosas, los parámetros salen optimistas,
+porque se han elegido para ajustar precisamente ese tramo.
+
+\subsection*{El ejemplo del tema}
+
+Una empresa lleva dos años usando alisado exponencial simple con $\alpha = 0{,}4$ para prever la
+demanda mensual de un producto. El primer año fue bien: error medio de $0{,}2$ unidades, MAPE del
+2{,}7\,\% y MSE de $23{,}7$. La hoja \texttt{Errores} recoge el segundo año
+(figura~\ref{fig:t02:xlserrores}).
+
+\figuraRS[1.0]{tema-02/xls-errores}{Hoja \texttt{Errores}: demanda, previsión y errores del
+segundo año, con el error acumulado $C_t$, el error cuadrático alisado $\mathit{MSE}_t$ y la señal
+de seguimiento $U_t$.}{fig:t02:xlserrores}
+
+Las medidas del segundo año son: $\mathit{AE} = 7{,}25$, $\mathit{MAD} = 7{,}90$,
+$\mathit{MSE} = 81{,}90$ y $\mathit{MAPE} = 4{,}5$\,\%. ¿Están dentro de lo razonable?
+
+Un MAPE del 4{,}5\,\% no parece alarmante en sí mismo, aunque sea el triple del año anterior. Lo
+que no es defendible de ninguna manera es el error medio: $7{,}25$ unidades, casi tanto como el
+MAD. Eso solo puede significar una cosa, y la columna de errores lo confirma: once de los doce son
+positivos. El modelo no se equivoca al azar, se queda corto sistemáticamente. Y la razón salta a
+la vista en la columna de demanda, que sube de 147 a 195 a lo largo del año: la serie ha adquirido
+una tendencia que el modelo estacionario no puede representar.
+
+\subsection*{Señales de seguimiento}
+
+El ejemplo anterior ilustra por qué hace falta un mecanismo automático de vigilancia. Al final del
+primer año todo parecía ir bien, y el error medio por sí solo no habría disparado ninguna alarma
+hasta bien entrado el segundo. Las señales de seguimiento están para detectar desviaciones
+sistemáticas —por exceso o por defecto— antes de que el daño sea grande. Las dos causas típicas
+son una mala estimación de los parámetros y, sobre todo, un modelo equivocado.
+
+La señal de error acumulado funciona así. Se lleva la suma corrida de los errores y se la compara
+con una estimación alisada de su dispersión:
+\begin{align}
+  C_t &= e_t + C_{t-1},
+  \label{eq:t02:ct} \\
+  \mathit{MSE}_t &= \omega\, e_t^2 + (1-\omega)\, \mathit{MSE}_{t-1},
+  \label{eq:t02:msealisado} \\
+  U_t &= \frac{C_t}{\sqrt{\mathit{MSE}_t}} .
+  \label{eq:t02:ut}
+\end{align}
+
+La idea es sencilla. Si el modelo es correcto, los errores son independientes y de media cero, así
+que su suma se comporta como un paseo aleatorio y $C_t$ oscila alrededor de cero sin alejarse
+mucho de la escala que marca $\sqrt{\mathit{MSE}_t}$. Si hay sesgo, en cambio, $C_t$ crece sin
+parar mientras el denominador se mantiene, y el cociente se dispara. La alarma salta cuando
+\begin{equation}
+  \lvert U_t \rvert \ge k
+  \quad\Longleftrightarrow\quad
+  \lvert C_t \rvert \ge k\,\sqrt{\mathit{MSE}_t},
+  \label{eq:t02:alarma}
+\end{equation}
+y el umbral habitual es $k \cong 4$. La constante $\omega$ es la de alisado de los errores; un
+valor típico es $0{,}3$.
+
+Aplicado al ejemplo, tomando como criterio de inicialización que el error acumulado es nulo al
+final del primer año y que $\mathit{MSE}_{12}$ vale $23{,}7$ —el MSE observado ese año—, con
+$\omega = 0{,}3$ se obtiene la evolución de la figura~\ref{fig:t02:senal}.
+
+\figuraRS[1.0]{tema-02/senal-seguimiento}{El error acumulado del segundo año crece sin parar (a) y
+la señal de seguimiento rebasa el umbral $k = 4$ en el mes 18 (b).}{fig:t02:senal}
+
+La señal rebasa el umbral en el mes 18, es decir, a mitad del segundo año, y a partir de ahí no
+vuelve a bajar: termina el año en $7{,}7$, casi el doble del límite. Se podía haber detectado el
+problema seis meses antes de que terminase el ejercicio.
+
+\subsection*{Qué hacer cuando salta la alarma}
+
+Antes de decidir conviene tener claro el compromiso. Hay dos errores posibles: intervenir cuando
+en realidad la serie no ha cambiado —y entonces se desajusta un modelo que funcionaba— y no
+intervenir cuando sí ha cambiado. Ni el umbral más fino elimina los dos a la vez; lo único que
+hace $k$ es repartirlos.
+
+Las acciones, de menos a más drástica, son tres.
+
+\begin{description}[leftmargin=0pt, labelindent=0pt, style=nextline]
+  \item[Subir temporalmente las constantes de alisado.] Es la intervención inicial y la más
+    barata. Si la serie ha cambiado de nivel, un $\alpha$ más alto la alcanza antes; cuando la
+    señal lleva unos cuantos periodos dentro de los márgenes, se vuelven a bajar.
+  \item[Reinicializar.] Si el cambio es de régimen, no basta con correr más: hay que volver a
+    empezar, estimando de nuevo los parámetros y los valores iniciales con los datos posteriores
+    al cambio.
+  \item[Cambiar de modelo.] Si lo que ha aparecido es un componente que el modelo no contempla
+    —una tendencia, una estacionalidad—, ninguna constante lo arregla.
+\end{description}
+
+El ejemplo del tema sirve para distinguir los tres casos, y el camino para hacerlo es el de la
+sección anterior: simular. Barriendo $\alpha$ entre 0 y 1 con una décima de precisión sobre los
+datos del segundo año se obtiene la tabla~\ref{tab:t02:alfa}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Error del segundo año en función de la constante de alisado.}
+  \label{tab:t02:alfa}
+  \begin{tabular}{rrr}
+    \toprule
+    $\alpha$ & MSE & MAPE \\
+    \midrule
+    0{,}0 & 682{,}2 & 12{,}8\,\% \\
+    0{,}1 & 316{,}3 &  9{,}0\,\% \\
+    0{,}2 & 174{,}3 &  6{,}7\,\% \\
+    0{,}3 & 112{,}1 &  5{,}4\,\% \\
+    0{,}4 &  81{,}9 &  4{,}5\,\% \\
+    0{,}5 &  66{,}3 &  4{,}1\,\% \\
+    0{,}6 &  58{,}1 &  3{,}9\,\% \\
+    0{,}7 &  54{,}3 &  3{,}8\,\% \\
+    0{,}8 &  53{,}5 &  3{,}7\,\% \\
+    0{,}9 &  55{,}2 &  3{,}8\,\% \\
+    1{,}0 &  59{,}3 &  4{,}0\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El óptimo está en $\alpha = 0{,}8$, con un MAPE del 3{,}7\,\% frente al 4{,}5\,\% de $0{,}4$. ¿Es
+normal ese resultado? No lo es. Un $\alpha$ de $0{,}8$ significa que la mejor previsión es
+prácticamente la demanda del mes anterior, y eso no es un modelo de nivel: es un reconocimiento de
+que la serie se mueve más deprisa de lo que el modelo sabe representar. Obsérvese además lo poco
+que se gana entre $0{,}7$ y $0{,}9$: la curva es plana en todo ese tramo, señal de que no hay un
+valor «correcto» que encontrar.
+
+Así que la conclusión no es «subir $\alpha$ a $0{,}8$», sino que el modelo está mal elegido. La
+siguiente medida razonable es cambiar a un modelo con tendencia —alisado exponencial doble— que es
+el que corresponde a lo que la serie está haciendo. La señal de seguimiento no ha indicado que
+hubiera que ajustar un parámetro: ha indicado que había que cambiar de modelo, y la simulación lo
+ha confirmado.
+
+\section*{Para profundizar}
+
+El tema sigue de cerca el capítulo de previsión de Chopra \& Meindl, que es la referencia natural
+para ampliar, en particular en lo relativo a la previsión estática frente a la adaptativa y al
+papel de la agregación. El tratamiento de los modelos de alisado y de las señales de seguimiento
+—incluidas las fórmulas de inicialización y los rangos de parámetros— procede del capítulo~3 de
+Silver, Pyke y Thomas, cuyo extracto está entre los materiales de la asignatura.
+
+Todos los cálculos del capítulo están en el libro de ejemplos del tema,
+\texttt{RS\_T2\_\allowbreak Prevision\_\allowbreak Ejemplos.xlsx}, con una hoja por ejemplo.
+Conviene abrirlo y tocar los parámetros: las celdas de $\alpha$, $\beta$,
+$\gamma$ y $\omega$ están sueltas en la cabecera de cada hoja precisamente para eso, y ver cómo se
+mueven las previsiones al cambiarlos vale más que leer tres veces la discusión sobre sensibilidad.
+La tarea evaluable del tema consiste en aplicar el método de Winters completo a una serie propia y
+responder a un cuestionario con las previsiones y los errores obtenidos; el procedimiento es el de
+la hoja \texttt{Silver-Winters}, con un ciclo de doce periodos en vez de cuatro.
+
+Dos líneas que el tema deja abiertas. La primera son los modelos causales y, más allá, los métodos
+de aprendizaje automático, que han desplazado a los de serie temporal en los entornos con muchos
+datos y muchas variables explicativas —promociones, precios, meteorología, calendario—; la lógica
+de medición del error, sin embargo, es exactamente la misma. La segunda es la previsión
+colaborativa: compartir con el cliente sus propios planes de venta reduce el error mucho más que
+cualquier refinamiento del modelo, y es el asunto del tema~\ref{cap:t08}.

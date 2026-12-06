@@ -1,0 +1,60 @@
+% Sensibilidad frente a estabilidad ante un cambio de nivel: la serie salta
+% de 100 a 130 en el mes 7 y se compara como lo persiguen dos medias moviles
+% y dos alisados. Datos calculados; dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.335cm, y=0.09cm]
+
+% ---------- (a) media movil ----------
+\begin{scope}
+\draw[eje] (0,92) -- (19.5,92);
+\draw[eje] (0,92) -- (0,142);
+\foreach \y in {100,110,120,130} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (-0.4,\y) {\y};
+  \draw[guia] (0,\y) -- (19,\y);
+}
+\foreach \t in {1,6,12,18}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,91) {\t};
+\node[rotulo, anchor=north] at (9.5,82) {(a) media m\'ovil};
+
+\draw[curva, line width=1.3pt]
+  (1,100) -- (6,100) -- (7,130) -- (18,130);
+\draw[curva]
+  (3,100) -- (6,100) -- (7,110) -- (8,120) -- (9,130) -- (18,130);
+\draw[curvaalt]
+  (9,110) -- (10,113.3) -- (11,116.7) -- (12,120) -- (13,123.3)
+  -- (14,126.7) -- (15,130) -- (18,130);
+
+\node[rotulo, anchor=west, font=\scriptsize] at (9.5,123) {$n=3$};
+\node[rotulo, anchor=north west, font=\scriptsize] at (14.0,118) {$n=9$};
+\node[rotulo, anchor=south east, font=\scriptsize] at (6.4,133) {demanda};
+\end{scope}
+
+% ---------- (b) alisado exponencial ----------
+\begin{scope}[xshift=7.25cm]
+\draw[eje] (0,92) -- (19.5,92);
+\draw[eje] (0,92) -- (0,142);
+\foreach \y in {100,110,120,130} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (-0.4,\y) {\y};
+  \draw[guia] (0,\y) -- (19,\y);
+}
+\foreach \t in {1,6,12,18}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,91) {\t};
+\node[rotulo, anchor=north] at (9.5,82) {(b) alisado exponencial simple};
+
+\draw[curva, line width=1.3pt]
+  (1,100) -- (6,100) -- (7,130) -- (18,130);
+\draw[curva]
+  (6,100) -- (7,118) -- (8,125.2) -- (9,128.1) -- (10,129.2) -- (11,129.7)
+  -- (12,129.9) -- (18,130);
+\draw[curvaalt]
+  (6,100) -- (7,103) -- (8,105.7) -- (9,108.1) -- (10,110.3) -- (11,112.3)
+  -- (12,114.1) -- (13,115.7) -- (14,117.1) -- (15,118.4) -- (16,119.5)
+  -- (17,120.6) -- (18,121.5);
+
+\node[rotulo, anchor=south, font=\scriptsize] at (11,133) {$\alpha=0{,}6$};
+\node[rotulo, anchor=west, font=\scriptsize] at (14.6,114.5) {$\alpha=0{,}1$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

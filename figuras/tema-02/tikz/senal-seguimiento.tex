@@ -1,0 +1,53 @@
+% Ejemplo de errores: el error medio del segundo ano parece aceptable, pero
+% el error acumulado no deja de crecer y la senal de seguimiento rebasa el
+% umbral k=4 en el mes 18. Datos calculados; dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.48cm, y=1cm]
+
+% ---------- (a) error acumulado ----------
+\begin{scope}
+\draw[eje] (11.6,0) -- (25.2,0);
+\draw[eje] (11.6,-1.2) -- (11.6,3.3);
+\node[rotulo, anchor=south west, align=left, font=\scriptsize] at (11.3,3.35)
+  {$C_t$ (ud.)};
+\foreach \y/\r in {1/25, 2/50, 3/75} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (11.3,\y) {\r};
+  \draw[guia] (11.6,\y) -- (24.8,\y);
+}
+\foreach \t in {12,16,20,24}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,-0.1) {\t};
+
+\draw[curva]
+  (13,-0.125) -- (14,0.191) -- (15,0.258) -- (16,0.673) -- (17,1.047)
+  -- (18,1.287) -- (19,1.771) -- (20,1.741) -- (21,2.227) -- (22,2.443)
+  -- (23,2.853) -- (24,3.482);
+\node[rotulo, anchor=north] at (18.4,-1.35) {(a) error acumulado};
+\end{scope}
+
+% ---------- (b) senal de seguimiento ----------
+\begin{scope}[xshift=7.3cm]
+\draw[eje] (11.6,0) -- (25.2,0);
+\draw[eje] (11.6,-1.2) -- (11.6,3.3);
+\node[rotulo, anchor=south west, align=left, font=\scriptsize] at (11.3,3.35)
+  {$U_t$};
+\foreach \y/\r in {-1/-4, 1/4, 2/8} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (11.3,\y) {\r};
+}
+\draw[guia] (11.6,2) -- (24.8,2);
+\draw[line width=0.8pt] (11.6,1) -- (24.8,1);
+\draw[line width=0.8pt] (11.6,-1) -- (24.8,-1);
+\foreach \t in {12,16,20,24}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,-0.1) {\t};
+
+\draw[curva]
+  (13,-0.177) -- (14,0.210) -- (15,0.332) -- (16,0.602) -- (17,0.842)
+  -- (18,1.104) -- (19,1.229) -- (20,1.442) -- (21,1.517) -- (22,1.856)
+  -- (23,2.009) -- (24,1.913);
+\draw[guia] (18,0) -- (18,1.104);
+\node[rotulo, anchor=south east, font=\scriptsize] at (17.9,1.32) {salta la alarma};
+\node[rotulo, anchor=north] at (18.4,-1.35) {(b) se\~nal de seguimiento, $k=4$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

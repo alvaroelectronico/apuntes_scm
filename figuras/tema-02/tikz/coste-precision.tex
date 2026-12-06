@@ -1,0 +1,35 @@
+% Eleccion de tecnica: el coste del sistema de prevision crece con la
+% precision y el coste de equivocarse decrece; la suma tiene un minimo
+% interior. Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=0.82cm]
+
+\draw[eje] (0,0) -- (8.8,0);
+\draw[eje] (0,0) -- (0,6.4);
+\node[rotulo, anchor=north east] at (8.8,-0.1) {precisi\'on de la previsi\'on};
+\node[rotulo, anchor=south west, align=left] at (-0.1,6.45) {coste};
+
+% Coste de equivocarse: decreciente.
+\draw[curva, domain=0.8:8.2] plot (\x, {0.6+4.1*exp(-0.45*\x)});
+% Coste del sistema de prevision: creciente.
+\draw[curvaalt, domain=0.8:8.2] plot (\x, {0.35+0.19*exp(0.40*\x)});
+% Coste total.
+\draw[curva, line width=1.3pt, domain=0.8:8.2]
+  plot (\x, {0.95+4.1*exp(-0.45*\x)+0.19*exp(0.40*\x)});
+
+\draw[guia] (3.756,0) -- (3.756,2.56);
+\node[rotulo, anchor=north] at (3.756,-0.1) {\'optimo};
+
+% Leyenda, en la zona libre de la esquina superior izquierda.
+\draw[curva, line width=1.3pt] (0.4,6.0) -- (1.1,6.0);
+\node[rotulo, anchor=west, font=\scriptsize] at (1.2,6.0) {coste total};
+\draw[curvaalt] (0.4,5.45) -- (1.1,5.45);
+\node[rotulo, anchor=west, font=\scriptsize] at (1.2,5.45)
+  {coste del sistema de previsi\'on};
+\draw[curva] (0.4,4.9) -- (1.1,4.9);
+\node[rotulo, anchor=west, font=\scriptsize] at (1.2,4.9)
+  {coste de los errores de previsi\'on};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,45 @@
+% Tercer ano del ejemplo del tema: la demanda crece por encima de lo previsto
+% y la prevision estatica, congelada al final del ano 2, se queda corta todos
+% los meses; la adaptativa recupera el nivel en dos o tres periodos.
+% Datos calculados; dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.72cm, y=0.0115cm]
+
+\draw[eje] (24.3,150) -- (37.2,150);
+\draw[eje] (24.3,150) -- (24.3,530);
+\node[rotulo, anchor=south west, align=left] at (23.9,535) {ventas (ud.)};
+
+\foreach \y in {200,300,400,500} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (24.1,\y) {\y};
+  \draw[guia] (24.3,\y) -- (36.6,\y);
+}
+\foreach \t in {25,27,29,31,33,35}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,145) {\t};
+\node[rotulo, anchor=north] at (30.5,110) {mes};
+
+% Demanda real del ano 3.
+\draw[curva, line width=1.3pt]
+  (25,208) -- (26,227) -- (27,254) -- (28,273) -- (29,310) -- (30,345)
+  -- (31,420) -- (32,479) -- (33,467) -- (34,331) -- (35,294) -- (36,270);
+% Prevision estatica hecha al final del mes 24.
+\draw[curvaalt]
+  (25,202.6) -- (26,220.2) -- (27,239.3) -- (28,256.1) -- (29,291.1)
+  -- (30,304.9) -- (31,360.9) -- (32,397.9) -- (33,377.3) -- (34,270.3)
+  -- (35,258.3) -- (36,235.7);
+% Prevision adaptativa, actualizada mes a mes.
+\draw[curva]
+  (25,202.6) -- (26,224.3) -- (27,247.1) -- (28,271.6) -- (29,313.7)
+  -- (30,330.2) -- (31,407.2) -- (32,467.3) -- (33,461.5) -- (34,342.5)
+  -- (35,329.1) -- (36,284.5);
+
+% Leyenda.
+\draw[curva, line width=1.3pt] (24.7,520) -- (25.5,520);
+\node[rotulo, anchor=west, font=\scriptsize] at (25.6,520) {demanda};
+\draw[curva] (28.6,520) -- (29.4,520);
+\node[rotulo, anchor=west, font=\scriptsize] at (29.5,520) {adaptativa};
+\draw[curvaalt] (32.6,520) -- (33.4,520);
+\node[rotulo, anchor=west, font=\scriptsize] at (33.5,520) {est\'atica};
+
+\end{tikzpicture}
+\end{document}
