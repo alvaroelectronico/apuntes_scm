@@ -1,9 +1,23 @@
 % Tema 7. Estrategia en la red de suministro
 % Fuentes:
-%   - tema7_estrategia_rs/Eleccionestrategia2026.pptx (24 diapositivas; guion del capítulo)
+%   - tema7_estrategia_rs/Eleccionestrategia2026.pptx (24 diapositivas; guion del marco teórico)
+%   - tema7_estrategia_rs/antiguo/24-25/metodologia_estrategia_rs.txt (1 h de marco + 2 h de caso)
 %   - Lee HL (2002) "Aligning Supply Chain Strategies with Product Uncertainties" (base del tema)
 %   - Fisher M (1997) "What Is the Right Supply Chain for Your Product?"
-%   - caso zara/
+%   - Chopra & Meindl, cap. 2 "Supply Chain Performance: Achieving Strategic Fit and Scope"
+% Caso Zara:
+%   - tema7_estrategia_rs/caso zara/PresentacionCasoZARA2026.pptx (42 diapositivas)
+%   - tema7_estrategia_rs/caso zara/Instrucciones_caso_zara2026.pptx (preguntas del debate)
+%   - tema7_estrategia_rs/caso zara/2023-24/Caso_Zara_material_complementario.pdf (datos actuales)
+%   - tema7_estrategia_rs/caso zara/evaluación/ (preguntas de test: calibran la profundidad)
+%   - recursos_io/casos/caso_zara/zara_2004_hbr_rapid_fire_fulfillment.pdf
+%     (Ferdows, Lewis y Machuca, 2004: los tres principios y casi todas las cifras del caso)
+%   - recursos_io/casos/caso_zara/hbr_zara/zara_online_model_case.pdf (modelo integrado y RFID)
+%   - recursos_io/casos/caso_zara/notes_ag_zara_case.docx (notas de Álvaro sobre ambos)
+%   - recursos_io/casos/caso_zara/memoria_anuales/ (memorias de Inditex, 2014-2024)
+% Ojo con las cifras: las de la sección 7.5.2 y 7.5.3 son del artículo de 2004 y describen la Zara
+%   de 1993-2003; las de tecnología y sostenibilidad son de los materiales de 2024-2026. Conviene
+%   mantener esa distinción al redactar, y no mezclarlas en un mismo cuadro sin fecharlas.
 % Estado: guion pendiente de revisión.
 
 \chapter{Estrategia en la red de suministro}
@@ -13,6 +27,8 @@
   \item Objetivos: relacionar la estrategia competitiva con el diseño de la red y elegir el tipo
         de red adecuado a la incertidumbre del producto.
   \item Este tema da el porqué de las decisiones de los temas 5 y 6.
+  \item Estructura: marco conceptual de Lee (secciones 7.1 a 7.4) y un caso largo que lo pone a
+        prueba (sección 7.5), como en clase.
 \end{guion}
 
 \section{Estrategia competitiva y estrategia de la red}
@@ -36,9 +52,11 @@
   \item \textbf{Incertidumbre del suministro}: procesos estables frente a procesos en evolución.
         Fiabilidad de proveedores, madurez de la tecnología, capacidad, calidad.
   \item La matriz de dos ejes y los cuatro cuadrantes, con ejemplos reales en cada uno.
-  \item Cómo cambiar de cuadrante: reducir la incertidumbre de demanda (estandarización, gamas
-        más cortas, información del punto de venta) y de suministro (acuerdos con proveedores,
-        doble fuente, desarrollo de proveedores).
+  \item Reducir la incertidumbre de la demanda: contener el efecto Forrester con intercambio de
+        información, reaprovisionamiento colaborativo (VMI, CPFR) y precios bajos permanentes
+        (enlazar con el tema 8).
+  \item Reducir la incertidumbre del suministro: acuerdos con proveedores, información a lo largo
+        del ciclo de vida, codiseño con personal del proveedor en planta, parques de proveedores.
 \end{guion}
 
 \section{Los cuatro tipos de red}
@@ -52,7 +70,8 @@
   \item \textbf{Resilientes} (\emph{risk-hedging}): demanda estable, suministro incierto.
         Seguridad de suministro: inventarios compartidos, multisourcing, redundancia. Cómo se
         contiene el coste de esa redundancia.
-  \item \textbf{Ágiles}: ambas incertidumbres altas. Combinación de las dos anteriores.
+  \item \textbf{Ágiles}: ambas incertidumbres altas. Combinación de las dos anteriores. Avisar de
+        que el término no está consolidado en la literatura.
   \item Cuadro resumen con el tipo de producto, la palanca dominante y un ejemplo de empresa.
   \item Matiz importante: «responsiveness» no es «resilience».
 \end{guion}
@@ -69,11 +88,169 @@
   \item Una misma empresa puede necesitar varias redes para distintas familias de producto.
 \end{guion}
 
-\section{Casos}
+\section{El caso Zara}
+\label{sec:t07:zara}
+
+\begin{guion}
+  \item Por qué un caso tan largo: es donde el marco de Lee deja de ser una matriz y se convierte
+        en decisiones concretas de fábrica, almacén y tienda.
+  \item Advertencia de lectura: el grueso del caso describe la Zara de 1993--2003, que es cuando
+        el modelo se documentó; la tecnología y la sostenibilidad son de los últimos años.
+\end{guion}
+
+\subsection{Inditex y el sector textil}
+
+\begin{guion}
+  \item El grupo: marcas, segmentación por público y escala actual; Zara como marca principal.
+  \item La estrategia declarada: moda de calidad a precios competitivos, con la capacidad de
+        adaptación y respuesta como eje.
+  \item Los cuatro modelos del sector —Benetton, Gap, H\&M y Zara— y en qué se diferencian:
+        dónde fabrica cada uno, con cuánta antelación y qué integra.
+  \item La propuesta de valor de Zara: no es precio ni es lujo; es \emph{novedad frecuente} a
+        precio accesible.
+  \item Qué clase de producto es la moda: ciclo de vida de semanas, previsión imposible, margen
+        que se evapora con las rebajas.
+\end{guion}
+
+\subsection{Qué significa ser responsive: los números del caso}
+
+\begin{guion}
+  \item Plazo de diseño a tienda: unas dos semanas, frente a los meses de la competencia.
+  \item Variedad: del orden de 10.000 diseños al año seleccionados entre 40.000 propuestas.
+  \item \textbf{Compromiso tardío}, la cifra clave del caso: 15--25\,\% de la temporada
+        comprometido seis meses antes (la competencia, 40--60\,\%); 50--60\,\% al empezar la
+        temporada (la competencia, 80\,\%); 40--50\,\% de los pedidos todavía modificable con la
+        temporada en marcha (el sector, 20\,\%).
+  \item Resultado: 85\,\% de las prendas vendidas a precio completo (60--70\,\% en la
+        competencia), invendidos del 10\,\% (17--20\,\%), inventario del 10\,\% de las ventas
+        (14--15\,\%).
+  \item Leer las cifras juntas: no es que Zara acierte más en la previsión, es que decide más
+        tarde. La precisión se sustituye por el aplazamiento.
+\end{guion}
+
+\subsection{Los tres principios que se refuerzan}
+
+\begin{guion}
+  \item Marco de Ferdows, Lewis y Machuca (2004): ninguna de las tres ideas es nueva por separado;
+        lo que funciona es que se sostienen unas a otras.
+  \item \textbf{Cerrar el bucle de comunicación}: del cliente al encargado de tienda, de este a
+        los especialistas de mercado y a los diseñadores, y de ahí a producción, sin burocracia.
+        Centro de diseño pegado a la sede, tres canales separados (mujer, hombre, niño), mesas
+        comunes.
+  \item \textbf{Mantener un ritmo común en toda la red}: calendario fijo de pedidos y envíos, como
+        un horario de autobuses; el almacén, el transporte y la tienda laten al mismo compás.
+  \item \textbf{Usar los activos propios para ganar flexibilidad}: integración vertical
+        deliberada, contra el consejo habitual de externalizar.
+  \item Cómo cada principio necesita a los otros dos: el control permite el ritmo, el ritmo
+        permite la comunicación, los activos permiten sostener el ritmo.
+\end{guion}
+
+\subsection{La estructura productiva y logística}
+
+\begin{guion}
+  \item \textbf{Diseño}: equipos mixtos de diseñadores, especialistas de mercado y producción;
+        la información de ventas entra en el diseño en días, no en temporadas.
+  \item \textbf{Aprovisionamiento}: tela comprada en buena parte a empresas del propio grupo y una
+        fracción importante \emph{sin teñir} —aplazamiento de la diferenciación, igual que en la
+        sección~\ref{sec:t07:palancas}—.
+  \item \textbf{Fabricación}: en torno a la mitad en instalaciones propias; corte interno y
+        confección subcontratada a una red de talleres cercanos, con plazos de una o dos semanas.
+  \item \textbf{Qué se externaliza y qué no}: básicos, producto sencillo e intensivo en mano de
+        obra fuera; moda y lo que marca el ritmo, dentro.
+  \item \textbf{Proximidad}: buena parte de los fabricantes de producto final en España, Portugal,
+        Turquía y Marruecos; qué compra eso y qué cuesta.
+  \item \textbf{Holgura deliberada}: un solo turno en fábrica, capacidad de reserva en el almacén.
+        La capacidad ociosa como inversión en plazo, no como despilfarro.
+  \item \textbf{Básicos frente a moda}: los básicos se fabrican con antelación y fuera; la moda,
+        en temporada y en casa. Dos lógicas distintas bajo el mismo techo.
+  \item \textbf{Distribución}: centros de distribución propios, expediciones dos veces por semana
+        con horario estricto, prenda perchada y etiquetada desde el centro, camión y avión según
+        el destino.
+  \item \textbf{Tienda}: el encargado pide, pero la asignación es central; ubicaciones prime,
+        espacio despejado, reposición constante.
+  \item \textbf{Precio}: fijado por comparación con el mercado local, no por coste más margen.
+\end{guion}
+
+\subsection{Tecnología: RFID y el modelo integrado}
+
+\begin{guion}
+  \item Qué problema resuelve el RFID: la precisión del inventario en tienda, que en el sector es
+        mala, y sin la cual no se puede prometer disponibilidad.
+  \item Despliegue en toda la red de tiendas y nivel de precisión alcanzado.
+  \item \textbf{Inventario integrado} (SINT): tienda y canal online comparten stock; un pedido
+        online puede salir de la trastienda de una tienda o del centro logístico.
+  \item Qué cambia eso en el modelo: más disponibilidad con el mismo stock, más ventas a precio
+        completo, menos excedente; y una tienda que además es un pequeño centro de distribución.
+  \item Qué tensiona: la asignación central, el papel del personal de tienda y el margen de cada
+        pedido.
+\end{guion}
+
+\subsection{Prácticas contraintuitivas: qué sacrifica Zara}
+
+\begin{guion}
+  \item La lista de lo que un manual diría que está mal: fabricar en casa, dejar capacidad sin
+        usar, gestionar internamente diseño, almacén y logística, calendario rígido para las
+        tiendas, etiquetar antes de expedir, espacio vacío en locales caros, enviar camiones a
+        medio llenar, tolerar roturas de stock.
+  \item Tomarlas una a una y preguntar qué compran: todas compran plazo o flexibilidad.
+  \item Las roturas de stock como decisión, no como fallo: escasez, exclusividad y visitas
+        repetidas a la tienda. Cuándo deja de funcionar ese argumento.
+  \item El coste real: coste unitario más alto, menos economías de escala, utilización baja.
+  \item La moraleja que importa para la asignatura: \textbf{óptimo global frente a óptimo local}.
+        Casi todas estas prácticas son malas vistas desde un departamento y buenas vistas desde la
+        red completa.
+\end{guion}
+
+\subsection{Zara en el marco de Lee: una empresa, dos redes}
+
+\begin{guion}
+  \item Situar el producto de moda en la matriz: demanda muy incierta, suministro estable
+        (confección: tecnología madura, muchos proveedores) $\Rightarrow$ red de respuesta rápida.
+  \item Por qué no es resiliente ni ágil: el riesgo que gestiona es el de demanda, no el de
+        suministro. Volver sobre «responsiveness» frente a «resilience».
+  \item Por qué no es eficiente, aunque Inditex sea muy rentable: la rentabilidad no viene del
+        coste unitario sino de vender a precio completo.
+  \item La gama de básicos sí se sirve con una red eficiente: la misma empresa opera dos redes
+        distintas según la familia de producto.
+  \item Qué habría que cambiar si el producto cambiara de cuadrante.
+\end{guion}
+
+\subsection{Sostenibilidad: la tensión con el modelo}
+
+\begin{guion}
+  \item Los retos ambientales: materiales, consumo de agua, huella del transporte aéreo y del
+        envío frecuente en lotes pequeños.
+  \item Los retos sociales: trazabilidad de proveedores y subcontratistas, condiciones laborales,
+        presión de inversores para publicar la cadena completa.
+  \item Qué está haciendo la empresa: estándares y auditoría de proveedores, materiales
+        reciclados, combustibles alternativos en el transporte marítimo, nuevos centros logísticos
+        más cercanos al consumo.
+  \item La pregunta incómoda, y la buena para discutir en clase: ¿cuánto de lo que hace rápida a
+        esta red es justo lo que la hace insostenible? ¿Se puede corregir sin desmontar el modelo?
+  \item Enlace con el tema 9.
+\end{guion}
+
+\subsection{Preguntas para la discusión}
+
+\begin{guion}
+  \item ¿Cuál es la estrategia competitiva de Inditex y en qué se diferencia de la del resto del
+        sector? ¿Cuál es su propuesta de valor?
+  \item ¿Cuáles son los tres rasgos más destacados de la estrategia de su red de suministro?
+  \item ¿Qué prácticas de Zara copiarías y cuáles no se pueden copiar por separado?
+  \item ¿Cuáles son sus principales retos de sostenibilidad ambiental y social, y cómo pueden
+        afectar al modelo de respuesta rápida?
+\end{guion}
+
+\section{Otros casos y comentarios finales}
 \label{sec:t07:casos}
 
 \begin{guion}
-  \item Zara: qué estrategia sigue, qué sacrifica y qué decisiones de red la sostienen.
-  \item Contrastes: Toyota y Mercadona (lean), Nokia (resiliencia), L'Oréal.
-  \item Qué habría que cambiar en cada caso si cambiara la incertidumbre del producto.
+  \item \textbf{Toyota y Mercadona}: redes eficientes (\emph{lean}). Qué producto tienen y qué
+        sacrifican a cambio.
+  \item \textbf{Nokia}: red resiliente. El contraste con Zara: mismo nivel de sofisticación, riesgo
+        distinto.
+  \item \textbf{L'Oréal}: el cuadrante restante.
+  \item Cuadro final que cruza los cuatro casos con los cuatro tipos de red.
+  \item Cierre: en una misma organización conviven varios modelos de red según la gama de
+        producto, y ninguno es mejor en abstracto.
 \end{guion}
