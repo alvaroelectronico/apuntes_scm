@@ -19,7 +19,8 @@ MARGEN = 4  # puntos de aire alrededor de la figura
 
 # Por tema: pptx de origen y figuras a extraer.
 #   nombre del fichero -> (nº de diapositiva, índices 1..n de las formas que
-#   forman la figura; None = todas menos el título)
+#   forman la figura [, recorte extra en puntos (arriba, derecha, abajo,
+#   izquierda) para quitar restos que la forma arrastra])
 TEMAS = {
     "tema-01": {
         "pptx": (
@@ -47,13 +48,60 @@ TEMAS = {
             "qtc-ptp":            (36, list(range(3, 10))),
             "cash-to-cash":       (37, list(range(3, 12))),
         },
+    },
+    "tema-06": {
+        "pptx": (
+            r"C:\Users\alvaro\OneDrive - Universidad Politécnica de Madrid"
+            r"\docencia\rs_teams\General\tema6_redes_de_distribucion"
+            r"\Redes_de_distribucion2026.pptx"
+        ),
+        "figuras": {
+            "evolucion-modos":          (9,  [3]),
+            "puerto-seco":              (20, [2]),
+            "inventario-instalaciones": (28, [1]),
+            "agregacion-inventarios":   (29, [2, 3], (12, 0, 0, 0)),
+            "transporte-instalaciones": (30, [1]),
+            "coste-instalaciones":      (31, [3, 4, 5, 6]),
+            "tiempo-respuesta":         (32, [1]),
+            "costes-totales":           (33, [2]),
+            "coste-nivel-servicio":     (34, [2]),
+            "envio-directo":            (37, [2]),
+            "cd-almacenaje":            (38, [2]),
+            "cross-docking":            (40, [2]),
+            "milk-runs":                (44, [2]),
+            "cd-milk-runs":             (46, [2]),
+            "merge-in-transit":         (47, [3]),
+        },
     }
 }
+
+
+def _partes(valor):
+    """(diapositiva, formas, recorte) a partir de la tupla de configuración."""
+    n_diapo, indices = valor[0], valor[1]
+    recorte = valor[2] if len(valor) > 2 else (0, 0, 0, 0)
+    return n_diapo, indices, recorte
 
 
 def _quitar(forma):
     el = forma._element
     el.getparent().remove(el)
+
+
+def _limpiar_fondo(pres):
+    """Quita de patrones y diseños los adornos (logos, bandas, filetes).
+
+    No son formas de la diapositiva, así que podar esta no los elimina: se
+    cuelan en el PDF y aparecen dentro del recorte de la figura. Se respetan
+    los marcadores de posición, de los que las formas conservadas heredan
+    tamaño y posición.
+    """
+    for patron in pres.slide_masters:
+        contenedores = [patron] + list(patron.slide_layouts)
+        for c in contenedores:
+            for forma in reversed(list(c.shapes)):
+                if not forma.is_placeholder:
+                    _quitar(forma)
 
 
 def preparar_copia(ruta_pptx, figuras, destino_pptx):
@@ -67,8 +115,9 @@ def preparar_copia(ruta_pptx, figuras, destino_pptx):
 
     shutil.copy2(ruta_pptx, destino_pptx)
     pres = Presentation(destino_pptx)
+    _limpiar_fondo(pres)
     diapositivas = list(pres.slides)
-    quedarse = {n_diapo: set(indices) for n_diapo, indices in figuras.values()}
+    quedarse = {v[0]: set(v[1]) for v in figuras.values()}
 
     for n, d in enumerate(diapositivas, 1):
         d._element.set("show", "1")
@@ -164,12 +213,16 @@ def main(tema):
     diapositivas = list(pres.slides)
     doc = fitz.open(pdf)
 
-    for nombre, (n_diapo, _) in cfg["figuras"].items():
+    for nombre, valor in cfg["figuras"].items():
+        n_diapo, _, recorte = _partes(valor)
         try:
             r = caja(diapositivas[n_diapo - 1]) & doc[n_diapo - 1].rect
         except (ValueError, IndexError) as e:
             print("  !! %s (diapositiva %d): %s" % (nombre, n_diapo, e))
             continue
+        arriba, derecha, abajo, izquierda = recorte
+        r = fitz.Rect(r.x0 + izquierda, r.y0 + arriba,
+                      r.x1 - derecha, r.y1 - abajo)
         out = fitz.open()
         out.insert_pdf(doc, from_page=n_diapo - 1, to_page=n_diapo - 1)
         out[0].set_cropbox(r)

@@ -1,77 +1,767 @@
 % Tema 6. Diseño de redes de distribución y transporte
 % Fuentes:
-%   - tema6_redes_de_distribucion/Redes_de_distribucion2026.pptx (50 diapositivas; guion)
-%   - Chopra & Meindl (2013), figura 14-7 (merge-in-transit), citada en el pptx
-%   - Datos de modos de transporte: OTLE (transportes.gob.es), UNCTAD
-% Estado: guion pendiente de revisión.
+%   - rs_teams/General/tema6_redes_de_distribucion/Redes_de_distribucion2026.pptx (guion, 50 diap.)
+%   - Chopra & Meindl, cap. 4 "Designing Distribution Networks" y cap. 14 "Transportation
+%     in a Supply Chain" (los dos recursos que el propio pptx declara en la diapositiva 4)
+%   - Christopher, M. (2011). Logistics and Supply Chain Management, 4.ª ed. (costes totales)
+%   - OTLE (transportes.gob.es): modos de transporte internacional de mercancías, 2007-2023
+% Figuras: figuras/tema-06/, extraídas del pptx con herramientas/extraer-figuras.py
+% Procedencia de las figuras (verificada contra chopra_6ed.pdf salvo donde se indica):
+%   inventario-instalaciones -> Chopra & Meindl, fig. 4-2
+%   transporte-instalaciones -> Chopra & Meindl, fig. 4-3
+%   coste-instalaciones      -> Chopra & Meindl, fig. 4-4
+%   tiempo-respuesta         -> Chopra & Meindl, fig. 4-1
+%   coste-nivel-servicio     -> Chopra & Meindl, fig. 4-5
+%   envio-directo            -> Chopra & Meindl, fig. 14-2
+%   milk-runs                -> Chopra & Meindl, fig. 14-3
+%   cd-almacenaje            -> Chopra & Meindl, fig. 14-4
+%   cd-milk-runs             -> Chopra & Meindl, fig. 14-5
+%   merge-in-transit         -> Chopra & Meindl, fig. 4-7 "In-Transit Merge Network" en la 6.ª ed.
+%                               (el pptx la acredita como "figura 14-7", numeración de otra
+%                                edición; el contenido corresponde al capítulo 4)
+%   costes-totales           -> Christopher (2011), "The total costs of a distribution network"
+%   cross-docking            -> ediacademy.com/blog/edi-cross-dock (crédito del propio pptx)
+%   puerto-seco              -> Papeles de Economía Española n.º 131 (2012), gráfico 1
+%   evolucion-modos          -> OTLE, Ministerio de Transportes y Movilidad Sostenible
+%   agregacion-inventarios   -> elaboración propia de la asignatura
+% Tablas: 6.1 y 6.2 reelaboran las diapositivas 7 y 8 (esta última adapta a su vez a Bowersox
+%   et al., 2007); 6.3 es la tabla 14-3 del Chopra; 6.4 reelabora la tabla 14-2 del Chopra.
+% Estado: desarrollado.
 
 \chapter{Diseño de redes de distribución y transporte}
 \label{cap:t06}
 
-\begin{guion}
-  \item Objetivos: conocer los modos de transporte y la intermodalidad, entender los
-        compromisos del diseño de una red de distribución y elegir entre las opciones básicas.
-  \item Enlace con el tema 5: allí se decide dónde están las instalaciones; aquí, cómo se conectan.
-\end{guion}
+El tema~\ref{cap:t05} respondía a la pregunta \emph{dónde} colocar las instalaciones de una red.
+Este responde a la siguiente: \emph{cómo se conectan}. Una vez decidido que habrá fábricas aquí y
+almacenes allá, queda por definir por qué camino circula la mercancía, en qué vehículos, con qué
+paradas intermedias y agrupada de qué manera. Esas decisiones determinan buena parte del coste
+logístico y casi todo el plazo que percibe el cliente.
+
+Al terminar este tema deberías ser capaz de:
+
+\begin{itemize}
+  \item evaluar las fortalezas y debilidades de los distintos modos de transporte, y entender
+        qué aportan la intermodalidad y los operadores logísticos;
+  \item identificar los compromisos (\emph{trade-offs}) que intervienen en el diseño de una red
+        de distribución y razonar con un enfoque de \textbf{costes totales};
+  \item conocer las opciones básicas de diseño —envío directo, centro de distribución con
+        almacenaje, \emph{cross-docking}, \emph{milk runs}, \emph{merge-in-transit}— y saber
+        cuándo conviene cada una.
+\end{itemize}
 
 \section{Modos de transporte e intermodalidad}
 \label{sec:t06:modos}
 
-\begin{guion}
-  \item Situar el transporte dentro de los subsistemas de la red (recuperar el esquema del tema 1).
-  \item El subsistema transporte: redes (infraestructura) y equipos (vehículos).
-  \item Intermodalidad: combinación de modos y papel de las terminales de transferencia.
-  \item Comparación entre modos según coste, tiempo y frecuencia, capilaridad, alcance
-        internacional, fiabilidad, capacidad por servicio, flexibilidad, seguridad, siniestralidad,
-        emisiones, facilidad de coordinación y seguimiento.
-  \item Datos de evolución del transporte internacional de mercancías (2007--2023) y reparto por
-        modo.
-  \item Ejemplos por modo: red de oleoductos, autopistas ferroviarias, rutas y redes marítimas.
-  \item Terminales intermodales (CTA Hamburgo, Euromax Rotterdam) y puertos secos: qué son, qué
-        servicios prestan y por qué existen.
-\end{guion}
+\subsection{El transporte dentro de la red}
+
+En el tema~\ref{cap:t01} dividimos la red, vista desde una empresa focal, en tres subsistemas:
+aprovisionamiento, producción y logística interna, y distribución física
+(figura~\ref{fig:t01:subsistemas}). El transporte atraviesa los tres: mueve materiales de los
+proveedores a la fábrica, entre instalaciones propias, y de la fábrica al cliente. Es, con
+diferencia, la partida que más peso tiene en el coste logístico de la mayoría de los sectores, y
+la que fija el \emph{lead time} de entrega.
+
+Conviene separar desde el principio dos cosas que se confunden con facilidad:
+
+\begin{description}
+  \item[Redes.] La \textbf{infraestructura} por la que se mueve la mercancía: la red viaria, la
+        red ferroviaria con sus vías y estaciones, los puertos y las rutas marítimas, los
+        aeropuertos y los corredores aéreos, los oleoductos y gasoductos. Es un activo caro, de
+        vida larga y casi siempre público o fuertemente regulado.
+  \item[Equipos.] Los \textbf{vehículos} que circulan por esa infraestructura: camiones,
+        furgonetas, cabezas tractoras con sus cajas, trenes, buques, aviones. Son activos de la
+        empresa o del transportista, y se eligen con mucha más libertad que la infraestructura.
+\end{description}
+
+Un \textbf{modo de transporte} es la combinación de una red y unos equipos. El
+cuadro~\ref{tab:t06:modos} recoge los cinco modos básicos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Modos de transporte: infraestructura y equipos.}
+  \label{tab:t06:modos}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Modo} & \textbf{Redes} & \textbf{Equipos} \\
+    \midrule
+    Carretera   & Red viaria                       & Camión, furgoneta, tractora + caja \\
+    Agua        & Puertos y red marítima o fluvial & Buque \\
+    Aire        & Aeropuertos y red aérea          & Avión \\
+    Ferrocarril & Vías y estaciones                & Locomotora + vagones \\
+    Tubería     & Oleoducto, gasoducto             & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La tubería es un caso curioso que merece un comentario: es el único modo en el que red y equipo
+coinciden. No hay vehículo; la infraestructura es a la vez el medio de transporte. De ahí su
+estructura de costes tan particular —una inversión inicial enorme y un coste de operación casi
+nulo— y el hecho de que solo tenga sentido para flujos grandes, estables y de un único producto.
+
+\begin{definicion}{Intermodalidad}
+  Uso de más de un modo de transporte para llevar un envío de su origen a su destino, sin
+  manipular la mercancía en sí: lo que cambia de vehículo es la unidad de carga, habitualmente
+  el contenedor.
+\end{definicion}
+
+La intermodalidad es la respuesta a una limitación evidente: ningún modo llega a todas partes.
+El barco es baratísimo pero solo une puertos; el camión llega a cualquier puerta pero es caro
+para distancias largas. Combinarlos permite quedarse con lo mejor de cada uno, y el contenedor
+normalizado es lo que hace posible esa combinación sin tocar la mercancía.
+
+A cambio aparece un elemento nuevo: la \textbf{terminal de transferencia}, el punto donde la
+unidad de carga pasa de un modo a otro. Toda intermodalidad implica una transferencia, y toda
+transferencia cuesta tiempo y dinero y es un punto donde algo puede salir mal. El diseño de una
+cadena intermodal consiste, en buena medida, en que el ahorro del modo barato compense el coste
+de las transferencias.
+
+\subsection{Comparación entre modos}
+
+No existe un modo mejor que otro en abstracto; existe el modo que encaja con un flujo concreto.
+Para compararlos hay que mirar simultáneamente a muchos criterios: el coste, el tiempo de
+tránsito y la frecuencia de servicio, la \textbf{capilaridad} —hasta qué punto el modo llega al
+punto exacto de origen y destino sin necesitar otro que lo complete—, el alcance internacional, la
+puntualidad y la fiabilidad, la capacidad por servicio, la flexibilidad para ajustar esa
+capacidad, la seguridad de la mercancía y la siniestralidad, las emisiones, y la facilidad para
+coordinar y seguir los envíos.
+
+Casi todos esos criterios se explican a partir de un rasgo más profundo: la \textbf{estructura de
+costes} de cada modo, es decir, cómo se reparte su coste entre una parte fija —que hay que pagar
+se mueva o no la mercancía— y una parte variable con el volumen transportado
+(cuadro~\ref{tab:t06:costes}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Estructura de costes por modo. Adaptado de Bowersox et al. (2007).}
+  \label{tab:t06:costes}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Modo} & \textbf{Costes fijos} & \textbf{Costes variables} & \textbf{Consumo energ.} \\
+    \midrule
+    Aéreo              & Bajos     & Altos     & Muy alto \\
+    Carretera          & Bajos     & Medios    & Alto \\
+    Ferrocarril        & Altos     & Bajos     & Bajo \\
+    Marítimo y fluvial & Medios    & Bajos     & Muy bajo \\
+    Tubería            & Muy altos & Muy bajos & Mínimo \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Conviene leer el cuadro con cuidado, porque «costes fijos bajos» no significa «barato». El
+transportista por carretera tiene costes fijos bajos porque le basta con comprar un camión: la
+infraestructura, la red viaria, la paga la sociedad y él la usa abonando peajes e impuestos. Lo
+mismo ocurre con el avión, que utiliza aeropuertos ajenos. El ferrocarril y la tubería, en cambio,
+cargan con la infraestructura, y eso explica a la vez que su coste fijo sea altísimo y que su
+coste por tonelada-kilómetro, una vez amortizada, sea muy bajo. La consecuencia práctica es
+inmediata: \textbf{los modos de coste fijo alto solo son competitivos con volúmenes grandes y
+estables}, porque necesitan repartir ese fijo entre muchas toneladas.
+
+El segundo efecto, menos evidente, es que el modo elegido no solo determina el coste de
+transporte: también determina cuánto inventario hay en la red. Un modo lento obliga a mantener
+más mercancía en tránsito; un modo con lote mínimo grande obliga a pedir mucho de una vez, y por
+tanto a mantener más inventario de ciclo; y un modo poco fiable obliga a cubrirse con más stock
+de seguridad (tema~\ref{cap:t03}). El cuadro~\ref{tab:t06:ranking} ordena los modos según esas
+cinco consecuencias a la vez.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Modos de transporte ordenados según su efecto en la red (1 = mejor, 6 = peor).
+  Fuente: Chopra y Meindl, tabla~14-3.}
+  \label{tab:t06:ranking}
+  \begin{tabular}{llllll}
+    \toprule
+    \textbf{Modo} & \textbf{Inv. ciclo} & \textbf{Stock seg.} & \textbf{Inv. tránsito}
+                  & \textbf{Coste} & \textbf{Tiempo} \\
+    \midrule
+    Paquetería           & 1 & 1 & 1 & 6 & 1 \\
+    Aéreo                & 2 & 2 & 2 & 5 & 2 \\
+    Grupaje (LTL)        & 3 & 3 & 3 & 4 & 4 \\
+    Camión completo (TL) & 4 & 4 & 4 & 3 & 3 \\
+    Ferrocarril          & 5 & 5 & 5 & 2 & 5 \\
+    Marítimo             & 6 & 6 & 6 & 1 & 6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El cuadro dice algo muy sencillo y muy útil: las dos últimas columnas van en sentido opuesto a las
+tres primeras. \textbf{El modo más barato es el que más inventario obliga a mantener}, y
+viceversa. Por eso la elección del modo no puede hacerse minimizando el coste de transporte: hay
+que minimizar la suma del coste de transporte y del coste de mantener el inventario que ese modo
+impone. La regla práctica que se deduce es que los modos rápidos y caros convienen a productos
+con alta relación valor/peso —electrónica, moda de temporada, recambios urgentes— y los modos
+lentos y baratos a productos con baja relación valor/peso: materias primas, muebles,
+electrodomésticos.
+
+\subsection{Cuánto se mueve y por dónde}
+
+\figuraRS[0.9]{tema-06/evolucion-modos}{Transporte internacional de mercancías de España por modo,
+2007--2023, en millones de toneladas. Fuente: Observatorio del Transporte y la Logística en
+España (OTLE), Ministerio de Transportes y Movilidad Sostenible.}{fig:t06:evolucion}
+
+La figura~\ref{fig:t06:evolucion} da la escala del asunto para el comercio exterior español. En
+2023 se movieron 556 millones de toneladas, de las cuales 432 por vía marítima —en torno al
+78\,\%— y 119 por carretera, un 21\,\%. El ferrocarril y el avión, juntos, no llegan al 1\,\%.
+Dos lecturas merecen retenerse. La primera es que el comercio internacional es, en masa,
+abrumadoramente marítimo: la globalización descansa sobre el buque portacontenedores, no sobre el
+avión. La segunda es que el avión, insignificante en toneladas, transporta una fracción del
+\emph{valor} muy superior, precisamente por la regla del apartado anterior.
+
+También conviene fijarse en la forma de las curvas, no solo en su nivel. El transporte de
+mercancías sigue de cerca el ciclo económico: la caída de 2009 es la crisis financiera, y el
+retroceso de 2023 —un 4,3\,\% menos que el año anterior, con descensos en todos los modos salvo
+el aéreo— acompaña a la desaceleración del comercio mundial. Para una empresa esto importa porque
+los precios del transporte son muy sensibles a la relación entre capacidad instalada y demanda, y
+la capacidad —buques, trenes, infraestructura— tarda años en ajustarse.
+
+\subsection{Terminales intermodales y puertos secos}
+
+Si la intermodalidad exige transferencias, alguien tiene que construir el sitio donde se hacen.
+Las \textbf{terminales intermodales} son instalaciones especializadas en pasar unidades de carga
+de un modo a otro con el mínimo tiempo y coste: grúas pórtico, playas de contenedores, accesos
+ferroviarios hasta el muelle y sistemas de información que saben en todo momento dónde está cada
+caja. Terminales como el CTA de Hamburgo o Euromax en Róterdam están en gran medida automatizadas,
+y su rendimiento —contenedores movidos por hora y por grúa— es un factor competitivo entre
+puertos.
+
+\figuraRS[0.8]{tema-06/puerto-seco}{Esquema de un puerto seco: una terminal interior conectada al
+puerto marítimo por servicios ferroviarios regulares. Fuente: \emph{Papeles de Economía
+Española}, n.º 131 (2012).}{fig:t06:puertoseco}
+
+Un \textbf{puerto seco} lleva la idea un paso más allá (figura~\ref{fig:t06:puertoseco}). Es una
+terminal intermodal situada tierra adentro y conectada al puerto marítimo mediante servicios
+ferroviarios regulares, que funciona como una \emph{extensión} del puerto: el contenedor se
+considera entregado cuando llega al puerto seco, y allí se hacen los trámites aduaneros y
+fiscales, el almacenaje y los servicios auxiliares —mantenimiento y reparación de contenedores,
+inspecciones fitosanitarias\ldots
+
+Que existan responde a dos razones. La primera es el suelo: el terreno portuario es escaso y
+carísimo, y mover las funciones que no exigen estar junto al agua a una ubicación interior libera
+muelle para lo que sí lo exige. La segunda es de red: un puerto seco bien situado concentra la
+demanda de una región entera y permite sustituir muchos viajes de camión por trenes completos, que
+son más baratos y menos contaminantes. En España son ejemplos conocidos los puertos secos de
+Madrid, Azuqueca de Henares o Coslada, ligados a los puertos de Barcelona, Valencia, Bilbao y
+Algeciras.
 
 \section{Operadores logísticos}
 \label{sec:t06:3pl}
 
-\begin{guion}
-  \item Qué es un 3PL y qué lo distingue de un transportista.
-  \item Generalistas frente a especialistas sectoriales.
-  \item Servicios: gestión del transporte, almacenamiento y distribución, gestión de inventarios,
-        cumplimiento de pedidos, consultoría, aduanas y normativa, logística inversa, soluciones
-        tecnológicas, última milla.
-  \item Qué se gana y qué se pierde al externalizar (control, coste, flexibilidad, conocimiento).
-\end{guion}
+Hasta ahora hemos hablado como si la empresa moviera la mercancía ella misma. En la práctica casi
+nunca es así.
+
+\begin{definicion}{Operador logístico (3PL, \emph{third-party logistics})}
+  Empresa que presta a otra, de forma integrada y con un contrato de cierta duración, varios de
+  los servicios logísticos que esta necesita: transporte, almacenamiento, preparación de pedidos,
+  gestión de inventarios y actividades asociadas.
+\end{definicion}
+
+La diferencia con un transportista está en el alcance y en la relación. A un transportista se le
+compra un porte: un camión de A a B, una tarifa, una factura. A un operador logístico se le
+encarga una función completa —«mi almacén regional y la distribución a tiendas en la península»—
+durante varios años, con indicadores de nivel de servicio pactados y, muy a menudo, con sistemas
+de información conectados a los del cliente. El 3PL deja de ser un proveedor de capacidad para
+convertirse en parte del diseño de la red.
+
+El sector se divide en dos grandes grupos. Los \textbf{generalistas} —DHL, XPO, ID Logistics, TNT,
+ICP Logística— sirven a cualquier sector y compiten por escala y cobertura geográfica. Los
+\textbf{especialistas sectoriales} se concentran en un tipo de mercancía cuyo manejo exige medios
+o conocimientos particulares: Salvesen en alimentación, Gefco en automoción, Primafrío en
+temperatura controlada. La especialización es una barrera de entrada real: la cadena de frío o la
+secuenciación de componentes para una línea de montaje no se improvisan.
+
+La cartera de servicios habitual de un 3PL abarca:
+
+\begin{itemize}
+  \item \textbf{Gestión del transporte}: organizar los envíos, seleccionar modo y transportistas,
+        optimizar rutas, contratar fletes y hacer el seguimiento.
+  \item \textbf{Almacenamiento y distribución}: operar instalaciones donde se recibe, almacena,
+        prepara, embala y expide la mercancía en nombre del cliente.
+  \item \textbf{Gestión de inventarios}: fijar y mantener los niveles de inventario, con
+        visibilidad en tiempo real, para evitar tanto las roturas como el exceso de stock.
+  \item \textbf{Cumplimiento de pedidos} (\emph{order fulfilment}): procesar el pedido de punta a
+        punta, desde que se recibe hasta que se entrega.
+  \item \textbf{Consultoría}: diseño de la red, análisis de costes, mejora de procesos e
+        implantación de tecnología.
+  \item \textbf{Aduanas y cumplimiento normativo}: despacho aduanero y documentación del comercio
+        internacional.
+  \item \textbf{Logística inversa}: devoluciones de clientes, garantías y retiradas de producto.
+  \item \textbf{Soluciones tecnológicas} y \textbf{entrega en la última milla}.
+\end{itemize}
+
+¿Por qué externalizar? Por cuatro razones que suelen aparecer juntas. Se convierte coste fijo en
+coste variable, porque se paga por uso en lugar de inmovilizar almacenes y flota. Se accede a
+economías de escala que la empresa sola no alcanzaría, ya que el operador consolida los flujos de
+muchos clientes en los mismos camiones y las mismas naves. Se gana flexibilidad para crecer, para
+entrar en un mercado nuevo o para absorber una punta estacional. Y se obtiene un conocimiento
+especializado —rutas, normativa, sistemas— que mantener internamente sería caro.
+
+¿Qué se pierde? Fundamentalmente control e información. El contacto físico con el cliente final
+pasa a manos de un tercero, y con él buena parte de la experiencia de entrega; los datos de la
+operación quedan en los sistemas del operador; y la empresa deja de acumular aprendizaje sobre
+una actividad que puede llegar a ser crítica. A eso se añade el riesgo de dependencia: cuanto más
+integrado está el operador, más costoso resulta cambiarlo. La decisión, por tanto, no es
+«externalizar sí o no», sino qué partes de la logística son un apoyo que conviene comprar fuera y
+cuáles forman parte de aquello en lo que la empresa quiere ser mejor que sus competidores
+(tema~\ref{cap:t07}).
 
 \section{Los compromisos del diseño de la red de distribución}
 \label{sec:t06:tradeoffs}
 
-\begin{guion}
-  \item La variable de diseño: número de instalaciones (grado de centralización).
-  \item Efecto sobre el \textbf{inventario}: agregación de inventarios y por qué el stock de
-        seguridad crece con la raíz del número de almacenes (enlace con el tema 3).
-  \item Efecto sobre el \textbf{transporte}: descomponer en entrada (\emph{inbound}) y salida
-        (\emph{outbound}); por qué se mueven en sentidos opuestos y aparece un mínimo.
-  \item Efecto sobre los \textbf{costes fijos} de instalaciones.
-  \item Efecto sobre el \textbf{tiempo de respuesta} al cliente.
-  \item Enfoque de coste total: superponer las curvas y localizar el óptimo; el óptimo de coste no
-        coincide con el mejor nivel de servicio.
-  \item La curva coste--nivel de servicio como herramienta de decisión directiva.
-\end{guion}
+Esta sección es el núcleo del tema. Para estudiar los compromisos del diseño reducimos la red a
+una sola variable: el \textbf{número de instalaciones intermedias} —almacenes o centros de
+distribución— entre la fábrica y el cliente. Una red con pocas instalaciones grandes es una red
+\emph{centralizada}; una red con muchas instalaciones pequeñas y cercanas al cliente es una red
+\emph{descentralizada}.
+
+Es una simplificación deliberada, pero muy fértil: casi todos los efectos relevantes del diseño se
+pueden leer sobre esa única variable, y cada uno de ellos se mueve en un sentido distinto. Los
+vamos a ver de uno en uno y después los sumaremos.
+
+\subsection{Efecto sobre el inventario}
+
+\figuraRS[0.6]{tema-06/inventario-instalaciones}{El inventario necesario crece con el número de
+instalaciones, y lo hace cada vez más despacio. Adaptado de Chopra y Meindl,
+figura~4-2.}{fig:t06:inventario}
+
+El inventario \textbf{crece} con el número de instalaciones (figura~\ref{fig:t06:inventario}). La
+razón está en el tema~\ref{cap:t03}: el stock de seguridad existe para cubrir la variabilidad de
+la demanda, y la variabilidad relativa de un agregado es menor que la de sus partes. Dicho de otro
+modo, cuando un almacén sirve a toda España, las semanas flojas de una región se compensan con las
+fuertes de otra; cuando hay ocho almacenes regionales, cada uno tiene que cubrirse por su cuenta y
+nadie le presta las unidades que le sobran al vecino.
+
+\figuraRS[0.95]{tema-06/agregacion-inventarios}{Agregación de inventarios: cuatro almacenes
+regionales, cada uno cubriendo su área de mercado, frente a un único almacén central que las cubre
+todas.}{fig:t06:agregacion}
+
+A este fenómeno se le llama \textbf{agregación} o \emph{pooling} de inventarios
+(figura~\ref{fig:t06:agregacion}), y tiene una expresión cuantitativa muy conocida. Si la demanda
+se reparte entre $n$ almacenes de tamaño parecido y las demandas de las distintas zonas son
+independientes entre sí, el stock de seguridad total de la red descentralizada es
+\begin{equation}
+  SS_n = \sqrt{n}\, \cdot SS_1 ,
+  \label{eq:t06:raiz}
+\end{equation}
+donde $SS_1$ es el stock de seguridad que haría falta en un único almacén central para el mismo
+nivel de servicio. Es la llamada \textbf{ley de la raíz cuadrada}: duplicar el número de almacenes
+no duplica el stock de seguridad, lo multiplica por $\sqrt{2}\approx 1{,}41$.
+
+\begin{ejemplo}{Centralizar ocho almacenes regionales}
+  Una empresa sirve a ocho regiones. La demanda semanal de cada región es independiente de las
+  demás, con desviación típica $\sigma = 100$ unidades. El plazo de reaprovisionamiento es
+  $L = 2$ semanas y se quiere un nivel de servicio de ciclo del 95\,\% ($z = 1{,}645$).
+
+  Con un almacén por región, cada uno necesita
+  \[
+    SS_{\text{región}} = z\,\sigma\sqrt{L} = 1{,}645 \cdot 100 \cdot \sqrt{2}
+    = 233 \text{ unidades},
+  \]
+  y el stock de seguridad de toda la red es $8 \cdot 233 = 1\,861$ unidades.
+
+  Con un único almacén central, la demanda agregada tiene desviación típica
+  $\sigma_{\text{total}} = \sqrt{8}\cdot 100 = 283$ unidades, de modo que
+  \[
+    SS_{\text{central}} = 1{,}645 \cdot 283 \cdot \sqrt{2} = 658 \text{ unidades}.
+  \]
+  Centralizar reduce el stock de seguridad en un 65\,\% —el factor $\sqrt{8} = 2{,}83$ de la
+  ecuación~\eqref{eq:t06:raiz}— sin empeorar el nivel de servicio. Ese es el ahorro que hay que
+  poner en la balanza frente a lo que la centralización encarece.
+\end{ejemplo}
+
+Dos advertencias sobre la ecuación~\eqref{eq:t06:raiz}. La primera es que supone demandas
+independientes; si las regiones suben y bajan a la vez —porque comparten estacionalidad o porque
+la promoción es nacional—, el beneficio de agregar es menor. La segunda es que solo se refiere al
+stock de seguridad: el inventario de ciclo también crece al descentralizar, porque cada almacén
+pide por su cuenta lotes más pequeños y pierde las economías de escala del pedido.
+
+\subsection{Efecto sobre el transporte}
+
+El transporte es el único efecto que no se mueve en un solo sentido, y por eso es el más
+interesante. Hay que descomponerlo en dos tramos:
+
+\begin{description}
+  \item[Transporte de entrada (\emph{inbound}).] Los envíos desde las fábricas o proveedores
+        \emph{hasta} las instalaciones. Son envíos largos, de gran volumen y, normalmente, en
+        camión o contenedor completo.
+  \item[Transporte de salida (\emph{outbound}).] Los envíos desde las instalaciones \emph{hasta}
+        los clientes. Son envíos cortos, de poco volumen y, por tanto, caros por unidad
+        transportada.
+\end{description}
+
+El coste por unidad del tramo de salida es casi siempre mayor que el de entrada, sencillamente
+porque los lotes son más pequeños: un almacén de Amazon recibe camiones completos de libros y
+expide paquetes de dos o tres unidades.
+
+\figuraRS[0.6]{tema-06/transporte-instalaciones}{El coste total de transporte primero disminuye y
+después aumenta con el número de instalaciones. Adaptado de Chopra y Meindl,
+figura~4-3.}{fig:t06:transporte}
+
+Al aumentar el número de instalaciones, cada una queda más cerca de sus clientes, de modo que la
+distancia media de salida se acorta y el \textbf{coste de salida disminuye}. El coste de entrada,
+en cambio, se mantiene aproximadamente constante mientras se sigan enviando cargas completas a
+cada instalación; en cuanto hay tantas instalaciones que ya no se llena un camión para cada una,
+se pierden las economías de escala y el \textbf{coste de entrada se dispara}. La suma de ambos
+tiene la forma de la figura~\ref{fig:t06:transporte}: cae al principio, alcanza un mínimo y vuelve
+a subir.
+
+\subsection{Efecto sobre los costes de instalación}
+
+\figuraRS[0.55]{tema-06/coste-instalaciones}{Los costes de instalación crecen a saltos con el
+número de instalaciones. Adaptado de Chopra y Meindl, figura~4-4.}{fig:t06:instalaciones}
+
+Los costes fijos de instalación —alquiler o amortización de la nave, equipos de manutención,
+estructura de personal, sistemas— \textbf{crecen} con el número de instalaciones
+(figura~\ref{fig:t06:instalaciones}). Crecen, además, a saltos y no de forma continua: abrir un
+almacén más obliga a pagar un bloque entero de capacidad, se use o no al completo. Y crecen menos
+que proporcionalmente al volumen total movido, porque un almacén grande aprovecha mejor sus
+equipos y su personal que dos pequeños que sumen el mismo volumen. De nuevo, esto empuja hacia la
+centralización.
+
+\subsection{Efecto sobre el tiempo de respuesta}
+
+\figuraRS[0.6]{tema-06/tiempo-respuesta}{Cuanto menor es el tiempo de respuesta que se quiere
+ofrecer, más instalaciones hacen falta. Adaptado de Chopra y Meindl,
+figura~4-1.}{fig:t06:respuesta}
+
+Aquí el efecto se suele enunciar al revés, porque así se toma la decisión en la práctica: fijado
+el \textbf{tiempo de respuesta} que la empresa quiere ofrecer a sus clientes, queda determinado el
+número mínimo de instalaciones que necesita (figura~\ref{fig:t06:respuesta}). Para entregar en el
+día hay que estar muy cerca del cliente, y eso significa muchas instalaciones; si el cliente
+acepta esperar varios días, bastan unas pocas.
+
+El contraste clásico lo da la distribución de libros en Estados Unidos: Barnes \& Noble entrega el
+mismo día, pero necesita centenares de tiendas para conseguirlo; Amazon tarda unos días y le basta
+con unas decenas de centros. La consecuencia, que ya apareció en el tema~\ref{cap:t01}, es que el
+diseño de la red no se puede separar de qué clientes se quiere servir y qué valoran.
+
+\subsection{El enfoque de costes totales}
+
+Tenemos cuatro efectos tirando en direcciones distintas: el inventario y los costes de instalación
+empujan a centralizar; el transporte de salida y el tiempo de respuesta empujan a descentralizar;
+y el transporte de entrada cambia de signo a partir de cierto punto. Ninguno de ellos, por
+separado, permite decidir nada. La única forma correcta de abordar el problema es el
+\textbf{enfoque de costes totales}: sumar todas las partidas afectadas y buscar el mínimo de la
+suma.
+
+\figuraRS[0.5]{tema-06/costes-totales}{Descomposición del coste total de una red de distribución
+en función del número de instalaciones. Adaptado de Christopher (2011), \emph{The total costs of a
+distribution network}.}{fig:t06:costestotales}
+
+La figura~\ref{fig:t06:costestotales} superpone las curvas. De abajo arriba aparecen el coste de
+procesamiento de pedidos —que crece, porque coordinar varios centros es más complejo que coordinar
+uno—, el coste de las instalaciones (la escalera), el coste de reparto a clientes, el coste de
+inventario y el coste de los envíos de larga distancia a los almacenes, lo que Christopher llama
+\emph{trunking costs} y nosotros hemos llamado transporte de entrada. La curva superior es la
+suma, y tiene forma de U: primero baja, llega a un mínimo y después sube.
+
+\begin{ejemplo}{¿Cuántos centros de distribución?}
+  Una empresa estudia servir el mercado peninsular con 1, 2, 4 u 8 centros de distribución. Sus
+  analistas estiman estas partidas anuales, en miles de euros:
+
+  \begin{center}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Partida} & \textbf{1 CD} & \textbf{2 CD} & \textbf{4 CD} & \textbf{8 CD} \\
+    \midrule
+    Instalaciones           & 100    & 200       & 400       & 800 \\
+    Inventario              & 200    & 283       & 400       & 566 \\
+    Transporte de entrada   & 250    & 250       & 250       & 400 \\
+    Transporte de salida    & 1\,600 & 1\,131    & 800       & 566 \\
+    \midrule
+    \textbf{Coste total}    & 2\,150 & 1\,864    & 1\,850    & 2\,332 \\
+    \midrule
+    Plazo de entrega (días) & 3      & 2         & 1{,}5     & 1 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  El óptimo de coste está en cuatro centros, con 1\,850 miles de euros al año. Pero lo relevante
+  del ejemplo son otras dos lecturas. La primera: la curva es \textbf{muy plana} alrededor del
+  óptimo —entre dos y cuatro centros hay un 0{,}8\,\% de diferencia—, de modo que la decisión
+  puede tomarse atendiendo a otros criterios sin apenas penalización económica. La segunda: pasar
+  de cuatro a ocho centros cuesta 482 miles de euros al año y, a cambio, recorta el plazo de
+  entrega de día y medio a un día. Eso ya no es un cálculo de costes, es una decisión de
+  dirección: ¿medio día de plazo le aporta a esta empresa más de medio millón de euros anuales en
+  ventas adicionales o en margen?
+\end{ejemplo}
+
+\figuraRS[0.6]{tema-06/coste-nivel-servicio}{Coste logístico total y tiempo de respuesta en
+función del número de instalaciones. El mínimo de coste no coincide con el mejor nivel de
+servicio. Adaptado de Chopra y Meindl, figura~4-5.}{fig:t06:nivelservicio}
+
+Esa última idea es la que recoge la figura~\ref{fig:t06:nivelservicio}, y es la conclusión más
+importante de la sección: \textbf{el número de instalaciones que minimiza el coste no es el que
+ofrece el mejor servicio}. Una empresa debe tener, como mínimo, el número de instalaciones que
+minimiza su coste logístico total, porque por debajo de ese punto está pagando más y sirviendo
+peor a la vez. Pero puede decidir ir más allá —asumiendo un coste mayor a cambio de un plazo más
+corto— si cree que la mejora de respuesta aumentará sus ingresos más de lo que aumenta sus costes.
+La curva de coste frente a nivel de servicio no decide por el directivo; le dice exactamente
+cuánto cuesta cada nivel de servicio para que pueda decidir con conocimiento de causa.
 
 \section{Opciones de diseño de la red de distribución}
 \label{sec:t06:opciones}
 
-\begin{guion}
-  \item \textbf{Envío directo} fabricante--cliente: cuándo conviene, qué ahorra y qué encarece.
-  \item \textbf{Centro de distribución con almacenaje}: la opción clásica; qué aporta la
-        agregación.
-  \item \textbf{Cross-docking}: qué es, cómo funciona físicamente, qué exige (información,
-        sincronización, volumen) y qué ahorra. Ejemplos.
-  \item \textbf{Milk runs}: rutas que recogen o entregan en varios puntos. Con envío directo y a
-        través de centro de distribución.
-  \item \textbf{Merge-in-transit}: consolidación en tránsito; caso Dell (recuperar el tema 1).
-  \item Cuadro comparativo de las opciones: coste de transporte, de inventario, de instalaciones,
-        tiempo de respuesta y variedad admisible.
-  \item Criterios para elegir según producto y cliente (valor, volumen, variedad, urgencia).
-\end{guion}
+La sección anterior trataba el número de instalaciones. Esta trata su \emph{papel}: qué ocurre —o
+no ocurre— dentro de ellas, y cómo se agrupan los envíos. Las preguntas de diseño son tres:
+
+\begin{enumerate}
+  \item ¿El transporte es directo o pasa por un punto intermedio?
+  \item Si pasa por un punto intermedio, ¿allí se almacena la mercancía o solo se transborda?
+  \item ¿Cada ruta sirve a un único destino o a varios?
+\end{enumerate}
+
+Combinando las respuestas salen las opciones que siguen.
+
+\subsection{Envío directo}
+
+\figuraRS[0.5]{tema-06/envio-directo}{Red de envíos directos: cada proveedor envía a cada destino
+sin pasar por ninguna instalación intermedia. Adaptado de Chopra y Meindl,
+figura~14-2.}{fig:t06:directo}
+
+En el \textbf{envío directo} toda la mercancía viaja del origen al destino sin etapas intermedias
+(figura~\ref{fig:t06:directo}). Cada envío se decide por separado: basta elegir cuánto se manda y
+en qué modo.
+
+Sus ventajas son la simplicidad y la rapidez. No hay almacenes que construir ni operar, no hay que
+coordinar nada con nadie, cada decisión es local y no afecta a las demás, y el tiempo de tránsito
+es el mínimo posible porque no hay paradas. Su inconveniente es el coste: solo sale a cuenta si el
+pedido de cada destino es lo bastante grande como para llenar un camión. Si no, se pagan portes de
+camión medio vacío, o se obliga al destino a pedir mucho más de lo que necesita —con el
+consiguiente inventario— para justificar el viaje.
+
+Home Depot es el ejemplo de manual: empezó con envíos directos a sus tiendas, que eran grandes y
+pedían en cantidades suficientes; cuando empezó a abrir tiendas pequeñas, el modelo dejó de
+funcionar.
+
+\subsection{Envío directo con milk runs}
+
+\figuraRS[0.9]{tema-06/milk-runs}{\emph{Milk runs}: un camión entrega desde un único proveedor en
+varios destinos (izquierda) o recoge en varios proveedores para un mismo destino (derecha).
+Adaptado de Chopra y Meindl, figura~14-3.}{fig:t06:milkruns}
+
+\begin{definicion}{Milk run}
+  Ruta en la que un mismo vehículo visita varios puntos: o bien recoge en varios proveedores para
+  un único destino, o bien entrega desde un único origen en varios destinos.
+\end{definicion}
+
+El nombre viene del reparto de leche a domicilio: un camión, muchas paradas pequeñas. La idea es
+conservar la ventaja del envío directo —no hay almacén intermedio— y eliminar su inconveniente —el
+camión medio vacío— consolidando varios puntos en un mismo viaje (figura~\ref{fig:t06:milkruns}).
+
+Los \emph{milk runs} tienen sentido cuando la cantidad destinada a cada punto es demasiado pequeña
+para llenar un camión, pero varios puntos están lo bastante cerca unos de otros como para que la
+suma sí lo llene. Permiten, además, entregas frecuentes y pequeñas sin disparar el coste, lo que
+los hace una pieza natural de los sistemas \emph{just in time}: Toyota los usa para alimentar sus
+plantas desde muchos proveedores, y Frito-Lay para repartir en tienda. El precio que se paga es la
+complejidad: ahora hay que decidir qué puntos van en cada ruta y en qué orden, es decir, resolver
+un problema de rutas de vehículos.
+
+\subsection{Centro de distribución con almacenaje}
+
+\figuraRS[0.5]{tema-06/cd-almacenaje}{Todos los envíos pasan por un centro de distribución que
+mantiene inventario. Adaptado de Chopra y Meindl, figura~14-4.}{fig:t06:cdalmacen}
+
+Es la opción clásica, y la que implícitamente hemos supuesto en toda la sección anterior: los
+proveedores envían a un centro de distribución, donde la mercancía \textbf{se almacena} hasta que
+los clientes la necesitan, y desde allí se sirve en lotes más pequeños
+(figura~\ref{fig:t06:cdalmacen}).
+
+Su virtud es que rompe el problema en dos tramos con economías distintas: el tramo de entrada se
+hace en cargas completas y de larga distancia, aprovechando todas las economías de escala, y el
+tramo de salida es corto porque el CD está cerca de sus clientes. Además, el inventario se agrega:
+un solo stock sirve a todos los clientes de la zona, con el ahorro que vimos en la
+ecuación~\eqref{eq:t06:raiz}.
+
+Se justifica cuando las economías de escala de entrada son importantes o cuando los envíos de
+salida no se pueden coordinar con los de entrada, porque los clientes piden cuando quieren y no
+cuando llega el camión. Su coste es el inventario inmovilizado en el CD y la manipulación
+asociada: la mercancía entra, se ubica, se guarda, se busca y se prepara.
+
+\subsection{Centro de distribución con cross-docking}
+
+\begin{definicion}{Cross-docking}
+  Operación en la que la mercancía recibida en una instalación se transborda directamente a los
+  vehículos de salida, sin pasar por el almacén: se recibe, se clasifica y se expide en el mismo
+  flujo, sin ubicarla en estanterías.
+\end{definicion}
+
+\figuraRS[0.6]{tema-06/cross-docking}{\emph{Cross-docking}: los camiones de entrada traen producto
+de un proveedor para varios clientes; los de salida llevan producto de varios proveedores para un
+cliente. Fuente de la imagen: ediacademy.com.}{fig:t06:crossdock}
+
+El flujo físico es el mismo que en un CD con almacenaje, con una diferencia decisiva: no hay
+almacenaje. Como muestra la figura~\ref{fig:t06:crossdock}, cada camión que llega trae producto de
+un proveedor destinado a varios clientes; en el muelle se desconsolida, se clasifica por cliente y
+se vuelve a cargar, de modo que cada camión que sale lleva producto de varios proveedores
+destinado a un solo cliente. La plataforma es, en realidad, un conmutador: un almacén de rotación
+altísima donde la mercancía permanece horas, no semanas.
+
+Las ventajas son considerables. El inventario en la red es mínimo, porque no hay stock en el punto
+intermedio. El coste de manipulación es mucho menor, ya que se ahorran las operaciones de
+ubicación, almacenaje, reposición y \emph{picking}: solo queda la manutención del transbordo. Y se
+conservan las economías de escala de ambos tramos, de entrada y de salida. El producto, además,
+fluye más deprisa, lo que importa mucho en artículos perecederos o de ciclo de vida corto.
+
+El precio es exigente, y por eso no todo el mundo puede hacerlo:
+
+\begin{itemize}
+  \item \textbf{Coordinación}. Los camiones de entrada y de salida tienen que estar en el muelle
+        casi a la vez. Un retraso en la entrada deja a los de salida esperando o saliendo
+        incompletos.
+  \item \textbf{Información}. Hay que saber de antemano qué viene en cada camión y a qué cliente
+        va cada bulto, lo que exige avisos de expedición electrónicos, identificación automática y
+        un sistema que lo orqueste.
+  \item \textbf{Volumen}. Solo funciona si hay bastante volumen para llenar camiones completos por
+        los dos lados.
+\end{itemize}
+
+En el diseño de una plataforma de \emph{cross-docking} las decisiones importantes son la geometría
+de la nave —en I, en U, en T, en L o en H, según cómo se enfrenten los muelles de entrada y
+salida—, la distribución interior, la programación de llegadas y salidas y los equipos de
+manutención. Dos objetivos las guían: minimizar las distancias que recorre la mercancía dentro de
+la plataforma y evitar la congestión en los muelles.
+
+Walmart construyó buena parte de su ventaja en costes sobre el \emph{cross-docking}: al abrir
+muchas tiendas grandes en una misma zona servida por un centro, la suma de los pedidos llena
+camiones tanto a la entrada como a la salida, y eso es exactamente lo que la técnica necesita.
+
+\subsection{Centro de distribución con milk runs}
+
+\figuraRS[0.45]{tema-06/cd-milk-runs}{Envíos a través de un centro de distribución que expide
+mediante rutas de reparto. Adaptado de Chopra y Meindl, figura~14-5.}{fig:t06:cdmilkruns}
+
+Es la combinación de las dos ideas anteriores (figura~\ref{fig:t06:cdmilkruns}): la entrada al
+centro se hace en cargas completas, y la salida se organiza en rutas que reparten a varios
+clientes cercanos. Se usa cuando lo que va a cada cliente es muy poco, demasiado poco para
+justificar un camión incluso desde un centro próximo.
+
+Seven-Eleven Japan es el caso canónico: hace \emph{cross-docking} de los productos frescos de sus
+proveedores en los centros de distribución y sale con \emph{milk runs} hacia las tiendas, varias
+veces al día. Así consigue reponer cantidades pequeñísimas con una frecuencia altísima sin que el
+coste de transporte se dispare. Es también la opción que más coordinación exige de todas las
+vistas hasta ahora, porque hay que sincronizar entradas, clasificación y rutas de salida.
+
+\subsection{Merge-in-transit}
+
+\begin{definicion}{Merge-in-transit (consolidación en tránsito)}
+  Esquema en el que los artículos de un mismo pedido, fabricados en sitios distintos, viajan por
+  separado y se consolidan en un punto intermedio del trayecto —habitualmente una plataforma del
+  transportista cercana al cliente— para entregarse juntos en un solo envío.
+\end{definicion}
+
+\figuraRS[0.75]{tema-06/merge-in-transit}{\emph{Merge-in-transit}: los productos salen de fábricas
+distintas y se consolidan en un punto del transportista antes de la entrega final. Adaptado de
+Chopra y Meindl, figura~4-7, \emph{In-Transit Merge Network}.}{fig:t06:merge}
+
+La idea es sutil y conviene no confundirla con el \emph{cross-docking}. En el \emph{cross-docking}
+lo que se reorganiza son \emph{envíos a clientes distintos}; en el \emph{merge-in-transit} lo que
+se junta son las \emph{partes de un mismo pedido} (figura~\ref{fig:t06:merge}). El cliente ha
+comprado un ordenador y un monitor; el ordenador sale de una fábrica y el monitor de otra; en vez
+de llevar ambos a un almacén propio, esperar a tenerlos juntos y luego expedirlos, cada uno viaja
+por su cuenta hasta una plataforma del operador logístico próxima al cliente, donde se unen el
+mismo día de la entrega.
+
+Lo que se gana es triple: menos inventario, porque no hace falta almacenar producto configurado en
+ningún sitio; transporte más eficiente, porque cada fábrica envía cargas completas a los puntos de
+consolidación; y, sobre todo, \textbf{aplazamiento} (\emph{postponement}) logístico, es decir,
+retrasar hasta el último momento posible la operación que convierte un conjunto de cajas en «el
+pedido del señor García». Hasta ese instante, cada caja sigue siendo inventario genérico
+utilizable por cualquier pedido.
+
+Lo que se exige es mucha coordinación y mucha información: hay que sincronizar envíos que salen de
+orígenes distintos para que coincidan en un punto y en un momento, y hay que saber en todo momento
+dónde está cada parte del pedido.
+
+\begin{caso}{Dell: merge-in-transit en la práctica}
+  En el tema~\ref{cap:t01} vimos cómo Dell combinaba el montaje bajo pedido (\emph{assembly to
+  order}) con el \emph{merge-in-transit}. El punto de desacoplo estaba en el montaje: componentes
+  contra previsión, ordenador contra pedido. El periférico —el monitor, por ejemplo— ni siquiera
+  pasaba por la fábrica de Dell.
+
+  La figura~\ref{fig:t01:delltrad} muestra el enfoque tradicional: todos los componentes confluyen
+  en un almacén central que mantiene inventario de todos ellos y desde el que se expide el pedido
+  completo. La figura~\ref{fig:t01:dellmerge} muestra el de Dell: cada artículo viaja directamente
+  desde su fábrica hasta un centro del operador logístico próximo al cliente, donde se consolidan
+  y se entregan juntos.
+
+  El resultado es que Dell no inmovilizaba inventario de monitores en ningún almacén propio: el
+  monitor salía del fabricante solo cuando existía un pedido que lo requería. Es una de las
+  razones de fondo del \emph{cash-to-cash} tan favorable que comentamos en el
+  tema~\ref{cap:t01}.
+\end{caso}
+
+\subsection{Redes a medida y criterios de elección}
+
+Las opciones anteriores se han presentado como alternativas excluyentes, y en la práctica no lo
+son. Lo habitual en una empresa de cierto tamaño es una \textbf{red a medida} (\emph{tailored
+network}): una combinación en la que cada producto y cada cliente se sirven por el canal que les
+conviene. Los productos de mucha rotación van directamente a las tiendas de mucha rotación; los de
+poca rotación se consolidan en el centro de distribución; las puntas y las urgencias viajan por
+paquetería. Se obtiene así lo mejor de cada opción, al precio de gestionar varias a la vez: una
+red a medida es, de todas, la que más coordinación e inversión en sistemas de información exige.
+
+El cuadro~\ref{tab:t06:opciones} resume el comportamiento de cada opción.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparación de las opciones de diseño. Reelaborado a partir de Chopra y Meindl,
+  tabla~14-2.}
+  \label{tab:t06:opciones}
+  \begin{tabular}{lllll}
+    \toprule
+    \textbf{Opción} & \textbf{Transporte} & \textbf{Inventario} & \textbf{Instalaciones}
+                    & \textbf{Coordinación} \\
+    \midrule
+    Envío directo         & Alto     & Alto     & Ninguna  & Baja \\
+    Directo con milk runs & Medio    & Medio    & Ninguna  & Media \\
+    CD con almacenaje     & Bajo     & Alto     & Alta     & Media \\
+    CD con cross-docking  & Bajo     & Muy bajo & Media    & Alta \\
+    CD con milk runs      & Muy bajo & Bajo     & Media    & Muy alta \\
+    Merge-in-transit      & Bajo     & Muy bajo & Del 3PL  & Muy alta \\
+    Red a medida          & Mínimo   & Mínimo   & Variable & Máxima \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Leído en vertical, el cuadro cuenta una historia única: según se baja por la tabla, bajan el coste
+de transporte y el inventario, y sube la complejidad de coordinación. \textbf{Lo que se ahorra en
+camiones y en stock se paga en coordinación e información.} Por eso las opciones de abajo solo son
+viables para empresas capaces de construir esa capacidad: no es casualidad que los ejemplos sean
+Walmart, Seven-Eleven o Dell.
+
+Para elegir, cuatro preguntas resuelven la mayoría de los casos:
+
+\begin{description}
+  \item[¿Qué volumen pide cada destino?] Si cada destino pide cargas completas, el envío directo
+        es imbatible por simplicidad. Si pide poco, hay que consolidar de alguna forma: con
+        \emph{milk runs} si los destinos están cerca unos de otros, con un centro intermedio si no
+        lo están.
+  \item[¿Cuál es la relación valor/volumen del producto?] Un producto caro y pequeño soporta
+        transporte rápido y pide poco inventario, lo que favorece las opciones sin almacenaje. Un
+        producto barato y voluminoso exige exprimir las economías de escala del transporte, lo que
+        favorece el centro de distribución.
+  \item[¿Cuánta variedad hay?] Mucha variedad hace inviable almacenar cerca del cliente: hay que
+        agregar el inventario y aceptar un plazo mayor, o aplazar la configuración con esquemas de
+        \emph{merge-in-transit}.
+  \item[¿Qué plazo exige el cliente?] Es la restricción que manda sobre todas las demás. Un plazo
+        corto obliga a acercar el producto al cliente, y por tanto a descentralizar, con el coste
+        que vimos en la sección~\ref{sec:t06:tradeoffs}.
+\end{description}
+
+Y conviene cerrar con la misma advertencia del tema~\ref{cap:t01}: ninguna de estas opciones es
+mejor que las demás en abstracto. Lo que las ordena es la estrategia de la empresa y lo que
+valoran sus clientes, que es justo el asunto del tema~\ref{cap:t07}.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~4, «Designing Distribution Networks and Applications to Online Sales», y
+        capítulo~14, «Transportation in a Supply Chain».
+  \item Christopher, M. (2011). \emph{Logistics and Supply Chain Management}, 4.ª ed. Prentice
+        Hall.
+  \item Observatorio del Transporte y la Logística en España (OTLE), Ministerio de Transportes y
+        Movilidad Sostenible: \url{https://otle.transportes.gob.es/}. Informes anuales con los
+        datos de reparto modal.
+  \item UNCTAD. \emph{Review of Maritime Transport}. Informe anual sobre el transporte marítimo
+        mundial.
+\end{itemize}

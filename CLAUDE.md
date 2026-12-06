@@ -143,13 +143,18 @@ Las figuras salen **del pptx del tema**, en vectorial, con
 1. copia el pptx y deja en cada diapositiva solo las formas que componen la figura (así el PDF no
    arrastra el título ni el texto del cuerpo que se solapa con el dibujo), quitando también la marca
    de oculta y el bloque de animaciones, que si no corrompe el fichero;
-2. exporta esa copia a PDF con PowerPoint vía COM (`SaveCopyAs`, formato 32), que es vectorial;
-3. recorta cada página a la caja de sus formas y después ajusta el recorte al dibujo real.
+2. vacía de adornos el patrón y los diseños de la copia (logos, bandas, filetes): no son formas de
+   la diapositiva, así que podarla no los quita y se colarían dentro del recorte. Se respetan los
+   marcadores de posición, de los que las formas conservadas heredan tamaño y posición;
+3. exporta esa copia a PDF con PowerPoint vía COM (`SaveCopyAs`, formato 32), que es vectorial;
+4. recorta cada página a la caja de sus formas y después ajusta el recorte al dibujo real.
 
 Para añadir figuras, ampliar el diccionario `TEMAS` del script: por cada una, el número de
 diapositiva y los índices (1..n, en el orden en que `python-pptx` las enumera) de las formas que la
-forman. Los PDF resultantes **sí se versionan** (`figuras/` está exceptuada en `.gitignore`): son el
-único rastro del pptx dentro del repositorio.
+forman. Opcionalmente, un tercer elemento `(arriba, derecha, abajo, izquierda)` en puntos recorta
+un poco más, para quitar restos que la propia forma arrastra (p. ej. una banda de color cortada
+dentro de una imagen). Los PDF resultantes **sí se versionan** (`figuras/` está exceptuada en
+`.gitignore`): son el único rastro del pptx dentro del repositorio.
 
 En el texto se insertan con `\figuraRS[ancho]{tema-01/nombre}{pie}{etiqueta}`, nunca con un
 `figure` a mano: cada estilo define su propia versión de la macro (tufte, por ejemplo, necesita
