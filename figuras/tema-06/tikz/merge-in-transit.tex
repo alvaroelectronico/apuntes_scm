@@ -1,0 +1,34 @@
+% Merge-in-transit: los artículos de un mismo pedido salen de fábricas
+% distintas y se consolidan en un punto del transportista antes de la entrega.
+% Redibujo propio de Chopra y Meindl, figura 4-7 "In-Transit Merge Network".
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  % --- Nodos ---------------------------------------------------------------
+  \foreach \i in {0,...,3} \node[cliente] (f\i) at (1.5+2.0*\i,0) {};
+  \node[cliente, minimum width=20mm] (min)  at (0.4,-2.4) {Minorista};
+  \node[cliente, minimum width=24mm] (cons) at (5.4,-2.4) {Consolidación};
+  \foreach \i in {0,...,2} \node[cliente, minimum width=24mm] (c\i)
+    at (1.5+2.7*\i,-4.8) {};
+
+  \node[cabecera, anchor=west] at (8.6,0)    {Fábricas};
+  \node[cabecera, anchor=west] at (8.6,-4.8) {Clientes};
+
+  % --- Flujo de producto ---------------------------------------------------
+  \foreach \i in {0,...,3} \draw[flujo] (f\i) -- (cons);
+  \foreach \i in {0,...,2} \draw[flujo] (cons) -- (c\i);
+
+  % --- Flujo de información ------------------------------------------------
+  \foreach \i in {0,...,2} \draw[info] (c\i) -- (min);
+  \foreach \i in {0,...,3} \draw[info] (min) -- (f\i);
+  \draw[info] (min) -- (cons);
+
+  % --- Leyenda -------------------------------------------------------------
+  \begin{scope}[shift={(6.6,-6.3)}]
+    \draw[flujo] (0,0.35) -- (0.9,0.35);
+    \node[cabecera, anchor=west] at (1.0,0.35) {Flujo de producto};
+    \draw[info]  (0,0) -- (0.9,0);
+    \node[cabecera, anchor=west] at (1.0,0) {Flujo de información};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

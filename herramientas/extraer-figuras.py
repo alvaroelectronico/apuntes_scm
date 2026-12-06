@@ -59,12 +59,7 @@ TEMAS = {
             "evolucion-modos":          (9,  [3]),
             "puerto-seco":              (20, [2]),
             "agregacion-inventarios":   (29, [2, 3], (12, 0, 0, 0)),
-            "envio-directo":            (37, [2]),
-            "cd-almacenaje":            (38, [2]),
             "cross-docking":            (40, [2]),
-            "milk-runs":                (44, [2]),
-            "cd-milk-runs":             (46, [2]),
-            "merge-in-transit":         (47, [3]),
         },
     }
 }

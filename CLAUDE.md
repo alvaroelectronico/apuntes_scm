@@ -161,8 +161,11 @@ dentro de una imagen). Los PDF resultantes **sí se versionan** (`figuras/` est�
 Las figuras que son un esquema o una curva cualitativa —no una foto ni una captura— se dibujan en
 TikZ en vez de traerlas del pptx: así salen vectoriales de verdad, con los rótulos en español y
 legibles a cualquier tamaño. La fuente de cada una es un documento `standalone` en
-`figuras/<tema>/tikz/<nombre>.tex` que empieza por `\input{figuras/_tikz-base}` (preámbulo común:
-tipografía de palo seco y los estilos `eje`, `curva`, `curvaalt` y `rotulo`). Se compilan con
+`figuras/<tema>/tikz/<nombre>.tex` que empieza por `\input{figuras/_tikz-base}`. Ese preámbulo
+común fija la tipografía (de palo seco, para que los rótulos se distingan del cuerpo del texto y
+salgan iguales en los tres estilos) y define los estilos que usan todas las figuras: `eje`,
+`curva`, `curvaalt` y `rotulo` para las gráficas; `proveedor`, `destino`, `centro`, `cliente`,
+`flujo`, `vacio`, `info` y `cabecera` para los esquemas de red. Se compilan con
 
 ```bash
 python -I herramientas/compilar-tikz.py tema-06            # todas las del tema

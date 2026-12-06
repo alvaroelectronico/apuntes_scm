@@ -5,10 +5,9 @@
 %     in a Supply Chain" (los dos recursos que el propio pptx declara en la diapositiva 4)
 %   - Christopher, M. (2011). Logistics and Supply Chain Management, 4.ª ed. (costes totales)
 %   - OTLE (transportes.gob.es): modos de transporte internacional de mercancías, 2007-2023
-% Figuras: figuras/tema-06/. Las de las opciones de red salen del pptx con
-%   herramientas/extraer-figuras.py; las cinco curvas de compromisos están
-%   redibujadas en TikZ (fuente en figuras/tema-06/tikz/, se compilan con
-%   herramientas/compilar-tikz.py).
+% Figuras: figuras/tema-06/. Las curvas de compromisos y los esquemas de red están dibujados en
+%   TikZ (fuente en figuras/tema-06/tikz/, se compilan con herramientas/compilar-tikz.py); las
+%   cuatro restantes salen del pptx con herramientas/extraer-figuras.py.
 % Procedencia de las figuras (verificada contra chopra_6ed.pdf salvo donde se indica):
 %   inventario-instalaciones -> TikZ, a partir de Chopra & Meindl, fig. 4-2
 %   transporte-instalaciones -> TikZ, a partir de Chopra & Meindl, fig. 4-3, añadiendo la
@@ -16,16 +15,18 @@
 %   coste-instalaciones      -> TikZ, a partir de Chopra & Meindl, fig. 4-4
 %   tiempo-respuesta         -> TikZ, a partir de Chopra & Meindl, fig. 4-1
 %   coste-nivel-servicio     -> TikZ, a partir de Chopra & Meindl, fig. 4-5
-%   envio-directo            -> Chopra & Meindl, fig. 14-2
-%   milk-runs                -> Chopra & Meindl, fig. 14-3
-%   cd-almacenaje            -> Chopra & Meindl, fig. 14-4
-%   cd-milk-runs             -> Chopra & Meindl, fig. 14-5
-%   merge-in-transit         -> Chopra & Meindl, fig. 4-7 "In-Transit Merge Network" en la 6.ª ed.
-%                               (el pptx la acredita como "figura 14-7", numeración de otra
-%                                edición; el contenido corresponde al capítulo 4)
 %   costes-totales           -> TikZ, a partir de Christopher (2011), "The total costs of a
 %                               distribution network"
-%   cross-docking            -> ediacademy.com/blog/edi-cross-dock (crédito del propio pptx)
+%   envio-directo            -> TikZ, a partir de Chopra & Meindl, fig. 14-2
+%   milk-runs                -> TikZ, a partir de Chopra & Meindl, fig. 14-3
+%   cd-almacenaje            -> TikZ, a partir de Chopra & Meindl, fig. 14-4
+%   cd-milk-runs             -> TikZ, a partir de Chopra & Meindl, fig. 14-5
+%   merge-in-transit         -> TikZ, a partir de Chopra & Meindl, fig. 4-7 "In-Transit Merge
+%                               Network" en la 6.ª ed. (el pptx la acredita como "figura 14-7",
+%                               numeración de otra edición; el contenido es del capítulo 4)
+%   cross-docking            -> ediacademy.com/blog/edi-cross-dock (crédito del propio pptx).
+%                               No se redibuja: es una ilustración de la operación física, no un
+%                               esquema de nodos, y ninguna versión en TikZ mejoraría el original
 %   puerto-seco              -> Papeles de Economía Española n.º 131 (2012), gráfico 1
 %   evolucion-modos          -> OTLE, Ministerio de Transportes y Movilidad Sostenible
 %   agregacion-inventarios   -> elaboración propia de la asignatura
@@ -527,8 +528,8 @@ Combinando las respuestas salen las opciones que siguen.
 
 \subsection{Envío directo}
 
-\figuraRS[0.5]{tema-06/envio-directo}{Red de envíos directos: cada proveedor envía a cada destino
-sin pasar por ninguna instalación intermedia. Adaptado de Chopra y Meindl,
+\figuraRS[0.5]{tema-06/envio-directo}{Red de envíos directos: cada proveedor envía a cada cliente
+sin pasar por ninguna instalación intermedia. Elaboración propia a partir de Chopra y Meindl,
 figura~14-2.}{fig:t06:directo}
 
 En el \textbf{envío directo} toda la mercancía viaja del origen al destino sin etapas intermedias
@@ -548,9 +549,10 @@ funcionar.
 
 \subsection{Envío directo con milk runs}
 
-\figuraRS[0.9]{tema-06/milk-runs}{\emph{Milk runs}: un camión entrega desde un único proveedor en
-varios destinos (izquierda) o recoge en varios proveedores para un mismo destino (derecha).
-Adaptado de Chopra y Meindl, figura~14-3.}{fig:t06:milkruns}
+\figuraRS[0.92]{tema-06/milk-runs}{Las dos variantes del \emph{milk run}: un camión reparte desde
+un único proveedor en varios clientes~(a), o recoge en varios proveedores para un mismo
+cliente~(b). El trazo discontinuo es el trayecto en vacío. Elaboración propia a partir de Chopra y
+Meindl, figura~14-3.}{fig:t06:milkruns}
 
 \begin{definicion}{Milk run}
   Ruta en la que un mismo vehículo visita varios puntos: o bien recoge en varios proveedores para
@@ -571,8 +573,9 @@ un problema de rutas de vehículos.
 
 \subsection{Centro de distribución con almacenaje}
 
-\figuraRS[0.5]{tema-06/cd-almacenaje}{Todos los envíos pasan por un centro de distribución que
-mantiene inventario. Adaptado de Chopra y Meindl, figura~14-4.}{fig:t06:cdalmacen}
+\figuraRS[0.61]{tema-06/cd-almacenaje}{Todos los envíos pasan por un centro de distribución que
+mantiene inventario. Elaboración propia a partir de Chopra y Meindl,
+figura~14-4.}{fig:t06:cdalmacen}
 
 Es la opción clásica, y la que implícitamente hemos supuesto en toda la sección anterior: los
 proveedores envían a un centro de distribución, donde la mercancía \textbf{se almacena} hasta que
@@ -640,8 +643,9 @@ camiones tanto a la entrada como a la salida, y eso es exactamente lo que la té
 
 \subsection{Centro de distribución con milk runs}
 
-\figuraRS[0.45]{tema-06/cd-milk-runs}{Envíos a través de un centro de distribución que expide
-mediante rutas de reparto. Adaptado de Chopra y Meindl, figura~14-5.}{fig:t06:cdmilkruns}
+\figuraRS[0.61]{tema-06/cd-milk-runs}{Envíos a través de un centro de distribución que expide
+mediante rutas de reparto; el trazo discontinuo es el regreso en vacío. Elaboración propia a
+partir de Chopra y Meindl, figura~14-5.}{fig:t06:cdmilkruns}
 
 Es la combinación de las dos ideas anteriores (figura~\ref{fig:t06:cdmilkruns}): la entrada al
 centro se hace en cargas completas, y la salida se organiza en rutas que reparten a varios
@@ -662,9 +666,10 @@ vistas hasta ahora, porque hay que sincronizar entradas, clasificación y rutas 
   transportista cercana al cliente— para entregarse juntos en un solo envío.
 \end{definicion}
 
-\figuraRS[0.75]{tema-06/merge-in-transit}{\emph{Merge-in-transit}: los productos salen de fábricas
-distintas y se consolidan en un punto del transportista antes de la entrega final. Adaptado de
-Chopra y Meindl, figura~4-7, \emph{In-Transit Merge Network}.}{fig:t06:merge}
+\figuraRS[0.76]{tema-06/merge-in-transit}{\emph{Merge-in-transit}: los productos salen de fábricas
+distintas y se consolidan en un punto del transportista antes de la entrega final. Elaboración
+propia a partir de Chopra y Meindl, figura~4-7, \emph{In-Transit Merge
+Network}.}{fig:t06:merge}
 
 La idea es sutil y conviene no confundirla con el \emph{cross-docking}. En el \emph{cross-docking}
 lo que se reorganiza son \emph{envíos a clientes distintos}; en el \emph{merge-in-transit} lo que

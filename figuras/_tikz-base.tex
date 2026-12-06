@@ -13,11 +13,26 @@
 \usepackage[scaled=0.92]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta, shapes.geometric}
 
 \tikzset{
+  % Curvas y ejes.
   eje/.style      = {-{Stealth[length=5pt]}, line width=0.5pt},
   curva/.style    = {line width=1pt, smooth, samples=120},
   curvaalt/.style = {curva, dash pattern=on 4pt off 3pt},
   rotulo/.style   = {font=\small, inner sep=2pt},
+  % Esquemas de red: nodos y flujos.
+  proveedor/.style = {circle, draw, line width=0.5pt, minimum size=6.5mm,
+                      inner sep=0pt},
+  destino/.style   = {draw, line width=0.5pt, rounded corners=2pt,
+                      minimum width=10mm, minimum height=5mm, inner sep=0pt},
+  centro/.style    = {regular polygon, regular polygon sides=6, draw,
+                      line width=0.5pt, minimum size=11mm, inner sep=0pt,
+                      font=\small},
+  cliente/.style   = {draw, line width=0.5pt, ellipse, minimum width=17mm,
+                      minimum height=7mm, inner sep=0pt},
+  flujo/.style     = {-{Stealth[length=4.5pt]}, line width=0.5pt},
+  vacio/.style     = {flujo, dash pattern=on 3pt off 2pt},
+  info/.style      = {flujo, dash pattern=on 2pt off 1.8pt},
+  cabecera/.style  = {font=\small, inner sep=2pt},
 }

@@ -1,0 +1,52 @@
+% Milk runs con envío directo, en sus dos variantes: un proveedor que reparte
+% en varios clientes y un vehículo que recoge en varios proveedores para un
+% mismo cliente. El trazo discontinuo es el trayecto en vacío.
+% Redibujo propio de Chopra y Meindl, figura 14-3.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+
+  % ===== Variante (a): un proveedor, varios clientes =======================
+  \begin{scope}
+    \foreach \i in {0,...,3} \node[proveedor] (p\i) at (0,-1.15*\i) {};
+    \foreach \i in {0,...,5} \node[destino]   (c\i) at (4.4,-1.15*\i) {};
+
+    \draw[flujo] (p0) -- (c0);
+    \draw[flujo] (c0) -- (c1);
+    \draw[flujo] (c1) -- (c2);
+    \draw[vacio] (c2) to[bend left=12] (p0);
+
+    \draw[flujo] (p0) -- (c3);
+    \draw[flujo] (c3) -- (c4);
+    \draw[flujo] (c4) -- (c5);
+    \draw[vacio] (c5) to[bend left=10] (p0);
+
+    \node[cabecera, anchor=south] at (0,0.55)   {Proveedores};
+    \node[cabecera, anchor=south] at (4.4,0.55) {Clientes};
+    \node[cabecera, anchor=north, align=center] at (2.2,-6.4)
+      {(a) Un proveedor reparte\\en varios clientes};
+  \end{scope}
+
+  % ===== Variante (b): varios proveedores, un cliente ======================
+  \begin{scope}[xshift=7.4cm]
+    \foreach \i in {0,...,5} \node[proveedor] (q\i) at (0,-1.15*\i) {};
+    \foreach \i in {0,...,3} \node[destino]   (d\i) at (4.4,-1.15*\i) {};
+
+    \draw[vacio] (d0) to[bend right=12] (q0);
+    \draw[flujo] (q0) to[bend right=35] (q1);
+    \draw[flujo] (q1) to[bend right=35] (q2);
+    \draw[flujo] (q2) -- (d0);
+
+    \draw[vacio] (d0) to[bend right=10] (q3);
+    \draw[flujo] (q3) to[bend right=35] (q4);
+    \draw[flujo] (q4) to[bend right=35] (q5);
+    \draw[flujo] (q5) -- (d0);
+
+    \node[cabecera, anchor=south] at (0,0.55)   {Proveedores};
+    \node[cabecera, anchor=south] at (4.4,0.55) {Clientes};
+    \node[cabecera, anchor=north, align=center] at (2.2,-6.4)
+      {(b) Un vehículo recoge en varios\\proveedores para un cliente};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

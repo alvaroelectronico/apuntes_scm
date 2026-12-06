@@ -1,0 +1,26 @@
+% Envíos a través de un centro de distribución que expide mediante rutas de
+% reparto. El trazo discontinuo es el regreso en vacío al centro.
+% Redibujo propio de Chopra y Meindl, figura 14-5.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \foreach \i in {0,...,4} \node[proveedor] (p\i) at (0,-1.15*\i) {};
+  \foreach \i in {0,...,5} \node[destino]   (c\i) at (7.2,-1.15*\i) {};
+  \node[centro] (cd) at (3.6,-2.6) {CD};
+
+  \foreach \i in {0,...,4} \draw[flujo] (p\i) -- (cd);
+
+  \draw[flujo] (cd) -- (c0);
+  \draw[flujo] (c0) -- (c1);
+  \draw[flujo] (c1) -- (c2);
+  \draw[vacio] (c2) to[bend left=8] (cd);
+
+  \draw[flujo] (cd) -- (c3);
+  \draw[flujo] (c3) -- (c4);
+  \draw[flujo] (c4) -- (c5);
+  \draw[vacio] (c5) to[bend right=8] (cd);
+
+  \node[cabecera, anchor=south] at (0,0.55)   {Proveedores};
+  \node[cabecera, anchor=south] at (7.2,0.55) {Clientes};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,20 @@
+% Todos los envíos pasan por un centro de distribución que mantiene inventario.
+% Redibujo propio de Chopra y Meindl, figura 14-4.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \foreach \i in {0,...,4} {
+    \node[proveedor] (p\i) at (0,-1.1*\i) {};
+    \node[destino]   (c\i) at (7.2,-1.1*\i) {};
+  }
+  \node[centro] (cd) at (3.6,-2.2) {CD};
+
+  \foreach \i in {0,...,4} {
+    \draw[flujo] (p\i) -- (cd);
+    \draw[flujo] (cd) -- (c\i);
+  }
+
+  \node[cabecera, anchor=south] at (0,0.5)   {Proveedores};
+  \node[cabecera, anchor=south] at (7.2,0.5) {Clientes};
+\end{tikzpicture}
+\end{document}

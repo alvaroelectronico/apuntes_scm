@@ -1,0 +1,18 @@
+% Red de envíos directos: cada proveedor sirve a cada cliente sin pasar por
+% ninguna instalación intermedia.
+% Redibujo propio de Chopra y Meindl, figura 14-2.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}
+  \foreach \i in {0,...,3} {
+    \node[proveedor] (p\i) at (0,-1.25*\i) {};
+    \node[destino]   (c\i) at (5.6,-1.25*\i) {};
+  }
+  \foreach \i in {0,...,3}
+    \foreach \j in {0,...,3}
+      \draw[flujo] (p\i) -- (c\j);
+
+  \node[cabecera, anchor=south] at (0,0.55)   {Proveedores};
+  \node[cabecera, anchor=south] at (5.6,0.55) {Clientes};
+\end{tikzpicture}
+\end{document}
