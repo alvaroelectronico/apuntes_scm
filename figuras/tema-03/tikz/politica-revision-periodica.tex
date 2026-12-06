@@ -1,0 +1,46 @@
+% Politica de revision periodica (T, NR): se revisa cada T y se pide lo que
+% falta para alcanzar el nivel de reposicion NR, de modo que el lote es
+% variable. Trazo continuo: inventario en mano; discontinuo: posicion de
+% inventario. Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.82cm, y=0.95cm]
+  \draw[eje] (0,0) -- (10.0,0);
+  \draw[eje] (0,0) -- (0,4.9);
+
+  % Posicion de inventario: salta a NR en cada revision
+  \draw[curvaalt] (0,1.0) -- (0,4.0) -- (1,3.0) -- (3,1.4) -- (3,4.0)
+                  -- (4,3.4) -- (6,1.2) -- (6,4.0) -- (7,3.1) -- (9,1.7);
+  % Inventario en mano: salta al recibir cada pedido
+  \draw[curva] (0,1.0) -- (1,0.0) -- (1,3.0) -- (3,1.4) -- (4,0.8)
+               -- (4,3.4) -- (6,1.2) -- (7,0.3) -- (7,3.1) -- (9,1.7);
+
+  % Nivel de reposicion
+  \draw[guia] (0,4.0) -- (9.6,4.0);
+  \node[rotulo, anchor=east] at (-0.1,4.0) {$NR$};
+
+  % Cotas de los lotes
+  \draw[cota] (0.25,1.0) -- (0.25,4.0);
+  \node[rotulo, anchor=west] at (0.3,2.5) {$Q_1$};
+  \draw[cota] (3.25,1.4) -- (3.25,4.0);
+  \node[rotulo, anchor=west] at (3.3,2.7) {$Q_2$};
+  \draw[cota] (6.25,1.2) -- (6.25,4.0);
+  \node[rotulo, anchor=west] at (6.3,2.6) {$Q_3$};
+
+  % Lead time
+  \draw[cota] (0,-0.35) -- (1,-0.35);
+  \node[rotulo, anchor=north] at (0.5,-0.4) {$LT$};
+
+  % Periodo fijo
+  \draw[cota] (0,-1.05) -- (3,-1.05);
+  \node[rotulo, anchor=north] at (1.5,-1.1) {$T$};
+  \draw[cota] (3,-1.05) -- (6,-1.05);
+  \node[rotulo, anchor=north] at (4.5,-1.1) {$T$};
+  \draw[cota] (6,-1.05) -- (9,-1.05);
+  \node[rotulo, anchor=north] at (7.5,-1.1) {$T$};
+  \foreach \x in {0,3,6,9} \draw[guia] (\x,0) -- (\x,-1.05);
+
+  \node[rotulo, anchor=south west] at (-0.1,5.0) {Nivel de inventario};
+  \node[rotulo, anchor=north east] at (10.0,-0.15) {$t$};
+\end{tikzpicture}
+\end{document}

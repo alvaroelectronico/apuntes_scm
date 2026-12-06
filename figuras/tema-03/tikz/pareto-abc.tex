@@ -1,0 +1,27 @@
+% Curva de Pareto de la clasificacion ABC: unos pocos articulos acumulan la
+% mayor parte del valor del inventario.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[eje] (0,0) -- (7.2,0);
+  \draw[eje] (0,0) -- (0,4.9);
+
+  \draw[curva, domain=0:6, samples=100]
+    plot (\x, {4.2*(1-exp(-\x))/(1-exp(-6))});
+
+  % Cortes A | B | C
+  \draw[guia] (1.2,0) -- (1.2,4.35);
+  \draw[guia] (3.0,0) -- (3.0,4.35);
+  \draw[guia] (0,2.94) -- (1.2,2.94);
+  \draw[guia] (0,3.99) -- (3.0,3.99);
+  \draw[guia] (0,4.2) -- (6.0,4.2);
+
+  \node[rotulo] at (0.6,1.2) {A};
+  \node[rotulo] at (2.1,1.2) {B};
+  \node[rotulo] at (4.5,1.2) {C};
+
+  \node[rotulo, anchor=south west] at (-0.1,5.0) {\% del valor anual acumulado};
+  \node[rotulo, anchor=north east] at (7.2,-0.15) {\% de artículos};
+\end{tikzpicture}
+\end{document}

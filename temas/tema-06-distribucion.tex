@@ -354,11 +354,12 @@ no duplica el stock de seguridad, lo multiplica por $\sqrt{2}\approx 1{,}41$.
 \begin{ejemplo}{Centralizar ocho almacenes regionales}
   Una empresa sirve a ocho regiones. La demanda semanal de cada región es independiente de las
   demás, con desviación típica $\sigma = 100$ unidades. El plazo de reaprovisionamiento es
-  $L = 2$ semanas y se quiere un nivel de servicio de ciclo del 95\,\% ($z = 1{,}645$).
+  $LT = 2$ semanas y se quiere un nivel de servicio de ciclo del 95\,\% ($k = 1{,}645$, en la
+  notación del tema~\ref{cap:t03}).
 
   Con un almacén por región, cada uno necesita
   \[
-    SS_{\text{región}} = z\,\sigma\sqrt{L} = 1{,}645 \cdot 100 \cdot \sqrt{2}
+    SS_{\text{región}} = k\,\sigma\sqrt{LT} = 1{,}645 \cdot 100 \cdot \sqrt{2}
     = 233 \text{ unidades},
   \]
   y el stock de seguridad de toda la red es $8 \cdot 233 = 1\,861$ unidades.

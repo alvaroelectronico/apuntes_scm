@@ -1,0 +1,45 @@
+% Politica de punto de pedido (PP, Q): se pide siempre la misma cantidad Q,
+% en cuanto la posicion de inventario baja al punto de pedido. Como la
+% demanda no es constante, el tiempo entre pedidos varia. Trazo continuo:
+% inventario en mano; discontinuo: posicion de inventario.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.60cm, y=1.05cm]
+  \draw[eje] (0,0) -- (13.6,0);
+  \draw[eje] (0,0) -- (0,4.5);
+
+  % Posicion de inventario: salta al lanzar cada pedido
+  \draw[curvaalt] (0,3.0) -- (2,1.0) -- (2,4.0) -- (3,3.0) -- (7,1.0)
+                  -- (7,4.0) -- (8,3.5) -- (11,1.0) -- (11,4.0)
+                  -- (12,3.167) -- (12.8,2.5);
+  % Inventario en mano: salta al recibir cada pedido
+  \draw[curva] (0,3.0) -- (3,0) -- (3,3.0) -- (8,0.5) -- (8,3.5)
+               -- (12,0.167) -- (12,3.167) -- (12.8,2.5);
+
+  % Punto de pedido
+  \draw[guia] (0,1.0) -- (13.2,1.0);
+  \node[rotulo, anchor=east] at (-0.2,1.0) {$PP$};
+
+  % Cota del lote: siempre el mismo
+  \draw[cota] (8.35,0.5) -- (8.35,3.5);
+  \node[rotulo, anchor=west] at (8.5,2.0) {$Q$};
+
+  % Lead time
+  \draw[cota] (2,-0.32) -- (3,-0.32);
+  \node[rotulo, anchor=north] at (2.5,-0.36) {$LT$};
+  \draw[guia] (2,0) -- (2,-0.32);
+
+  % Tiempos entre pedidos, distintos entre si
+  \draw[cota] (0,-0.95) -- (3,-0.95);
+  \node[rotulo, anchor=north] at (1.5,-1.0) {$T_1$};
+  \draw[cota] (3,-0.95) -- (8,-0.95);
+  \node[rotulo, anchor=north] at (5.5,-1.0) {$T_2$};
+  \draw[cota] (8,-0.95) -- (12,-0.95);
+  \node[rotulo, anchor=north] at (10,-1.0) {$T_3$};
+  \foreach \x in {0,3,8,12} \draw[guia] (\x,0) -- (\x,-0.95);
+
+  \node[rotulo, anchor=south west] at (-0.2,4.6) {Nivel de inventario};
+  \node[rotulo, anchor=north east] at (13.6,-0.15) {$t$};
+\end{tikzpicture}
+\end{document}

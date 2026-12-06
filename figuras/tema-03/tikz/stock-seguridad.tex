@@ -1,0 +1,38 @@
+% Que protege el stock de seguridad. Durante el plazo de entrega la demanda
+% puede seguir trayectorias distintas: la media consume justo la demanda
+% esperada, y el stock de seguridad cubre las trayectorias peores.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[eje] (0,0) -- (8.6,0);
+  \draw[eje] (0,0) -- (0,4.7);
+
+  % Antes de lanzar el pedido
+  \draw[curva] (0.4,4.6) -- (1.6,4.0);
+
+  % Trayectorias posibles durante el lead time
+  \draw[curva] (1.6,4.0) .. controls (3.4,3.4) and (4.6,3.0) .. (6.4,2.3);
+  \draw[curva] (1.6,4.0) .. controls (3.4,2.5) and (4.8,1.3) .. (6.4,0.15);
+  \draw[curvaalt] (1.6,4.0) -- (6.4,1.2);
+
+  % Stock de seguridad y demanda media durante el LT
+  \draw[guia] (0,1.2) -- (7.6,1.2);
+  \draw[guia] (1.6,4.0) -- (7.6,4.0);
+
+  \draw[cota] (7.2,1.2) -- (7.2,4.0);
+  \node[rotulo, anchor=west] at (7.3,2.6) {$\bar{D}_{LT}$};
+  \draw[cota] (7.2,0) -- (7.2,1.2);
+  \node[rotulo, anchor=west] at (7.3,0.6) {$SS = k\,\sigma_{LT}$};
+
+  % Lead time
+  \draw[guia] (1.6,4.0) -- (1.6,4.75);
+  \draw[guia] (6.4,0) -- (6.4,4.75);
+  \draw[cota] (1.6,4.6) -- (6.4,4.6);
+  \node[rotulo, anchor=south] at (4.0,4.62) {$LT$: riesgo de rotura};
+
+  \node[rotulo, anchor=east] at (-0.1,4.0) {$PP$};
+  \node[rotulo, anchor=south west] at (-0.1,5.15) {Inventario};
+  \node[rotulo, anchor=north east] at (8.6,-0.15) {$t$};
+\end{tikzpicture}
+\end{document}

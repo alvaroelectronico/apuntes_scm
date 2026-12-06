@@ -1,0 +1,35 @@
+% Las tres componentes del coste total anual del EOQ y su suma. El minimo
+% esta donde el coste de emision y el de tenencia se igualan, y la curva
+% total es muy plana a su alrededor.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[eje] (0,0) -- (7.0,0);
+  \draw[eje] (0,0) -- (0,4.9);
+
+  % Coste de compra: constante
+  \draw[curva, domain=0.15:6.2] plot (\x, 1.2);
+  \node[rotulo, anchor=west] at (6.25,1.2) {$C \cdot D$};
+
+  % Coste de tenencia: lineal
+  \draw[curva, domain=0.15:6.2] plot (\x, {0.45*\x});
+  \node[rotulo, anchor=west] at (6.25,2.79) {$H \cdot Q/2$};
+
+  % Coste de emision: hiperbola
+  \draw[curva, domain=0.55:6.2] plot (\x, {2.0/\x});
+  \node[rotulo, anchor=west] at (6.25,0.32) {$S \cdot D/Q$};
+
+  % Coste total
+  \draw[curva, domain=0.72:5.9] plot (\x, {1.2 + 0.45*\x + 2.0/\x});
+  \node[rotulo, anchor=west] at (5.95,4.19) {$C_T$};
+
+  % Optimo
+  \draw[guia] (2.108,0) -- (2.108,3.098) -- (0,3.098);
+  \node[rotulo, anchor=north] at (2.108,-0.08) {$Q^{*}$};
+  \node[rotulo, anchor=east] at (-0.08,3.098) {$C_T^{*}$};
+
+  \node[rotulo, anchor=south west] at (-0.1,5.0) {Coste por unidad de tiempo};
+  \node[rotulo, anchor=north east] at (7.0,-0.5) {Tamaño de pedido $Q$};
+\end{tikzpicture}
+\end{document}

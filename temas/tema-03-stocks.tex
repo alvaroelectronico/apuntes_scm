@@ -2,118 +2,1107 @@
 % Fuentes:
 %   - tema3_gestion_de_stocks/RS_T3_Inventarios (25-26)_2.pptx (86 diapositivas, versión más
 %     reciente de las tres que hay en la carpeta; guion del capítulo)
-%   - calculos_gestion_stocks.xlsx, ejercicios/ (hardware_supply, industrial_distributors)
-%   - metodologia_gestion_de_stocks.txt
-% Estado: guion pendiente de revisión.
+%   - calculos_gestion_stocks.xlsx (hojas gestion_stocks y bil: la calculadora de las dos
+%     políticas, cargada con los datos del ejemplo de Best Buy)
+%   - ejercicios/ (hardware_supply, industrial_distributors) y metodologia_gestion_de_stocks.txt
+%   - Chopra & Meindl, cap. 12 "Managing Uncertainty in a Supply Chain: Safety Inventory"
+%     y cap. 11 "Managing Economies of Scale: Cycle Inventory"
+%   - Heizer & Render (tabla de costes de tenencia, ejemplo ABC de Silicon Chips y descuentos)
+% Figuras: figuras/tema-03/. Todas dibujadas en TikZ (fuente en figuras/tema-03/tikz/, se
+%   compilan con herramientas/compilar-tikz.py), redibujando los gráficos de la presentación.
+% Todos los resultados numéricos se han recalculado de forma independiente y coinciden con los
+%   del pptx y del xlsx: EOQ 500 y CT 16 000 €/mes; descuentos 24 725 €/año con Q = 1000;
+%   revisión continua al 95 % (k exacto 1,645) SS 164, PP 414, CT 21 264 €/mes; revisión periódica al 95 %
+%   SS 285, NR 1035, CT 25 117 €/mes; ABC 72,4 / 22,9 / 4,7 %; Dell rotación 102,26.
+% Erratas detectadas en el pptx (avisadas, no reproducidas aquí): diapositivas 49 y 59 dicen
+%   "99,7 %" donde el nivel de servicio es 97,7 %; la 61 etiqueta NR = 1269 cuando con k = 2
+%   corresponde NR = 1096 (el coste que calcula sí es el de k = 2).
+% Estado: desarrollado.
 
 \chapter{Gestión de stocks}
 \label{cap:t03}
 
-\begin{guion}
-  \item Objetivos: identificar tipos de inventario, aplicar el EOQ, dimensionar el stock de
-        seguridad y valorar los sistemas de punto de pedido y de revisión periódica.
-  \item Enlace con el tema 2: el error de previsión es el dato de entrada del stock de seguridad.
-\end{guion}
+El tema anterior terminaba con un número y una advertencia: una previsión y su error. Este empieza
+justo ahí. Si la previsión fuera exacta no haría falta ningún stock: cada unidad llegaría el día
+que se necesita. Como no lo es —y como además pedir cuesta dinero cada vez— hay que decidir cuánto
+material tener parado y dónde.
+
+Esa decisión es el asunto del tema. Tiene dos caras que conviene separar desde el principio,
+porque responden a razones distintas y se calculan de forma distinta. La primera es de
+\textbf{economía de escala}: aunque la demanda fuera perfectamente conocida, convendría pedir en
+lotes para no pagar el coste de emisión demasiadas veces, y ese lote genera inventario. La segunda
+es de \textbf{incertidumbre}: como la demanda no se conoce, hay que llevar algo de más para no
+quedarse sin producto. Al primer inventario se le llama cíclico y al segundo, de seguridad.
+
+El objetivo no es tener el mínimo inventario posible. Es tener el inventario adecuado, que casi
+nunca es cero.
 
 \section{Qué son los stocks y por qué existen}
 \label{sec:t03:concepto}
 
-\begin{guion}
-  \item Stock, existencias e inventario: de dónde viene cada término y por qué se usan como
-        sinónimos.
-  \item Tipos según el estado de transformación: suministros, trabajo en curso (WIP), producto
-        terminado.
-  \item Tipos según su función: cíclico, de seguridad, en tránsito, de desacoplamiento, de
-        anticipación, especulativo. Un ejemplo de cada uno.
-  \item Por qué no tener stock: coste financiero y de espacio, entorpece el flujo, oculta
-        problemas operativos (la metáfora del nivel del agua).
-  \item Por qué sí tenerlo: desacoplar etapas, absorber incertidumbre, aprovechar economías de
-        escala.
-  \item El objetivo no es inventario cero, sino la cantidad adecuada en el sitio adecuado.
-\end{guion}
+\subsection{Tres palabras para lo mismo}
+
+En la práctica se usan indistintamente tres términos que no nacieron como sinónimos, y conviene
+saber de dónde viene cada uno para no desconcertarse al leer.
+
+\begin{description}
+  \item[Stock.] Bienes y materiales que forman parte del activo de la empresa y que se acumulan
+        para uso futuro, con el fin de posibilitar la producción o satisfacer la demanda de los
+        clientes. Es el término más general y el que se usará aquí por defecto.
+  \item[Existencias.] Mercancías almacenadas destinadas a la venta. En contabilidad, la cuenta en
+        la que se anotan los movimientos relativos al stock. Por extensión, sinónimo de stock.
+  \item[Inventario.] Originalmente, la \emph{lista} de los bienes y materiales que componen el
+        stock —de ahí «hacer inventario»—. Por extensión, y por traducción directa del inglés
+        \emph{inventory}, se usa también como sinónimo de stock.
+\end{description}
+
+\subsection{Tipos de inventario según el estado de transformación}
+
+La primera clasificación mira dónde está el material dentro del proceso productivo:
+
+\begin{description}
+  \item[Suministros.] Materias primas, componentes, envases y embalajes, consumibles. Todo lo que
+        ha entrado pero todavía no se ha transformado.
+  \item[Trabajo en curso] (WIP, \emph{work in process}). Material que ya ha sufrido alguna
+        transformación o montaje y está a la espera de completar el proceso.
+  \item[Productos terminados.] Los que se venden al cliente. Cabe añadir los subproductos, que se
+        obtienen durante la fabricación pero no se incorporan al producto final.
+\end{description}
+
+Esta clasificación parece meramente descriptiva, pero tiene consecuencias. Las tres categorías no
+valen lo mismo: una unidad de producto terminado incorpora todo el coste añadido del proceso, de
+modo que inmovilizar un euro en producto terminado es bastante más caro que inmovilizarlo en
+materia prima. Y tampoco son igual de flexibles: la materia prima puede acabar siendo cualquiera
+de las variantes del producto, mientras que el producto terminado ya no puede ser otra cosa. Esa
+es, dicho sea de paso, toda la lógica del aplazamiento de la diferenciación que aparecerá en el
+tema~\ref{cap:t07}.
+
+\subsection{Tipos de inventario según su función}
+
+La clasificación que de verdad importa para gestionar es la que pregunta \emph{para qué} está ahí
+ese material, porque cada función se dimensiona con un cálculo distinto.
+
+\begin{description}
+  \item[Cíclico.] El que resulta de pedir o fabricar por lotes en lugar de unidad a unidad. Si se
+        compran 500 ordenadores cada quince días y se venden a ritmo constante, el inventario
+        medio asociado es de 250 unidades. Es el inventario del que se ocupa el modelo EOQ de la
+        sección~\ref{sec:t03:eoq}.
+  \item[De seguridad.] El que se lleva de más para absorber las desviaciones de la demanda o del
+        plazo de entrega respecto a lo previsto. Es el de la sección~\ref{sec:t03:seguridad}.
+  \item[En tránsito.] El que está viajando entre dos puntos de la red. No se puede usar, pero ya
+        está pagado: un contenedor de Shanghái a Valencia son cinco semanas de material
+        inmovilizado. Crece con la distancia y con el plazo, y es la razón de que acercar el
+        aprovisionamiento libere caja.
+  \item[De desacoplamiento.] El que se coloca entre dos etapas de un proceso para que puedan
+        funcionar a ritmos distintos sin pararse la una a la otra. Un pulmón entre dos máquinas
+        de velocidades diferentes es el ejemplo de manual.
+  \item[De anticipación.] El que se acumula a propósito antes de un pico previsible de demanda o
+        de una parada de producción: el turrón que se fabrica en julio, el stock que se levanta
+        antes de las vacaciones de agosto de la fábrica.
+  \item[Especulativo.] El que se compra porque se espera que el precio suba, o para aprovechar
+        una oferta puntual. Su razón de ser es financiera, no logística.
+\end{description}
+
+Conviene fijarse en que un mismo palé puede ser de dos tipos a la vez: la clasificación es de la
+\emph{función}, no del material. Y conviene fijarse también en que solo los dos primeros se
+calculan con modelos; los demás se deciden.
+
+\subsection{Por qué no tener stock}
+
+El stock tiene mala prensa, y en buena medida con razón:
+
+\begin{description}
+  \item[Cuesta dinero.] Y bastante más de lo que suele parecer. La
+        tabla~\ref{tab:t03:costes-tenencia} desglosa el coste anual de mantener inventario como
+        porcentaje de su valor: en torno al 26\,\%, con la financiación como componente mayor.
+        Mantener un millón de euros en almacén cuesta del orden de un cuarto de millón al año.
+  \item[Dificulta las operaciones.] Ocupa espacio, hay que moverlo, contarlo, asegurarlo y
+        buscarlo.
+  \item[Entorpece el flujo.] Cuanto más material hay en curso, más tarda una unidad concreta en
+        atravesar el sistema. Es la ley de Little vista desde el lado incómodo.
+  \item[Oculta problemas.] Este es el argumento del \emph{lean} y el más interesante de los
+        cuatro. La metáfora habitual es la del nivel del agua: el stock es agua en un canal y los
+        problemas operativos —averías, cambios de formato lentos, defectos, proveedores poco
+        fiables— son rocas en el fondo. Con mucha agua el barco navega sin notarlas. Bajar el
+        nivel es incómodo porque aparecen las rocas, pero es la única forma de saber que están
+        ahí y de quitarlas.
+\end{description}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coste anual de mantener inventario, como porcentaje de su valor. Entre paréntesis, el
+  rango habitual. Fuente: Heizer y Render.}
+  \label{tab:t03:costes-tenencia}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Concepto} & \textbf{\% del valor} \\
+    \midrule
+    Espacio (alquiler, impuestos, seguros)                  & 6\,\% (3--10\,\%) \\
+    Manipulación (energía, amortización de equipos, operación) & 3\,\% (1--3,5\,\%) \\
+    Mano de obra (recepción, manipulación, seguridad)       & 3\,\% (3--5\,\%) \\
+    Inversión (coste financiero, seguros)                   & 11\,\% (6--24\,\%) \\
+    Robos, roturas y obsolescencia                          & 3\,\% (2--5\,\%) \\
+    \midrule
+    \textbf{Total}                                          & \textbf{26\,\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Por qué sí tenerlo}
+
+Y sin embargo todas las empresas tienen stock, porque resuelve tres problemas que de otro modo no
+tienen solución: \textbf{desacopla} etapas que no pueden ir al mismo ritmo, \textbf{absorbe} la
+incertidumbre de la demanda y del suministro, y permite \textbf{aprovechar economías de escala} en
+la compra, la producción y el transporte.
+
+De ahí la formulación que vale como resumen del tema entero, en palabras de Chase, Jacobs y
+Aquilano: hace falta la cantidad adecuada del producto en el momento adecuado. Ni el inventario
+cero ni el almacén lleno son objetivos; son síntomas.
 
 \section{Cómo se describe un sistema de inventario}
 \label{sec:t03:sistemas}
 
-\begin{guion}
-  \item Posición de inventario = inventario en mano + inventario pedido pendiente de recibir.
-        Por qué hay que razonar con la posición y no con el físico.
-  \item Las dos decisiones de siempre: cuánto pedir (tamaño de lote) y cuándo pedir.
-  \item «¿Muchas veces poco o pocas veces mucho?» como pregunta que vertebra el tema.
-  \item Las dos políticas básicas, con su gráfico de dientes de sierra:
-  \item \quad punto de pedido $(PP, Q)$: revisión continua, lote fijo, momento variable;
-  \item \quad revisión periódica $(T, NR)$: momento fijo, lote variable hasta el nivel de reposición.
-  \item Factores que condicionan la elección: tipo de demanda (independiente/dependiente,
-        determinista/estocástica), lead time, horizonte, restricciones de capacidad y de lote.
-  \item Los tres costes relevantes: aprovisionamiento (emisión), tenencia y rotura.
-  \item Rotura con demanda diferida (coste de carencia) frente a demanda perdida: qué se pierde en
-        cada caso y por qué es tan difícil de cuantificar.
-\end{guion}
+\subsection{Posición de inventario}
+
+Antes de decidir nada hay que fijar sobre qué cantidad se decide, y aquí está el primer error
+clásico.
+
+\begin{definicion}{Posición de inventario}
+  Suma del \emph{inventario en mano} —el físico disponible para atender la demanda— y el
+  \emph{inventario pedido}, es decir, el ya solicitado al proveedor y pendiente de recepción.
+\end{definicion}
+
+Todas las decisiones de reaprovisionamiento se toman sobre la posición, nunca sobre el físico. La
+razón es sencilla: si se mira solo lo que hay en el almacén, en cuanto el plazo de entrega es
+apreciable se vuelve a pedir antes de que llegue el pedido anterior, y luego otra vez, y se
+acumula una cadena de pedidos que nadie necesitaba. El inventario pedido ya está comprometido;
+contarlo es lo que evita duplicar.
+
+\subsection{Las dos decisiones}
+
+El objetivo de un sistema de gestión de inventarios es mejorar el compromiso entre coste y nivel
+de servicio mediante reglas que regulen cómo se lanzan las órdenes de compra o de producción de
+cada material. Esas reglas responden siempre a dos preguntas:
+
+\begin{itemize}
+  \item \textbf{Cuánto pedir}, es decir, el tamaño de lote.
+  \item \textbf{Cuándo pedir}, o cada cuánto, es decir, el tiempo entre pedidos.
+\end{itemize}
+
+Y las dos son en realidad la misma pregunta mirada desde dos lados, porque con una demanda dada,
+fijar el lote fija la frecuencia. La formulación que mejor resume el tema es: \emph{¿pedimos
+muchas veces poco o pocas veces mucho?}
+
+\subsection{Las dos políticas básicas}
+
+Hay dos maneras de contestar, y la diferencia está en cuál de las dos cosas se deja fija.
+
+\begin{description}
+  \item[Punto de pedido $(PP, Q)$, o revisión continua.] Se vigila la posición de inventario de
+        forma continua y, en cuanto baja al \emph{punto de pedido} $PP$, se lanza un pedido de
+        una cantidad fija $Q$. El lote es siempre el mismo; el momento, variable
+        (figura~\ref{fig:t03:pp}).
+  \item[Revisión periódica $(T, NR)$.] Se revisa el inventario cada $T$ unidades de tiempo —y
+        solo entonces— y se pide la cantidad que falte para alcanzar un \emph{nivel de
+        reposición} $NR$. El momento es siempre el mismo; el lote, variable
+        (figura~\ref{fig:t03:tnr}).
+\end{description}
+
+\figuraRS[0.62]{tema-03/politica-punto-pedido}{Política de punto de pedido $(PP, Q)$. El lote $Q$
+es siempre el mismo y el tiempo entre pedidos varía con la demanda. En trazo continuo, el
+inventario en mano, que salta cuando llega el pedido; en trazo discontinuo, la posición de
+inventario, que salta cuando se lanza.}{fig:t03:pp}
+
+\figuraRS[0.63]{tema-03/politica-revision-periodica}{Política de revisión periódica $(T, NR)$. Se
+revisa cada $T$ y se pide lo que falta hasta $NR$, de modo que ahora lo fijo es el momento y lo
+variable, el lote.}{fig:t03:tnr}
+
+Merece la pena mirar las dos figuras juntas, porque enseñan algo que las fórmulas esconden. En
+ambas aparecen dos líneas: la posición de inventario y el inventario en mano. Saltan en instantes
+distintos —la posición al \emph{lanzar} el pedido, el físico al \emph{recibirlo}— y la distancia
+entre ellas es exactamente el material en camino. Durante el plazo de entrega la empresa está
+expuesta: ya no puede hacer nada y tiene que aguantar con lo que hay. Ese intervalo es el que
+determina todo lo que viene después.
+
+\subsection{Qué condiciona la elección}
+
+La elección entre una política y otra, y el modelo que corresponde a cada caso, depende de:
+
+\begin{description}
+  \item[El tipo de demanda.] \emph{Independiente} —la de un producto final, que viene del
+        mercado y hay que prever— frente a \emph{dependiente} —la de un componente, que se deduce
+        de la del producto que lo incorpora y por tanto se calcula, no se prevé—. Y
+        \emph{determinista} frente a \emph{no determinista}. Este tema trata la demanda
+        independiente, primero determinista y luego estocástica.
+  \item[El plazo de entrega.] Cuanto más largo, más tiempo de exposición y más stock de
+        seguridad.
+  \item[El horizonte temporal] y si el proceso se repite indefinidamente o tiene un final
+        —un producto de temporada, por ejemplo, se gestiona con otros modelos—.
+  \item[Las restricciones] de capacidad de almacenamiento, de tamaño mínimo de lote, de
+        múltiplos de palé o de contenedor.
+  \item[Los costes relevantes], que es lo que viene a continuación.
+\end{description}
+
+\subsection{Los tres costes}
+
+Toda la gestión de stocks se juega entre tres costes, y casi todo el contenido del tema consiste
+en ponerlos en una balanza.
+
+\begin{description}
+  \item[Coste de aprovisionamiento o de emisión ($S$).] Lo que cuesta poner un pedido,
+        \emph{independientemente de su tamaño}: tramitación administrativa, transporte,
+        recepción, inspección, y en producción la preparación de la máquina. Es el que empuja a
+        pedir pocas veces y mucho.
+  \item[Coste de tenencia ($H$).] Lo que cuesta mantener una unidad en el almacén durante una
+        unidad de tiempo (tabla~\ref{tab:t03:costes-tenencia}). Es el que empuja a pedir muchas
+        veces y poco. Muy a menudo se expresa como un porcentaje $i$ del valor unitario, de modo
+        que $H = i \cdot C$.
+  \item[Coste de rotura.] Lo que cuesta no poder servir, y es el más difícil de estimar de los
+        tres.
+\end{description}
+
+El coste de rotura merece una distinción, porque no es lo mismo una cosa que otra:
+
+\begin{description}
+  \item[Demanda insatisfecha diferida] (coste de carencia). El cliente espera: el pedido se sirve
+        tarde. Se pierde imagen, se arriesgan ventas futuras y, si quien espera es una fábrica,
+        hay un coste de oportunidad por maquinaria parada.
+  \item[Demanda insatisfecha perdida] (coste de rotura propiamente dicho). El cliente se va: se
+        pierde la venta, además de la imagen y de las ventas futuras.
+\end{description}
+
+Que un caso u otro se dé depende del producto y del mercado, no de la empresa: quien necesita un
+recambio concreto espera; quien quiere un refresco compra el de al lado. La dificultad práctica es
+que ninguno de los dos se deja medir con honestidad —¿cuánto vale la imagen perdida?—, y por eso
+los modelos que siguen esquivan el problema de una manera elegante: en vez de poner precio a la
+rotura, se fija un \textbf{nivel de servicio} objetivo y se calcula el stock que hace falta para
+sostenerlo. La dirección decide el nivel de servicio; el modelo calcula el stock.
 
 \section{Demanda determinista: el modelo EOQ}
 \label{sec:t03:eoq}
 
-\begin{guion}
-  \item Las diez hipótesis del modelo, una a una, y qué implica cada una.
-  \item Planteamiento del coste total anual: emisión + tenencia (+ compra).
-  \item Deducción de la fórmula de Harris-Wilson y resultado $Q^{*}=\sqrt{2DS/h}$.
-  \item Lectura del gráfico de curvas de coste: por qué el óptimo es plano y qué consecuencia
-        práctica tiene (equivocarse en $Q$ cuesta poco).
-  \item El EOQ como política de punto de pedido: calcular $PP$ a partir del lead time.
-  \item Cuidado con las unidades de tiempo: todo anual o todo mensual, nunca mezclado.
-  \item Ejemplos numéricos del tema.
-\end{guion}
+\subsection{Las hipótesis}
+
+El modelo EOQ (\emph{economic order quantity}) es el más antiguo y el más usado de la gestión de
+stocks. Responde a la pregunta de cuánto pedir cada vez, en el caso más simple posible. Conviene
+enumerar sus hipótesis una a una, porque saber cuáles se rompen en cada aplicación real es la
+mitad del oficio:
+
+\begin{enumerate}
+  \item Un único artículo, gestionado con independencia de los demás.
+  \item La demanda es conocida y constante a lo largo del tiempo.
+  \item El reaprovisionamiento se hace en un solo lote y es instantáneo: todo el lote entra a la
+        vez.
+  \item El plazo de entrega es conocido y constante.
+  \item El coste unitario no depende de la cantidad pedida.
+  \item El coste de emisión no depende de la cantidad pedida.
+  \item El coste de tenencia por unidad de tiempo es lineal con el nivel de inventario.
+  \item No se permite rotura de stock.
+  \item No hay restricciones de capacidad.
+  \item El proceso continúa indefinidamente.
+\end{enumerate}
+
+Ninguna se cumple del todo, y aun así el modelo se usa en todas partes. La
+sección~\ref{sec:t03:plano} explica por qué funciona pese a ello.
+
+Bajo estas hipótesis el inventario dibuja los dientes de sierra perfectos de la
+figura~\ref{fig:t03:dientes}: entra un lote $Q$, se consume a ritmo constante $D$ hasta agotarse,
+y justo entonces entra el siguiente. Como la demanda y el plazo son conocidos, el pedido se lanza
+exactamente $LT$ antes del agotamiento, y no hace falta ningún stock de seguridad.
+
+\figuraRS[0.61]{tema-03/eoq-dientes}{Evolución del inventario en el modelo EOQ. El lote llega
+justo cuando el anterior se agota, de modo que el inventario medio es $Q/2$ y el pedido se lanza
+al llegar al punto de pedido $PP = D \cdot LT$.}{fig:t03:dientes}
+
+\subsection{La fórmula}
+
+Con la notación $Q$ para el tamaño de pedido, $C$ para el precio unitario, $D$ para la demanda por
+unidad de tiempo, $S$ para el coste de emisión por pedido y $H$ para el coste de tenencia por
+unidad y unidad de tiempo, el coste total por unidad de tiempo es
+
+\begin{equation}
+  C_T(Q) \;=\; \underbrace{C \cdot D}_{\text{compra}}
+         \;+\; \underbrace{\frac{D}{Q}\,S}_{\text{emisión}}
+         \;+\; \underbrace{\frac{Q}{2}\,H}_{\text{tenencia}} ,
+  \label{eq:t03:ct}
+\end{equation}
+
+donde $D/Q$ es el número de pedidos por unidad de tiempo y $Q/2$ el inventario medio. El primer
+término no depende de $Q$ —se compra lo mismo se pida como se pida—, así que no influye en el
+óptimo, pero conviene arrastrarlo porque en cuanto el precio dependa de la cantidad
+(sección~\ref{sec:t03:descuentos}) pasará a ser decisivo.
+
+Derivando~\eqref{eq:t03:ct} respecto a $Q$ e igualando a cero se obtiene la \textbf{fórmula de
+Harris-Wilson}:
+
+\begin{equation}
+  Q^{*} \;=\; \sqrt{\frac{2\,D\,S}{H}} .
+  \label{eq:t03:eoq}
+\end{equation}
+
+Y una propiedad que conviene recordar porque sirve de comprobación: en el óptimo, el coste de
+emisión y el de tenencia son iguales. Si al resolver un ejercicio no salen iguales, hay un error.
+
+\figuraRS[0.58]{tema-03/curvas-coste-eoq}{Las componentes del coste total. El coste de emisión
+decrece con el lote y el de tenencia crece; el mínimo de la suma está donde se cruzan. Nótese lo
+plana que es la curva total alrededor del óptimo.}{fig:t03:curvas}
+
+\begin{ejemplo}{El tamaño de pedido de un ordenador en Best Buy}
+  La demanda de un modelo concreto de ordenador en Best Buy es de 1\,000 unidades al mes. Hay un
+  coste fijo de colocación, transporte y recepción de 4\,000~€ por pedido. El coste de tenencia es
+  de 32~€ por ordenador y mes. El plazo de entrega del proveedor es de 0,25 meses, una semana
+  aproximadamente.
+
+  Aplicando~\eqref{eq:t03:eoq},
+  \[
+    Q^{*} = \sqrt{\frac{2 \cdot 1000 \cdot 4000}{32}} = \sqrt{250\,000} = 500 \text{ ordenadores},
+  \]
+  lo que supone $D/Q^{*} = 2$ pedidos al mes, uno cada $T = Q^{*}/D = 0,5$ meses. El punto de
+  pedido es
+  \[
+    PP = D \cdot LT = 1000 \cdot 0{,}25 = 250 \text{ unidades},
+  \]
+  es decir, se pide cuando la posición de inventario baja a 250. Los costes relevantes son
+  \[
+    \text{emisión} = \frac{1000}{500}\cdot 4000 = 8\,000 \text{ €/mes}, \qquad
+    \text{tenencia} = \frac{500}{2}\cdot 32 = 8\,000 \text{ €/mes},
+  \]
+  iguales, como debía ser, y $C_T = 16\,000$~€/mes sin contar la compra.
+\end{ejemplo}
+
+\subsection{Dos avisos prácticos}
+\label{sec:t03:plano}
+
+\subsubsection*{Las unidades de tiempo}
+
+El error más frecuente al aplicar la fórmula no está en la fórmula, sino en las unidades. $D$ y
+$H$ tienen que estar referidos al \emph{mismo} periodo, y da igual cuál sea mientras sea el mismo.
+La tabla~\ref{tab:t03:unidades} lo comprueba con el ejemplo anterior: en meses, en años o en
+semanas sale lo mismo, 500 unidades, porque al cambiar de unidad $D$ y $H$ se multiplican o se
+dividen por el mismo factor y este se cancela dentro de la raíz.
+
+\begin{table}[htbp]
+  \centering
+  \caption{El mismo ejemplo con tres unidades de tiempo distintas. El EOQ no depende de la unidad
+  elegida; el coste por unidad de tiempo, sí.}
+  \label{tab:t03:unidades}
+  \begin{tabular}{lrrr}
+    \toprule
+    & \textbf{Mes} & \textbf{Año} & \textbf{Semana} \\
+    \midrule
+    Demanda $D$              & 1\,000 ud./mes & 12\,000 ud./año & 250 ud./semana \\
+    Coste de emisión $S$     & 4\,000 €       & 4\,000 €        & 4\,000 € \\
+    Coste de tenencia $H$    & 32 €/ud. y mes & 384 €/ud. y año & 8 €/ud. y semana \\
+    \midrule
+    $Q^{*}$                  & 500            & 500             & 500 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Lo que sí cambia con la unidad es el coste: 16\,000~€ al mes son 192\,000~€ al año. Conviene
+decir siempre respecto a qué periodo se está dando un coste.
+
+\subsubsection*{El óptimo es muy plano}
+
+La segunda observación es la que explica por qué el EOQ sobrevive a sus diez hipótesis. La función
+de coste~\eqref{eq:t03:ct} es muy plana alrededor del mínimo
+(figura~\ref{fig:t03:curvas}), de modo que equivocarse en $Q$ cuesta poco. Con los datos del
+ejemplo:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coste mensual del ejemplo de Best Buy con distintos tamaños de lote. Alrededor del
+  óptimo la curva es muy plana.}
+  \label{tab:t03:plano}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Lote} & \textbf{Emisión} & \textbf{Tenencia} & \textbf{Total} \\
+    \midrule
+    $Q = 250$ (la mitad)   & 16\,000 & 4\,000  & 20\,000 \\
+    $Q = 400$              & 10\,000 & 6\,400  & 16\,400 \\
+    $Q^{*} = 500$          & 8\,000  & 8\,000  & \textbf{16\,000} \\
+    $Q = 600$              & 6\,667  & 9\,600  & 16\,267 \\
+    $Q = 1000$ (el doble)  & 4\,000  & 16\,000 & 20\,000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Equivocarse un 20\,\% en el lote cuesta menos de un 3\,\% de coste; equivocarse en un factor dos
+—en cualquiera de los dos sentidos— cuesta un 25\,\%. La consecuencia práctica es importante y
+tranquilizadora: no merece la pena afinar los datos de entrada más allá de lo razonable, y sí
+merece la pena redondear el resultado a algo operativo. Si el EOQ sale 487 y el palé son 120
+unidades, se piden 480 y no pasa nada. El modelo da una \emph{escala}, no una cifra exacta.
+
+\subsection{Cuando el plazo es mayor que el ciclo}
+
+Hay una situación que conviene ver porque rompe la intuición del dibujo. Supóngase una demanda de
+384 unidades al día, un coste de emisión de 300~€ por pedido, un coste de tenencia de 1~€ por
+unidad y día y un plazo de entrega de 4 días. Entonces
+
+\[
+  Q^{*} = \sqrt{\frac{2 \cdot 384 \cdot 300}{1}} = 480 \text{ unidades}, \qquad
+  PP = 384 \cdot 4 = 1\,536 \text{ unidades}.
+\]
+
+El punto de pedido, 1\,536, es más del triple del lote, 480. El inventario físico nunca llega a
+1\,536 unidades: el ciclo dura $T = 480/384 = 1,25$ días y el plazo de entrega es de 4, de modo
+que en todo momento hay tres o cuatro pedidos en camino. Si se vigilara el inventario en mano no
+se pediría nunca; es la \emph{posición} de inventario la que alcanza el punto de pedido, y por eso
+la definición de la sección~\ref{sec:t03:sistemas} no era una sutileza. Los demás resultados salen
+como siempre: 0,8 pedidos al día, inventario medio de 240 unidades y 240~€ al día de coste de
+emisión y otros tantos de tenencia.
 
 \subsection{Descuentos por cantidad}
+\label{sec:t03:descuentos}
 
-\begin{guion}
-  \item Qué cambia respecto al EOQ básico: el precio unitario deja de ser constante.
-  \item Descuento sobre todas las unidades frente a descuento incremental.
-  \item Forma de la curva de coste total: tramos discontinuos.
-  \item Procedimiento general: calcular el EOQ de cada tramo, comprobar factibilidad, evaluar el
-        coste en los puntos de corte y quedarse con el mínimo.
-  \item Ejemplo numérico.
-\end{guion}
+La quinta hipótesis del EOQ —el coste unitario no depende de la cantidad— es la que más a menudo
+se rompe, porque los proveedores ofrecen descuentos por volumen. Al levantarla, el término de
+compra de la ecuación~\eqref{eq:t03:ct} deja de ser constante y pasa a mandar sobre los otros dos,
+que suelen ser mucho menores.
+
+Hay dos formas de descuento, y conviene no confundirlas:
+
+\begin{description}
+  \item[Descuento global.] El precio rebajado se aplica a \emph{todas} las unidades del pedido en
+        cuanto se alcanza el umbral. Es el caso que se desarrolla aquí.
+  \item[Descuento incremental.] El precio rebajado se aplica solo a las unidades que exceden el
+        umbral, por tramos, como un impuesto progresivo.
+\end{description}
+
+Con descuento global la curva de coste total deja de ser continua: cada tramo de precio tiene su
+propia curva, y la curva efectiva salta hacia abajo en cada umbral. Eso hace que el mínimo pueda
+estar en dos sitios: en el EOQ de alguno de los tramos, si cae dentro de ese tramo, o justo en un
+umbral, donde el salto de precio compensa llevar más inventario del óptimo.
+
+\figuraRS[1.0]{tema-03/descuentos-casos}{Los tres casos del descuento por cantidad. Las curvas son
+las mismas en los tres paneles; lo único que cambia es dónde cae el umbral $Q_1$. El trazo
+continuo marca el tramo de cada curva que está realmente disponible.}{fig:t03:descuentos}
+
+La figura~\ref{fig:t03:descuentos} los recoge. En el caso~(a) el EOQ calculado con el precio
+rebajado ya supera el umbral, luego es alcanzable y es la solución. Si no lo es, hay que comparar
+dos candidatos: el EOQ del precio sin descuento y el propio umbral. En~(b) gana el umbral y
+conviene pedir de más para ganar el descuento; en~(c) el descuento es demasiado pequeño y no
+compensa el inventario adicional.
+
+De ahí el procedimiento general:
+
+\begin{enumerate}
+  \item Calcular el EOQ de cada tramo de precio, con el coste de tenencia que corresponda a ese
+        precio.
+  \item Para cada tramo, quedarse con su EOQ si cae dentro del tramo; si no, con el extremo
+        inferior del tramo.
+  \item Evaluar el coste total de cada candidato con~\eqref{eq:t03:ct}, \emph{incluyendo el
+        término de compra}, y elegir el menor.
+\end{enumerate}
+
+En la práctica es más rápido explorar los precios de menor a mayor: si el EOQ del precio más
+barato ya es alcanzable, se acabó, porque ninguna otra opción puede mejorar la curva más baja en
+su propio mínimo.
+
+\begin{ejemplo}{Descuentos en una juguetería}
+  Una juguetería recibe una oferta por sus coches de carreras de madera. El precio normal es de
+  5,00~€ por unidad; el proveedor ofrece 4,80~€ para pedidos de entre 1\,000 y 1\,999 unidades, y
+  4,75~€ para pedidos de 2\,000 o más. El coste de emisión es de 49~€ por pedido, la demanda anual
+  es de 5\,000 unidades y el coste de tenencia es el 20\,\% del valor del artículo.
+
+  \emph{Paso 1: el EOQ de cada tramo}, con $H = 0{,}20 \cdot C$:
+  \[
+    Q^{*}_{4,75} = \sqrt{\frac{2 \cdot 5000 \cdot 49}{0{,}2 \cdot 4{,}75}} = 718, \qquad
+    Q^{*}_{4,80} = 714, \qquad
+    Q^{*}_{5,00} = 700 .
+  \]
+
+  \emph{Paso 2: factibilidad.} El de 718 exigiría pedir al menos 2\,000 unidades, así que no vale.
+  El de 714 exigiría al menos 1\,000, tampoco. El de 700 sí cae en su tramo ($0$--$999$) y es
+  factible. Quedan tres candidatos: 700 al precio de 5,00, y los umbrales 1\,000 y 2\,000.
+
+  \emph{Paso 3: coste total de cada candidato.}
+  \begin{center}
+    \begin{tabular}{rrrrrr}
+      \toprule
+      $Q$ & \textbf{Precio} & \textbf{Compra} & \textbf{Emisión} & \textbf{Tenencia}
+          & \textbf{Total} \\
+      \midrule
+      700     & 5,00 & 25\,000 & 350,0 & 350,0 & 25\,700,0 \\
+      1\,000  & 4,80 & 24\,000 & 245,0 & 480,0 & \textbf{24\,725,0} \\
+      2\,000  & 4,75 & 23\,750 & 122,5 & 950,0 & 24\,822,5 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  La solución es \textbf{pedir 1\,000 unidades}, con un coste anual de 24\,725~€.
+\end{ejemplo}
+
+Las dos lecturas del ejemplo son más interesantes que el número. La primera: el término de compra
+domina por completo —25\,000 frente a 700 de emisión y tenencia juntos—, de modo que la decisión
+la gobiernan los céntimos del precio y no el equilibrio del EOQ. La segunda: el salto de 1\,000 a
+2\,000 unidades ahorra 250~€ de compra pero añade 470~€ de tenencia, y por eso el descuento mayor
+pierde. Es exactamente el caso~(c) de la figura~\ref{fig:t03:descuentos}, y es el motivo de que no
+siempre convenga aceptar la oferta más agresiva del proveedor.
 
 \section{Demanda estocástica: el stock de seguridad}
 \label{sec:t03:seguridad}
 
-\begin{guion}
-  \item De dónde viene la incertidumbre: demanda, lead time, o ambos.
-  \item Qué protege el stock de seguridad y qué no.
-  \item \textbf{Revisión continua} $(PP, Q)$: demanda durante el lead time, su media y su
-        desviación típica; $PP = \bar{D}_L + SS$.
-  \item Nivel de servicio: de ciclo (probabilidad de no romper en un ciclo) frente a \emph{fill
-        rate} (fracción de demanda servida). No confundirlos.
-  \item Cálculo de $SS$ a partir del nivel de servicio y de la desviación del error de previsión.
-  \item KPIs asociados: inventario medio, número de ciclos con rotura, roturas esperadas.
-  \item Ejemplo numérico completo.
-  \item \textbf{Revisión periódica} $(T, NR)$: ahora hay que cubrir $T + L$, no solo $L$; por qué
-        exige más stock de seguridad.
-  \item Cálculo del nivel de reposición y del pedido de cada revisión.
-  \item Ejemplo numérico completo y sus KPIs.
-  \item Comparación de ambas políticas: coste, stock necesario, esfuerzo de seguimiento,
-        posibilidad de agrupar pedidos, cuándo conviene cada una.
-\end{guion}
+\subsection{De dónde viene la incertidumbre}
+
+El EOQ supone que la demanda y el plazo de entrega se conocen. En la realidad ninguno de los dos
+se conoce, y hay tres fuentes de incertidumbre:
+
+\begin{description}
+  \item[La demanda.] Es la principal y la que se trata aquí.
+  \item[El plazo de entrega.] El proveedor se retrasa, el barco llega tarde, aduanas retiene el
+        contenedor.
+  \item[Los costes.] Cambian el precio de compra, el coste financiero, el del transporte. Se
+        aborda con análisis de sensibilidad, no con stock.
+\end{description}
+
+Frente a la incertidumbre hay dos vías. La \textbf{proactiva} consiste en reducirla: prever mejor
+la demanda (tema~\ref{cap:t02}), contratar compromisos de compra con los clientes, negociar y
+estabilizar plazos con los proveedores. La \textbf{pasiva} consiste en protegerse de la que queda,
+y eso es el stock de seguridad. Conviene el orden: primero reducir, después cubrir, porque cubrir
+cuesta dinero todos los meses. Pero conviene también admitir que siempre queda un resto
+irreducible, por el propio carácter aleatorio de la demanda.
+
+En lo que sigue se mantiene la \textbf{simplificación} de considerar solo incertidumbre en la
+demanda, con plazo de entrega conocido y constante.
+
+\subsection{Qué nivel de servicio}
+
+Como el coste de rotura no se deja estimar, se fija en su lugar un nivel de servicio. Hay tres
+definiciones habituales y no significan lo mismo:
+
+\begin{description}
+  \item[Nivel de servicio de ciclo] (NSC, o CSL, \emph{cycle service level}). Proporción de
+        ciclos de inventario en los que toda la demanda se satisface; equivalentemente, la
+        probabilidad de no tener rotura en un ciclo. Es el que se usa en los modelos de este
+        tema.
+  \item[\emph{Fill rate}.] Proporción de la \emph{demanda} satisfecha directamente con inventario
+        en mano.
+  \item[\emph{Order fill rate}.] Proporción de los \emph{pedidos} servidos completos con
+        inventario en mano.
+\end{description}
+
+La diferencia entre el primero y el segundo es la que más confusión causa, y no es pequeña. El
+nivel de servicio de ciclo cuenta ciclos: un ciclo en el que faltó una unidad cuenta igual de mal
+que uno en el que faltaron mil. El \emph{fill rate} cuenta unidades, y por eso suele ser mucho más
+alto: con un nivel de servicio de ciclo del 90\,\% es normal tener un \emph{fill rate} del 99\,\%,
+porque en los ciclos malos falta poco. Cuando un cliente negocia un nivel de servicio, lo que
+tiene en la cabeza es casi siempre el \emph{fill rate}; cuando un modelo calcula un stock de
+seguridad, lo que usa es casi siempre el de ciclo. Vale la pena preguntar cuál es cuál antes de
+firmar.
+
+\subsection{Revisión continua $(PP, Q)$}
+
+Respecto al EOQ cambian dos hipótesis: puede haber roturas de stock, y la demanda deja de ser
+conocida y constante para ser una variable aleatoria de distribución conocida. Se mantiene, como
+simplificación, el lote $Q = Q^{*}$ calculado con la demanda media.
+
+La pregunta es dónde poner el punto de pedido. Durante el plazo de entrega la empresa no puede
+reaccionar: lo que haya en ese momento es todo con lo que cuenta. Lo que importa, por tanto, es la
+\textbf{demanda durante el plazo de entrega}, que es una variable aleatoria. Si la demanda por
+unidad de tiempo es normal de media $\bar{D}$ y desviación típica $\sigma$, y los periodos son
+independientes entre sí, la demanda acumulada durante $LT$ es
+
+\begin{equation}
+  D_{LT} \sim N\!\left(\bar{D}_{LT},\, \sigma_{LT}\right)
+  \qquad\text{con}\qquad
+  \bar{D}_{LT} = \bar{D} \cdot LT, \qquad
+  \sigma_{LT} = \sigma \sqrt{LT} .
+  \label{eq:t03:dlt}
+\end{equation}
+
+Conviene detenerse en la asimetría de~\eqref{eq:t03:dlt}: la media crece con $LT$ y la desviación
+típica solo con su raíz. Es la misma ley de la raíz cuadrada que aparecerá en el
+tema~\ref{cap:t06} al agregar almacenes, y tiene la misma causa: al sumar variables aleatorias
+independientes, las desviaciones no se suman, se componen cuadráticamente.
+
+El punto de pedido se compone entonces de dos partes:
+
+\begin{equation}
+  PP \;=\; \bar{D}_{LT} \;+\; SS,
+  \qquad
+  SS \;=\; k \cdot \sigma_{LT},
+  \label{eq:t03:pp}
+\end{equation}
+
+donde $\bar{D}_{LT}$ cubre la demanda esperada y $SS$ es el \textbf{stock de seguridad}, que cubre
+la desviación. El coeficiente $k$ sale del nivel de servicio: es el valor para el que una normal
+estándar deja a su izquierda una probabilidad igual al NSC. En Excel,
+\texttt{INV.NORM(NSC; 0; 1)}; la tabla~\ref{tab:t03:k} recoge los valores de uso corriente.
+
+\figuraRS[0.69]{tema-03/stock-seguridad}{Qué protege el stock de seguridad. Durante el plazo de
+entrega la demanda puede seguir trayectorias distintas: $\bar{D}_{LT}$ cubre la media y $SS$ las
+peores. Una trayectoria más rápida que todo lo previsto todavía puede agotar el
+inventario.}{fig:t03:ss}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coeficiente de seguridad $k$ y nivel de servicio de ciclo correspondiente.}
+  \label{tab:t03:k}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    $k$   & 0,00 & 0,84 & 1,00 & 1,28 & 1,50 & 1,645 & 2,00 & 2,33 & 3,09 \\
+    \midrule
+    NSC   & 50\,\% & 80\,\% & 84,1\,\% & 90\,\% & 93,3\,\% & 95\,\% & 97,7\,\% & 99\,\%
+          & 99,9\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La figura~\ref{fig:t03:ss} deja ver lo que la fórmula no dice: el stock de seguridad no garantiza
+nada. Cubre las trayectorias de demanda hasta un cierto punto, y el nivel de servicio es
+exactamente la probabilidad de que la trayectoria real quede dentro. Con un NSC del 95\,\%, uno de
+cada veinte ciclos termina en rotura \emph{por diseño}.
+
+\subsubsection*{Los indicadores de la política}
+
+Con $PP$ y $Q$ fijados, el resto se deduce. El número de pedidos por unidad de tiempo sigue siendo
+$\bar{D}/Q$, de modo que el coste de emisión no cambia respecto al caso determinista. Lo que sí
+cambia es el inventario medio, que ahora es
+
+\begin{equation}
+  \bar{I} \;=\; \frac{Q}{2} \;+\; SS ,
+  \label{eq:t03:imedio}
+\end{equation}
+
+porque al inventario cíclico se suma el de seguridad, que en promedio está siempre ahí sin
+consumirse. Y de ahí el coste de tenencia, $\bar{I} \cdot H$.
+
+\begin{ejemplo}{Best Buy con demanda incierta}
+  Los mismos datos de antes, pero ahora la demanda mensual es normal de media 1\,000 y desviación
+  típica 200 ordenadores. Se mantiene $Q = 500$.
+
+  La demanda durante el plazo de entrega es, por~\eqref{eq:t03:dlt},
+  \[
+    \bar{D}_{LT} = 1000 \cdot 0{,}25 = 250, \qquad
+    \sigma_{LT} = 200 \sqrt{0{,}25} = 100,
+  \]
+  es decir, $D_{LT} \sim N(250, 100)$. Para un nivel de servicio de ciclo del 95\,\% corresponde
+  $k = 1{,}645$, luego
+  \[
+    SS = 1{,}645 \cdot 100 = 164 \text{ ordenadores}, \qquad
+    PP = 250 + 164 = 414 \text{ ordenadores}.
+  \]
+  El inventario medio es $\bar{I} = 500/2 + 164 = 414$ ordenadores, con un coste de tenencia de
+  $414 \cdot 32 = 13\,264$~€/mes. El de emisión sigue siendo de 8\,000~€/mes, así que el coste
+  total es de \textbf{21\,264~€/mes}.
+\end{ejemplo}
+
+Compárese con los 16\,000~€/mes del caso determinista: la incertidumbre cuesta 5\,264~€ al mes, un
+33\,\% más, y todo el sobrecoste está en el stock de seguridad. Esa es la factura mensual de no
+saber cuánto se va a vender, y es el argumento económico de todo el tema~\ref{cap:t02}.
+
+La tabla~\ref{tab:t03:continua} recorre los niveles de servicio y enseña lo más importante de esta
+sección: el coste del nivel de servicio crece muy deprisa al acercarse al 100\,\%. Pasar del
+80\,\% al 95\,\% cuesta 2\,571~€/mes; pasar del 95\,\% al 99,9\,\% cuesta 4\,625~€ más, por una
+mejora de apenas cinco puntos. El último tramo de servicio es siempre el más caro, y llegar al
+100\,\% es imposible: exigiría un stock de seguridad infinito.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Política de punto de pedido con $Q = 500$: efecto del nivel de servicio. Cantidades en
+  ordenadores y en euros al mes; $SS$, $PP$ e $\bar{I}$ se muestran redondeados, pero los costes
+  están calculados con el valor exacto de $k$.}
+  \label{tab:t03:continua}
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    \textbf{NSC} & $k$ & $SS$ & $PP$ & $\bar{I}$ & \textbf{Tenencia} & \textbf{Coste total} \\
+    \midrule
+    80,0\,\%  & 0,842 &  84 & 334 & 334 & 10\,693 & 18\,693 \\
+    90,0\,\%  & 1,282 & 128 & 378 & 378 & 12\,101 & 20\,101 \\
+    95,0\,\%  & 1,645 & 164 & 414 & 414 & 13\,264 & 21\,264 \\
+    97,7\,\%  & 1,995 & 200 & 450 & 450 & 14\,385 & 22\,385 \\
+    99,9\,\%  & 3,090 & 309 & 559 & 559 & 17\,889 & 25\,889 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Revisión periódica $(T, NR)$}
+
+En la política de revisión periódica se mira el inventario cada $T$ y se pide lo que falte hasta
+el nivel de reposición $NR$. El periodo óptimo sale del mismo razonamiento que el EOQ: si el lote
+óptimo es $Q^{*}$ y la demanda media es $\bar{D}$, el tiempo que tarda en consumirse es
+
+\begin{equation}
+  T^{*} \;=\; \frac{Q^{*}}{\bar{D}} \;=\; \sqrt{\frac{2S}{H\,\bar{D}}} .
+  \label{eq:t03:T}
+\end{equation}
+
+El cambio importante está en el periodo que hay que cubrir. En revisión continua bastaba con
+protegerse durante el plazo de entrega, porque en cuanto el inventario bajaba del punto de pedido
+se reaccionaba. Aquí no: si justo después de una revisión la demanda se dispara, no habrá
+oportunidad de pedir hasta la siguiente revisión, $T$ más tarde, y el pedido tardará otro $LT$ en
+llegar. \textbf{Hay que cubrir $LT + T$, no solo $LT$.} De ahí
+
+\begin{equation}
+  NR \;=\; \bar{D}_{LT+T} + SS \;=\; \bar{D}\,(LT+T) \;+\; k \cdot \sigma \sqrt{LT+T} .
+  \label{eq:t03:nr}
+\end{equation}
+
+El inventario medio también cambia de forma. Como el lote varía pero en promedio vale
+$\bar{D} \cdot T$ —lo consumido entre dos revisiones—, el inventario cíclico medio es
+$\bar{D}\,T/2$ y el total
+
+\begin{equation}
+  \bar{I} \;=\; \frac{\bar{D}\,T}{2} \;+\; SS .
+  \label{eq:t03:imedio-periodica}
+\end{equation}
+
+\begin{ejemplo}{Best Buy con revisión periódica}
+  Mismos datos: $\bar{D} = 1000$, $\sigma = 200$, $S = 4000$, $H = 32$, $LT = 0{,}25$.
+
+  El periodo óptimo es, por~\eqref{eq:t03:T},
+  \[
+    T^{*} = \sqrt{\frac{2 \cdot 4000}{32 \cdot 1000}} = \sqrt{0{,}25} = 0{,}5 \text{ meses},
+  \]
+  coherente con los dos pedidos al mes de antes. Ahora hay que cubrir $LT + T = 0{,}75$ meses:
+  \[
+    \bar{D}_{LT+T} = 1000 \cdot 0{,}75 = 750, \qquad
+    \sigma_{LT+T} = 200\sqrt{0{,}75} = 173 .
+  \]
+  Para un nivel de servicio del 95\,\% ($k = 1{,}645$),
+  \[
+    SS = 1{,}645 \cdot 173 = 285, \qquad
+    NR = 750 + 285 = 1\,035 \text{ ordenadores}.
+  \]
+  El inventario medio es $\bar{I} = 1000 \cdot 0{,}5 / 2 + 285 = 535$ ordenadores, con un coste de
+  tenencia de 17\,117~€/mes. El de emisión es $S/T = 8\,000$~€/mes. Coste total:
+  \textbf{25\,117~€/mes}.
+\end{ejemplo}
+
+\subsection{Comparación de las dos políticas}
+
+Los dos ejemplos anteriores usan exactamente los mismos datos y el mismo nivel de servicio, así
+que son directamente comparables, y la comparación es muy instructiva:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Las dos políticas con los mismos datos y el mismo nivel de servicio del 95\,\%. Toda
+  la diferencia de coste está en el inventario, y toda la diferencia de inventario, en el periodo
+  que hay que cubrir.}
+  \label{tab:t03:comparacion}
+  \begin{tabular}{lrr}
+    \toprule
+    & \textbf{Punto de pedido} & \textbf{Revisión periódica} \\
+    \midrule
+    Periodo a cubrir       & $LT = 0{,}25$ & $LT + T = 0{,}75$ \\
+    $\sigma$ del periodo   & 100           & 173 \\
+    Stock de seguridad     & 164           & 285 \\
+    Inventario medio       & 414           & 535 \\
+    Coste de emisión (€/mes) & 8\,000      & 8\,000 \\
+    Coste de tenencia (€/mes) & 13\,264    & 17\,117 \\
+    \textbf{Coste total (€/mes)} & \textbf{21\,264} & \textbf{25\,117} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El coste de emisión es idéntico —dos pedidos al mes en ambos casos—, de modo que toda la
+diferencia, 3\,853~€/mes, está en el inventario. Y toda esa diferencia viene de un solo sitio: del
+periodo que hay que cubrir. El cociente entre los dos stocks de seguridad es exactamente
+$\sqrt{0{,}75/0{,}25} = \sqrt{3} = 1{,}73$.
+
+Esa es la conclusión cuantitativa: \textbf{la revisión periódica cuesta más stock, y cuánto más
+depende solo de la relación entre $T$ y $LT$}. Si el periodo de revisión es pequeño frente al
+plazo de entrega, las dos políticas se parecen; si es grande, la diferencia se dispara.
+
+Entonces, ¿por qué usar la revisión periódica? Porque el coste de inventario no es el único:
+
+\begin{description}
+  \item[Punto de pedido $(PP, Q)$.] Mantiene menos inventario para el mismo servicio y reacciona
+        antes. A cambio exige vigilancia continua de la posición de inventario —hoy trivial con
+        un sistema informático, nada trivial sin él— y la posibilidad de lanzar un pedido en
+        cualquier momento.
+  \item[Revisión periódica $(T, NR)$.] Es mucho más fácil de gestionar: se sabe de antemano qué
+        día se revisa y se pide. Permite equilibrar la carga de trabajo del departamento de
+        compras y del almacén, en lugar de que los pedidos lleguen cuando quieran. Y, sobre todo,
+        permite \textbf{agrupar} pedidos de muchos artículos al mismo proveedor en un mismo envío
+        —lo que reparte el coste de emisión y llena el camión— y sincronizar el
+        reaprovisionamiento a lo largo de varios niveles de la red.
+\end{description}
+
+Ese último punto es el que decide en la práctica. El modelo de esta sección trata un artículo
+aislado, y para un artículo aislado la revisión continua gana casi siempre. En cuanto hay
+cientos de referencias del mismo proveedor, el ahorro de consolidar los pedidos supera con
+holgura los 3\,853~€ de stock adicional.
 
 \section{Control de inventarios}
 \label{sec:t03:control}
 
-\begin{guion}
-  \item No todos los artículos merecen la misma atención: clasificación ABC.
-  \item Construcción de la curva de Pareto y criterio de corte; ejemplo de aplicación.
-  \item Qué política de gestión y qué frecuencia de control corresponde a cada clase.
-  \item Conteo cíclico continuo frente al inventario anual; ejemplo con clases A-B-C.
-  \item SKU (\emph{stock keeping unit}): qué es y por qué la unidad de gestión importa.
-\end{guion}
+\subsection{No todo merece la misma atención}
+
+Una empresa mediana gestiona decenas de miles de referencias. Aplicar a todas el cuidado de las
+secciones anteriores —estimar costes de emisión, ajustar niveles de servicio, revisar
+parámetros— es imposible, y además sería absurdo: la mayor parte de ellas no mueve dinero
+suficiente para pagar el análisis.
+
+\begin{definicion}{Clasificación ABC}
+  Ordenación de los artículos por su volumen anual de dinero —consumo anual en unidades
+  multiplicado por el coste unitario— y división en tres clases: A, los pocos artículos que
+  acumulan la mayor parte del valor; C, los muchos que acumulan muy poco; y B, los intermedios.
+\end{definicion}
+
+El método se apoya en el principio de Pareto o regla 80/20: el 80\,\% del efecto procede del
+20\,\% de las causas. En gestión de stocks la regularidad es asombrosamente estable, y permite
+concentrar el esfuerzo en unos pocos artículos críticos en lugar de repartirlo entre muchos
+triviales (figura~\ref{fig:t03:abc}).
+
+\figuraRS[0.51]{tema-03/pareto-abc}{Curva de Pareto del valor del inventario. Unos pocos artículos
+—la clase A— acumulan la mayor parte del valor anual.}{fig:t03:abc}
+
+\begin{ejemplo}{Clasificación ABC en Silicon Chips}
+  Un fabricante de memorias quiere clasificar diez referencias por su volumen anual.
+  La tabla~\ref{tab:t03:abc} recoge el cálculo: para cada una, el consumo anual por el coste
+  unitario, ordenado de mayor a menor y acumulado.
+
+  El resultado es un caso de libro del principio de Pareto. Dos referencias —el 20\,\% de los
+  artículos— acumulan el 72,4\,\% del valor y forman la clase A. Las tres siguientes —el 30\,\%—
+  aportan el 22,9\,\% y forman la clase B. Las cinco restantes —la mitad del catálogo— suman el
+  4,7\,\% del valor y forman la clase C.
+\end{ejemplo}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Clasificación ABC de las diez referencias, ordenadas por volumen anual.}
+  \label{tab:t03:abc}
+  \begin{tabular}{llrrrrl}
+    \toprule
+    \textbf{Ref.} & \textbf{Consumo} & \textbf{Coste} & \textbf{Volumen}
+      & \textbf{\%} & \textbf{\% acum.} & \textbf{Clase} \\
+    \midrule
+    \#10286 & 1\,000 &  94,00 & 94\,000 & 39,8 &  39,8 & A \\
+    \#11526 &    500 & 154,00 & 77\,000 & 32,6 &  72,4 & A \\
+    \addlinespace
+    \#12760 & 1\,550 &  17,00 & 26\,350 & 11,2 &  83,6 & B \\
+    \#10867 &    350 &  42,86 & 15\,001 &  6,4 &  90,0 & B \\
+    \#10500 & 1\,000 &  12,50 & 12\,500 &  5,3 &  95,3 & B \\
+    \addlinespace
+    \#12572 &    600 &  14,17 &  8\,502 &  3,6 &  98,9 & C \\
+    \#14075 & 2\,000 &   0,60 &  1\,200 &  0,5 &  99,4 & C \\
+    \#01036 &    100 &   8,50 &     850 &  0,4 &  99,7 & C \\
+    \#01307 & 1\,200 &   0,42 &     504 &  0,2 &  99,9 & C \\
+    \#10572 &    250 &   0,60 &     150 &  0,1 & 100,0 & C \\
+    \midrule
+    \multicolumn{3}{l}{\textbf{Total}} & \textbf{236\,057} & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Obsérvese de paso que la clasificación no sigue ni al consumo ni al precio por separado. La
+referencia \#14075 es la de mayor consumo —2\,000 unidades— y es de clase C porque cuesta 60
+céntimos; la \#11526 es de clase A con solo 500 unidades porque cuesta 154~€. Lo que ordena es el
+producto de ambos.
+
+\subsection{Qué hacer con cada clase}
+
+La clasificación no es un fin en sí misma: sirve para asignar políticas distintas.
+
+\begin{description}
+  \item[Artículos A] (del 5 al 20\,\% de las referencias, del 50 al 80\,\% del valor). Control
+        muy exhaustivo. Pedidos frecuentes y pequeños, para no inmovilizar capital. Negociar
+        plazos de entrega cortos con el proveedor. Usar modelos de previsión cuidados. Y un
+        resultado que sorprende al leerlo por primera vez: suele fijárseles un nivel de servicio
+        \emph{más bajo}, porque el stock de seguridad que exigiría un servicio alto sería
+        carísimo justamente en estos artículos.
+  \item[Artículos B] (del 20 al 40\,\% de las referencias, del 15 al 40\,\% del valor). Políticas
+        intermedias.
+  \item[Artículos C] (del 55 al 75\,\% de las referencias, del 3 al 10\,\% del valor).
+        Aprovisionamiento en grandes cantidades, gestión automática y simplificación de las
+        transacciones. Aquí el stock casi no cuesta, y lo que cuesta es el tiempo de las personas
+        que lo gestionan. El resultado es un nivel de servicio alto, conseguido sencillamente
+        llenando la estantería.
+\end{description}
+
+La lógica de fondo conviene retenerla porque es contraintuitiva: \textbf{se vigila más lo
+caro y se sirve mejor lo barato}. Un tornillo se tiene en abundancia porque tenerlo no cuesta
+nada y que falte para la línea; un motor se pide ajustado porque cada unidad en el almacén es
+dinero parado.
+
+\subsection{Recuento}
+
+Las decisiones anteriores se apoyan en la información del sistema informático, y esa información
+se desvía de la realidad: roturas, errores de registro, mermas, devoluciones mal anotadas. De ahí
+la actividad de verificación, que admite dos enfoques.
+
+\begin{description}
+  \item[Recuento periódico.] Contar todo a intervalos establecidos —mensual, trimestral o anual—.
+        Suele obligar a detener temporalmente las operaciones y concentra un esfuerzo enorme en
+        unos pocos días.
+  \item[Recuento cíclico continuo.] Contar de forma continua pequeños subconjuntos del catálogo,
+        de modo que a lo largo del año todo se cuenta, pero nunca todo a la vez. No interrumpe
+        las operaciones y detecta los errores antes. Se prioriza con la clasificación ABC:
+        los artículos A se cuentan con más frecuencia que los C.
+\end{description}
+
+\begin{ejemplo}{Recuento cíclico con clases A-B-C}
+  Una empresa tiene 5\,000 referencias en stock: 500 de clase A, 1\,750 de clase B y 2\,750 de
+  clase C. Decide contar las A cada mes (20 días laborables), las B cada tres meses (60 días) y
+  las C cada seis meses (120 días). El esfuerzo diario es:
+  \[
+    \frac{500}{20} = 25, \qquad \frac{1750}{60} = 29, \qquad \frac{2750}{120} = 23,
+  \]
+  en total \textbf{77 recuentos al día}, repartidos de forma estable a lo largo del año. La
+  alternativa —contar las 5\,000 referencias de una vez— significa parar el almacén.
+\end{ejemplo}
+
+\subsection{La unidad de gestión}
+
+Un último apunte, aparentemente menor y en la práctica decisivo: hay que tener claro qué se está
+contando.
+
+\begin{definicion}{SKU (\emph{stock keeping unit})}
+  Cada una de las formas distintas en que un producto puede almacenarse, distribuirse o venderse.
+  No es el producto en sí, sino una variante concreta, diferenciada por tamaño, volumen, color,
+  tipo de embalaje, etiquetado o localización.
+\end{definicion}
+
+Una camiseta de un modelo es un producto; la misma camiseta en talla M y color azul, embalada
+individualmente y en el almacén de Madrid, es un SKU. Todos los modelos de este tema se aplican al
+SKU, no al producto, y de ahí que el número de referencias a gestionar se dispare: multiplicar
+tallas por colores por formatos convierte un catálogo de cien productos en uno de decenas de miles
+de SKU. Esa multiplicación es, por cierto, el verdadero coste de la variedad, y la razón de que
+los modelos de agregación del tema~\ref{cap:t06} importen tanto.
 
 \section{Indicadores de desempeño del inventario}
 \label{sec:t03:kpi}
 
-\begin{guion}
-  \item Rotación de inventario y días de inventario; relación entre ambos.
-  \item Eficiencia del sistema: qué dice una rotación alta y cuándo engaña.
-  \item Enlace con el tema 1: la rotación como pieza del ciclo \emph{cash-to-cash}.
-  \item \textbf{Caso Dell}: cálculo de la rotación con venta directa y con venta a través de
-        distribuidor; comparación con competidores y lectura de los números.
-\end{guion}
+\subsection{Rotación y cobertura}
+
+Para evaluar la gestión de inventarios de una empresa —o compararla con la de otra— no sirven los
+euros en balance, porque dependen del tamaño. Se usan dos indicadores que son el inverso uno del
+otro.
+
+\begin{definicion}{Rotación de inventario}
+  Número de veces que la empresa, la fábrica o el almacén renueva el equivalente al valor de su
+  stock en un periodo, normalmente un año:
+  \[
+    \text{Rotación} = \frac{\text{coste de los bienes vendidos}}{\text{coste medio del inventario}} .
+  \]
+\end{definicion}
+
+\begin{definicion}{Cobertura de inventario}
+  Tiempo que el inventario disponible puede abastecer la demanda sin reaprovisionamiento. Para un
+  producto, $\text{inventario} / \text{demanda por periodo}$; para el conjunto de una empresa, el
+  inverso de la rotación.
+\end{definicion}
+
+Dos precauciones al calcularlas. La primera, el numerador y el denominador tienen que estar
+valorados igual: el coste de los bienes vendidos está a coste, así que el inventario también, y no
+a precio de venta. La segunda, el inventario varía a lo largo del año, de modo que se usa una
+media —habitualmente la de los saldos inicial y final, que es lo que publican los estados
+financieros—.
+
+Una rotación alta indica, en general, una gestión ágil: poco capital inmovilizado y un ciclo
+\emph{cash-to-cash} corto, en el sentido del tema~\ref{cap:t01}. Pero engaña con facilidad. Una
+rotación alta puede venir de un buen diseño de la red o, sencillamente, de estar desabastecido;
+puede venir de un modelo bajo pedido o de haber empujado el stock al proveedor sin que
+desaparezca de la cadena. Por eso conviene mirarla junto al nivel de servicio: rotación alta con
+servicio alto es una buena noticia; rotación alta con roturas frecuentes es un problema disfrazado
+de virtud.
+
+\subsection{El caso Dell}
+
+El ejemplo canónico es Dell, porque su ventaja competitiva se lee directamente en estos números.
+Frente a los fabricantes de ordenadores, que trabajaban contra stock, Dell colocó su punto de
+desacoplamiento en el montaje bajo pedido —el CODP del tema~\ref{cap:t01}— y vendió directamente
+al cliente final, sin distribuidor. El efecto sobre el inventario es espectacular.
+
+\begin{caso}{La rotación de inventario de Dell en 2004}
+  Dell presentó en su informe anual del año fiscal 2004 un coste de los bienes vendidos
+  (\emph{cost of revenue}) de 40\,190 millones de dólares. El inventario, desglosado en materias
+  primas, trabajo en curso y producto terminado, era de 161 + 69 + 97 = 327 millones al comienzo
+  del ejercicio y de 228 + 58 + 173 = 459 millones al final.
+
+  Se pide calcular la rotación anual de inventario, las semanas y los días de suministro que Dell
+  tenía en inventario, y cuántos días podría haber seguido sirviendo pedidos si la fábrica hubiera
+  entrado en huelga.
+\end{caso}
+
+El inventario medio del ejercicio es $(327 + 459)/2 = 393$ millones, de modo que
+
+\[
+  \text{Rotación} = \frac{40\,190}{393} = 102{,}26 \text{ veces al año}.
+\]
+
+Las semanas y los días de suministro son el inverso de la rotación, expresado en la unidad que se
+quiera:
+
+\[
+  \frac{52}{102{,}26} = 0{,}51 \text{ semanas}, \qquad
+  \frac{365}{102{,}26} = 3{,}57 \text{ días}.
+\]
+
+Dell renovaba su inventario cada tres días y medio. Para hacerse una idea de lo que eso significa,
+basta compararlo con una rotación de diez o quince veces al año, que era lo normal en el sector:
+treinta o más días de inventario.
+
+La última pregunta es la más reveladora. Si la fábrica se para, Dell solo puede servir lo que ya
+está terminado, no las materias primas ni el trabajo en curso. El producto terminado medio fue de
+$(97 + 173)/2 = 135$ millones, luego
+
+\[
+  \frac{135}{40\,190} \cdot 365 = 1{,}23 \text{ días}.
+\]
+
+Poco más de un día. El cálculo es aproximado, pero el orden de magnitud es el que importa: el
+modelo de montaje bajo pedido que hace a Dell tan eficiente en capital es, exactamente por lo
+mismo, extraordinariamente frágil ante una interrupción. No hay colchón porque el colchón es
+justamente lo que se ha eliminado. Esa tensión entre eficiencia y robustez es la que recorre el
+tema~\ref{cap:t07}, y la que el tema~\ref{cap:t09} aborda de frente.
+
+\subsection{Un ejercicio de cierre}
+
+Conviene terminar con un ejercicio que mezcla todo lo anterior, porque es el formato típico de la
+evaluación del tema.
+
+\begin{ejemplo}{OPINSA}
+  OPINSA distribuye al por mayor un producto desde una plataforma logística, con una política de
+  punto de pedido con stock de seguridad. La demanda anual sigue una distribución normal de media
+  10\,000 unidades y desviación típica 900. OPINSA pide 2\,450 unidades cada vez y el proveedor
+  tarda 2 semanas en servirlas. El número medio de unidades almacenadas es de 1\,450. El año tiene
+  50 semanas. Se pide el stock de seguridad, el nivel de servicio de ciclo y la rotación anual.
+
+  \emph{Stock de seguridad.} Se despeja de~\eqref{eq:t03:imedio}, que es la única relación que
+  liga el inventario medio con el stock de seguridad:
+  \[
+    SS = \bar{I} - \frac{Q}{2} = 1450 - \frac{2450}{2} = 225 \text{ unidades}.
+  \]
+
+  \emph{Nivel de servicio.} Hay que pasar la demanda anual a demanda durante el plazo de entrega,
+  con~\eqref{eq:t03:dlt}:
+  \[
+    \bar{D}_{LT} = 10\,000 \cdot \frac{2}{50} = 400, \qquad
+    \sigma_{LT} = 900 \sqrt{\frac{2}{50}} = 180 .
+  \]
+  Entonces $k = SS/\sigma_{LT} = 225/180 = 1{,}25$, que en una normal estándar corresponde a un
+  nivel de servicio de ciclo del \textbf{89,4\,\%}.
+
+  \emph{Rotación.} Con un inventario medio de 1\,450 unidades y una demanda anual de 10\,000,
+  \[
+    \text{Rotación} = \frac{10\,000}{1\,450} = 6{,}9 \text{ veces al año},
+  \]
+  equivalente a algo más de siete semanas de cobertura.
+\end{ejemplo}
+
+Merece la pena fijarse en que el enunciado recorre el camino al revés del habitual: en lugar de
+dar el nivel de servicio y pedir el stock, da el stock observado y pregunta qué nivel de servicio
+implica. Es la pregunta útil en la práctica, porque el stock es un dato que se mide y el nivel de
+servicio una decisión que muchas veces nadie ha tomado explícitamente. Calcularlo así suele
+descubrir que la empresa está sirviendo al 89\,\% creyendo que sirve al 99, o pagando un 99
+cuando con un 95 le bastaría.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~11, «Managing Economies of Scale in a Supply Chain: Cycle Inventory», y
+        capítulo~12, «Managing Uncertainty in a Supply Chain: Safety Inventory».
+  \item Heizer, J. y Render, B. \emph{Principles of Operations Management}. Tratamiento muy
+        aplicado del EOQ, los descuentos por cantidad y la clasificación ABC.
+  \item Silver, E., Pyke, D. y Thomas, D. \emph{Inventory and Production Management in Supply
+        Chains}. La referencia si se quiere ir más allá: demanda no normal, plazo de entrega
+        aleatorio, productos de temporada y sistemas multinivel.
+  \item El libro \texttt{calculos\_gestion\_stocks.xlsx} del material del tema, que implementa las
+        dos políticas y permite ver de un vistazo cómo responden los costes al nivel de servicio.
+  \item Los ejercicios del tema, con solución y vídeos de explicación, en particular los casos
+        \emph{Hardware Supply} e \emph{Industrial Distributors}.
+\end{itemize}

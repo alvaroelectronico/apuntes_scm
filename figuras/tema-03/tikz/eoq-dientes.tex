@@ -1,0 +1,40 @@
+% Evolucion del inventario con el modelo EOQ: dientes de sierra perfectos.
+% El lote Q llega justo cuando el inventario se agota, y el pedido se lanza
+% LT antes, al llegar al punto de pedido.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[eje] (0,0) -- (8.3,0);
+  \draw[eje] (0,0) -- (0,4.3);
+
+  % Dientes de sierra: tres ciclos de longitud 2.4, altura 3.4
+  \draw[curva] (0,3.4) -- (2.4,0) -- (2.4,3.4) -- (4.8,0) -- (4.8,3.4) -- (7.2,0)
+               -- (7.2,3.4) -- (7.8,2.55);
+
+  % Inventario medio
+  \draw[guia] (0,1.7) -- (7.9,1.7);
+  \node[rotulo, anchor=west] at (7.9,1.7) {$Q/2$};
+
+  % Punto de pedido
+  \draw[guia] (0,0.85) -- (7.9,0.85);
+  \node[rotulo, anchor=west] at (7.9,0.85) {$PP$};
+
+  % Cota del lote Q
+  \draw[cota] (2.25,0) -- (2.25,3.4);
+  \node[rotulo, anchor=east] at (2.25,1.7) {$Q$};
+
+  % Lead time
+  \draw[guia] (1.8,0) -- (1.8,0.85);
+  \draw[cota] (1.8,-0.45) -- (2.4,-0.45);
+  \node[rotulo, anchor=north] at (2.1,-0.5) {$LT$};
+
+  % Tiempo entre pedidos
+  \draw[cota] (2.4,-1.15) -- (4.8,-1.15);
+  \node[rotulo, anchor=north] at (3.6,-1.2) {$T = Q/D$};
+  \draw[guia] (4.8,0) -- (4.8,-1.15);
+  \draw[guia] (2.4,-0.6) -- (2.4,-1.15);
+
+  \node[rotulo, anchor=south west] at (-0.1,4.4) {Inventario};
+  \node[rotulo, anchor=north east] at (8.3,-0.15) {$t$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,69 @@
+% Los tres casos del EOQ con descuentos por cantidad. Las dos curvas son las
+% mismas en los tres paneles -CT0 con el precio sin descuento y CT1 con el
+% precio rebajado-: lo unico que cambia es donde cae el umbral Q1. El trazo
+% continuo marca el tramo de cada curva que esta realmente disponible.
+% Redibujo propio de la presentacion del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.72cm, y=1cm]
+
+% --- Caso 1 --------------------------------------------------------------
+\begin{scope}
+  \draw[eje] (0,0) -- (5.8,0);
+  \draw[eje] (0,0) -- (0,3.5);
+  \draw[curva,    domain=0.75:1.5] plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=1.5:5.2]  plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=0.75:1.5] plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[curva,    domain=1.5:5.2]  plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[guia] (1.5,0) -- (1.5,1.995);
+  \draw[guia] (2.335,0) -- (2.335,1.841);
+  \node[rotulo, anchor=north] at (1.5,-0.05) {$Q_1$};
+  \node[rotulo, anchor=north west] at (2.335,-0.05) {$EOQ_1$};
+  \node[rotulo, anchor=west] at (5.2,2.87) {$CT_0$};
+  \node[rotulo, anchor=west] at (5.2,2.08) {$CT_1$};
+  \node[rotulo, anchor=north, align=center] at (2.6,-0.75)
+    {(a) El $EOQ$ del precio rebajado\\ya alcanza el umbral};
+\end{scope}
+
+% --- Caso 2A -------------------------------------------------------------
+\begin{scope}[xshift=6.6cm]
+  \draw[eje] (0,0) -- (5.8,0);
+  \draw[eje] (0,0) -- (0,3.5);
+  \draw[curva,    domain=0.75:3.0] plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=3.0:5.2]  plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=0.75:3.0] plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[curva,    domain=3.0:5.2]  plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[guia] (3.0,0) -- (3.0,1.890);
+  \draw[guia] (2.268,0) -- (2.268,2.088);
+  \draw[guia] (0,1.890) -- (3.0,1.890);
+  \draw[guia] (0,2.088) -- (2.268,2.088);
+  \node[rotulo, anchor=north east] at (2.268,-0.05) {$EOQ_0$};
+  \node[rotulo, anchor=north] at (3.1,-0.05) {$Q_1$};
+  \node[rotulo, anchor=west] at (5.2,2.87) {$CT_0$};
+  \node[rotulo, anchor=west] at (5.2,2.08) {$CT_1$};
+  \node[rotulo, anchor=north, align=center] at (2.6,-0.75)
+    {(b) Compensa pedir $Q_1$\\para ganar el descuento};
+\end{scope}
+
+% --- Caso 2B -------------------------------------------------------------
+\begin{scope}[xshift=13.2cm]
+  \draw[eje] (0,0) -- (5.8,0);
+  \draw[eje] (0,0) -- (0,3.5);
+  \draw[curva,    domain=0.75:4.6] plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=4.6:5.2]  plot (\x, {0.5 + 1.8/\x + 0.35*\x});
+  \draw[curvaalt, domain=0.75:4.6] plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[curva,    domain=4.6:5.2]  plot (\x, {0.30 + 1.8/\x + 0.33*\x});
+  \draw[guia] (4.6,0) -- (4.6,2.209);
+  \draw[guia] (2.268,0) -- (2.268,2.088);
+  \draw[guia] (0,2.209) -- (4.6,2.209);
+  \draw[guia] (0,2.088) -- (2.268,2.088);
+  \node[rotulo, anchor=north east] at (2.268,-0.05) {$EOQ_0$};
+  \node[rotulo, anchor=north] at (4.6,-0.05) {$Q_1$};
+  \node[rotulo, anchor=west] at (5.2,2.87) {$CT_0$};
+  \node[rotulo, anchor=west] at (5.2,2.08) {$CT_1$};
+  \node[rotulo, anchor=north, align=center] at (2.6,-0.75)
+    {(c) El descuento no compensa\\el exceso de lote};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
