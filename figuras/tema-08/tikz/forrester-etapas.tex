@@ -1,0 +1,105 @@
+% Efecto Forrester: la misma demanda vista desde las cuatro etapas de la red.
+% Series obtenidas con la simulacion de la cadena de cuatro etapas descrita en
+% el capitulo (politica order-up-to, L=2, media movil de 5 periodos, z=1).
+% Se dibujan los 40 primeros de los 100 periodos simulados.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.152cm, y=0.00460cm]
+
+\tikzset{
+  panel/.style = {},
+  marca/.style = {rotulo, font=\scriptsize},
+}
+
+% ---------------------------------------------------------------- (a)
+\begin{scope}
+\draw[eje] (0,0) -- (0,900);
+\draw[eje] (0,0) -- (42,0);
+\foreach \y in {400,800} {
+  \node[marca, anchor=east] at (-1.2,\y) {\y};
+  \draw[guia] (0,\y) -- (40,\y);
+}
+\foreach \t in {1,10,20,30,40}
+  \node[marca, anchor=north] at (\t,-18) {\t};
+\node[rotulo, anchor=south west] at (0,930) {(a) ventas al consumidor};
+\node[marca, anchor=north east] at (40,780) {$\sigma=1{,}00\,\sigma_D$};
+\draw[curva, line width=0.7pt]
+  (1,222) -- (2,189) -- (3,206) -- (4,199) -- (5,184) -- (6,191) -- (7,202)
+  -- (8,205) -- (9,177) -- (10,210) -- (11,255) -- (12,201) -- (13,245)
+  -- (14,163) -- (15,205) -- (16,200) -- (17,190) -- (18,252) -- (19,184)
+  -- (20,183) -- (21,169) -- (22,154) -- (23,218) -- (24,122) -- (25,199)
+  -- (26,212) -- (27,204) -- (28,209) -- (29,171) -- (30,197) -- (31,226)
+  -- (32,187) -- (33,233) -- (34,169) -- (35,176) -- (36,202) -- (37,225)
+  -- (38,128) -- (39,222) -- (40,163);
+\end{scope}
+
+% ---------------------------------------------------------------- (b)
+\begin{scope}[xshift=7.3cm]
+\draw[eje] (0,0) -- (0,900);
+\draw[eje] (0,0) -- (42,0);
+\foreach \y in {400,800} {
+  \node[marca, anchor=east] at (-1.2,\y) {\y};
+  \draw[guia] (0,\y) -- (40,\y);
+}
+\foreach \t in {1,10,20,30,40}
+  \node[marca, anchor=north] at (\t,-18) {\t};
+\node[rotulo, anchor=south west] at (0,930) {(b) pedidos tienda--distribuidor};
+\node[marca, anchor=north east] at (40,780) {$\sigma=1{,}61\,\sigma_D$};
+\draw[curva, line width=0.7pt]
+  (1,239) -- (2,187) -- (3,196) -- (4,183) -- (5,155) -- (6,163) -- (7,209)
+  -- (8,205) -- (9,170) -- (10,227) -- (11,321) -- (12,201) -- (13,276)
+  -- (14,163) -- (15,202) -- (16,153) -- (17,184) -- (18,261) -- (19,188)
+  -- (20,174) -- (21,156) -- (22,141) -- (23,172) -- (24,105) -- (25,212)
+  -- (26,245) -- (27,231) -- (28,202) -- (29,163) -- (30,196) -- (31,240)
+  -- (32,178) -- (33,256) -- (34,168) -- (35,167) -- (36,181) -- (37,253)
+  -- (38,78) -- (39,260) -- (40,157);
+\end{scope}
+
+% ---------------------------------------------------------------- (c)
+\begin{scope}[yshift=-5.6cm]
+\draw[eje] (0,0) -- (0,900);
+\draw[eje] (0,0) -- (42,0);
+\foreach \y in {400,800} {
+  \node[marca, anchor=east] at (-1.2,\y) {\y};
+  \draw[guia] (0,\y) -- (40,\y);
+}
+\foreach \t in {1,10,20,30,40}
+  \node[marca, anchor=north] at (\t,-18) {\t};
+\node[rotulo, anchor=south west] at (0,930)
+  {(c) pedidos distribuidor--fabricante};
+\node[marca, anchor=north east] at (40,780) {$\sigma=3{,}23\,\sigma_D$};
+\draw[curva, line width=0.7pt]
+  (1,272) -- (2,181) -- (3,168) -- (4,147) -- (5,81) -- (6,94) -- (7,232)
+  -- (8,212) -- (9,163) -- (10,275) -- (11,466) -- (12,198) -- (13,324)
+  -- (14,162) -- (15,191) -- (16,26) -- (17,174) -- (18,242) -- (19,197)
+  -- (20,158) -- (21,157) -- (22,126) -- (23,69) -- (24,73) -- (25,255)
+  -- (26,326) -- (27,287) -- (28,218) -- (29,157) -- (30,188) -- (31,234)
+  -- (32,143) -- (33,307) -- (34,169) -- (35,157) -- (36,137) -- (37,311)
+  -- (38,1) -- (39,335) -- (40,153);
+\end{scope}
+
+% ---------------------------------------------------------------- (d)
+\begin{scope}[xshift=7.3cm, yshift=-5.6cm]
+\draw[eje] (0,0) -- (0,900);
+\draw[eje] (0,0) -- (42,0);
+\foreach \y in {400,800} {
+  \node[marca, anchor=east] at (-1.2,\y) {\y};
+  \draw[guia] (0,\y) -- (40,\y);
+}
+\foreach \t in {1,10,20,30,40}
+  \node[marca, anchor=north] at (\t,-18) {\t};
+\node[rotulo, anchor=south west] at (0,930)
+  {(d) pedidos fabricante--proveedor};
+\node[marca, anchor=north east] at (40,780) {$\sigma=6{,}30\,\sigma_D$};
+\draw[curva, line width=0.7pt]
+  (1,317) -- (2,176) -- (3,72) -- (4,79) -- (5,0) -- (6,0) -- (7,290)
+  -- (8,251) -- (9,173) -- (10,393) -- (11,771) -- (12,184) -- (13,388)
+  -- (14,162) -- (15,153) -- (16,0) -- (17,159) -- (18,148) -- (19,221)
+  -- (20,137) -- (21,156) -- (22,113) -- (23,0) -- (24,0) -- (25,370)
+  -- (26,495) -- (27,396) -- (28,264) -- (29,151) -- (30,156) -- (31,143)
+  -- (32,39) -- (33,409) -- (34,173) -- (35,145) -- (36,83) -- (37,438)
+  -- (38,0) -- (39,482) -- (40,151);
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

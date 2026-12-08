@@ -1,87 +1,1052 @@
 % Tema 8. Coordinación y sistemas de información
 % Fuentes:
 %   - tema8_coordinacion/CoordinacionySIenRS2026.pptx (57 diapositivas; guion del capítulo)
-%   - beergame/ (https://beergame.masystem.se/)
-%   - Chopra y Meindl (2013), figuras 10-1, 10-2, 17-1 y 17-3, citadas en el pptx
-%   - Forrester (1961); Cachon y Lariviere (1999); papers/bullwhip_effect_hbr.pdf
-% Estado: guion pendiente de revisión.
+%   - tema8_coordinacion/beergame/howtoplay_editado.pptx y Guia_Informe_Beergame.pdf
+%     (parámetros y mecánica de la práctica; https://beergame.masystem.se/)
+%   - Chopra y Meindl, cap. 10 "Coordination in a Supply Chain" y el capítulo en línea
+%     "Information Technology in a Supply Chain" (figuras 17-1, 17-2 y 17-3 del pptx)
+%   - Lee, Padmanabhan y Whang (1997), Sloan Management Review 38(3) (papers/)
+%   - Forrester (1961); Chen, Drezner, Ryan y Simchi-Levi (2000); Cachon y Lariviere (1999)
+% Orden: las causas siguen el orden de la diapositiva 12 del pptx (incentivos, información,
+%   obstáculos operativos, racionamiento, precios), no el del guion previo.
+% Simulación propia (herramientas de cálculo en Python, semilla 20260408): cadena de cuatro
+%   etapas con política de nivel objetivo, L = 2, media móvil de n = 5 periodos, z = 1,
+%   demanda N(200, 25), 120 periodos de los que se descartan los 20 primeros.
+%   sigma/sigma_D por etapa: 1,00 / 1,61 / 3,23 / 6,30  (CV 0,129 / 0,209 / 0,419 / 0,780)
+%   Con visibilidad de la demanda final: 1,00 / 1,61 / 2,35 / 3,10
+%   Stock de seguridad (z = 1,65): 74 / 119 / 238 / 464 = 894  ->  74 / 119 / 173 / 228 = 593
+%   Sensibilidad al lead time (fabricante): 4,06 (L=1) / 6,30 (L=2) / 11,73 (L=4) / 29,31 (L=8)
+%   Sensibilidad a n (fabricante): 12,84 (n=3) / 6,30 (n=5) / 2,70 (n=10) / 1,71 (n=20)
+%   Cota de Chen et al. (2000) con L=2, n=5: 2,12 por etapa; 9,53 en varianza tras tres etapas
+%   Agrupación en lotes de 5 semanas: CV 0,101 -> 2,03, con la misma media (102,7)
+% Figuras: figuras/tema-08/, todas dibujadas en TikZ (fuente en figuras/tema-08/tikz/).
+%   forrester-etapas -> series de la simulación propia; composición a partir de la fig. 10-1
+%                       de Chopra y Meindl
+%   lotes-pedido     -> datos propios; a partir de la fig. 10-2 de Chopra y Meindl
+%   visibilidad      -> resultados propios; no tiene equivalente en el pptx
+%   vmi              -> esquema propio, a partir de la diapositiva 19
+%   macroprocesos    -> a partir de las figuras 17-1 y 17-2 de Chopra y Meindl (diap. 25 y 39)
+%   erp-evolucion    -> a partir de las diapositivas 34 a 37
+% Estado: desarrollado.
 
 \chapter{Coordinación y sistemas de información}
 \label{cap:t08}
 
-\begin{guion}
-  \item Objetivos: explicar el efecto Forrester, sus causas y sus remedios, y conocer los sistemas
-        de información que soportan la coordinación.
-  \item Es el tema transversal: todo lo anterior supone decisiones de un actor; aquí entra la
-        relación entre actores.
-\end{guion}
+Los siete temas anteriores han ido resolviendo decisiones: cuánto prever (tema~\ref{cap:t02}),
+cuánto almacenar (tema~\ref{cap:t03}), cuánto producir (tema~\ref{cap:t04}), dónde poner las
+instalaciones (tema~\ref{cap:t05}), cómo conectarlas (tema~\ref{cap:t06}) y con qué estrategia
+(tema~\ref{cap:t07}). Todas tienen algo en común: se han planteado desde \emph{un} actor de la
+red, que toma su decisión lo mejor que puede con la información de que dispone.
+
+Este tema cambia el punto de vista. La red no es una empresa, sino varias, cada una con sus
+propios objetivos, sus propios sistemas y su propia visión parcial de lo que está pasando. Y
+resulta que, aunque cada una decida impecablemente, el conjunto puede funcionar francamente mal.
+El fenómeno que mejor ilustra ese resultado paradójico es el \textbf{efecto Forrester}, también
+llamado \emph{bullwhip} (efecto látigo): la variabilidad de los pedidos crece a medida que se
+asciende por la red, de modo que el proveedor de materia prima ve una demanda mucho más errática
+que la del consumidor final, aunque sea exactamente la misma demanda.
+
+Entender por qué ocurre, qué cuesta y qué se puede hacer es la primera mitad del tema. La segunda
+mitad trata de la infraestructura que hace posible esas soluciones: los sistemas de información
+que recogen, comparten y explotan los datos de la red.
+
+Al terminar este tema deberías ser capaz de:
+
+\begin{itemize}
+  \item describir en qué consiste el efecto Forrester y qué impactos tiene sobre el coste y el
+        nivel de servicio de la red;
+  \item identificar las causas que lo producen y las palancas que lo mitigan, y relacionar cada
+        palanca con la causa que ataca;
+  \item explicar qué son el \textbf{VMI} y el \textbf{CPFR} y en qué se diferencian;
+  \item situar los principales tipos de sistema de información de una red de suministro —ERP,
+        SCM (SCP y SCE), WMS, TMS, SRM, CRM y las tecnologías de identificación automática— y
+        saber qué proceso soporta cada uno.
+\end{itemize}
 
 \section{El efecto Forrester (\emph{bullwhip})}
 \label{sec:t08:forrester}
 
-\begin{guion}
-  \item Qué es: amplificación de la variabilidad de los pedidos según se asciende por la red.
-  \item Origen: Forrester (1961), \emph{Industrial Dynamics}; aparece en sistemas que deciden con
-        previsiones basadas en los pedidos de la etapa siguiente.
-  \item La figura clásica: ventas al consumidor, pedidos tienda--distribuidor,
-        distribuidor--fabricante y fabricante--proveedor; cómo crece la amplitud.
-  \item El juego de la cerveza como experiencia de aula: qué se observa y por qué ocurre incluso
-        sin mala intención de los jugadores.
-  \item Impactos: exceso de inventario, roturas simultáneas, capacidad mal dimensionada, coste de
-        transporte, pérdida de nivel de servicio, deterioro de la relación entre actores.
-\end{guion}
+\subsection{Qué es}
+
+El fenómeno lo describió Jay W. Forrester en \emph{Industrial Dynamics} (1961) al estudiar, con
+las herramientas de la dinámica de sistemas, cómo se propagan las señales en una cadena
+industrial. Su hallazgo es que una cadena de etapas que deciden por separado, cada una con un
+retardo y una regla de reposición propias, se comporta como un amplificador: una perturbación
+pequeña a la entrada sale enormemente ampliada por el otro extremo.
+
+\begin{definicion}{Efecto Forrester o \emph{bullwhip}}
+  Fenómeno por el cual los pedidos que una etapa de la red lanza a su proveedor presentan más
+  variabilidad que la demanda que ella misma recibe (\textbf{distorsión} de la demanda), y esa
+  distorsión se propaga aguas arriba de forma acumulativa (\textbf{amplificación} de la
+  oscilación).
+\end{definicion}
+
+Conviene separar las dos ideas que contiene la definición, porque se miden de forma distinta:
+
+\begin{description}
+  \item[Distorsión.] Lo que ocurre en \emph{una} etapa: la serie de pedidos que emite no es la
+        serie de demanda que recibe. Se mide comparando la variabilidad de ambas.
+  \item[Amplificación.] Lo que ocurre a lo \emph{largo} de la red: la distorsión de cada etapa se
+        suma a la de las anteriores, de modo que la variabilidad crece de forma aproximadamente
+        geométrica según se asciende.
+\end{description}
+
+El nombre \emph{bullwhip} alude justamente a eso: un movimiento pequeño de la muñeca produce un
+chasquido violento en la punta del látigo.
+
+\subsection{La imagen clásica}
+
+La figura~\ref{fig:t08:etapas} muestra el efecto sobre una red de cuatro etapas
+—consumidor, tienda, distribuidor y fabricante— en la que la demanda del consumidor es
+estacionaria: fluctúa alrededor de 200 unidades por periodo sin tendencia ni estacionalidad
+alguna. Los cuatro paneles están dibujados a la misma escala, que es lo que hace visible el
+fenómeno.
+
+\figuraRS[1.0]{tema-08/forrester-etapas}{%
+  La misma demanda vista desde las cuatro etapas de la red. Los cuatro paneles comparten escala;
+  $\sigma_D$ es la desviación típica de la demanda del consumidor. Simulación propia de una
+  cadena de cuatro etapas con política de nivel objetivo, \emph{lead time} de dos periodos y
+  previsión por media móvil de cinco periodos; se dibujan 40 de los 100 periodos simulados.}%
+  {fig:t08:etapas}
+
+La lectura es inmediata. El consumidor compra entre 120 y 255 unidades por periodo. El fabricante
+recibe pedidos que van de cero a más de 770, con semanas enteras en blanco seguidas de picos que
+cuadruplican la demanda real. Nadie ha hecho nada raro: las cuatro etapas aplican la misma
+política razonable de reposición. Y sin embargo la señal que llega arriba no se parece en nada a
+la que entra abajo.
+
+Esto no es un artefacto de la simulación. Chopra y Meindl recogen los casos documentados:
+Procter~\&~Gamble observó que sus pedidos de materia prima para los pañales Pampers oscilaban
+muchísimo más que las ventas en tienda, pese a que el consumo final —bebés— es de lo más estable
+que hay. Hewlett-Packard encontró lo mismo entre sus distribuidores, su división de impresoras y
+su división de circuitos integrados. Y en Barilla, el fabricante italiano de pasta, los pedidos
+semanales de un centro de distribución llegaron a variar en un factor de 70 a lo largo del año,
+mientras que las ventas de ese mismo centro a los supermercados variaban en un factor menor que
+tres.
+
+\subsection{Una simulación de cuatro etapas}
+\label{sec:t08:simulacion}
+
+Merece la pena detenerse en cómo se ha construido la figura~\ref{fig:t08:etapas}, porque el modelo
+es tan sencillo que deja ver el mecanismo sin lugar a dudas. Cada etapa hace lo siguiente en cada
+periodo:
+
+\begin{enumerate}
+  \item recibe un pedido de la etapa de aguas abajo —para la tienda, la demanda del consumidor—;
+  \item con los $n = 5$ últimos pedidos recibidos estima la media y la desviación típica de su
+        «demanda», exactamente como en el tema~\ref{cap:t02};
+  \item fija un \textbf{nivel objetivo} de existencias que cubra el \emph{lead time} más el
+        periodo de revisión, con un stock de seguridad proporcional a la desviación estimada,
+        igual que en la sección~\ref{sec:t03:seguridad}:
+        \[
+          S_t = (L+1)\,\hat\mu_t + z\,\hat\sigma_t\sqrt{L+1},
+        \]
+  \item y pide a su proveedor lo que ha salido más lo que haga falta para recomponer ese nivel:
+        \[
+          q_t = D_t + S_t - S_{t-1}.
+        \]
+\end{enumerate}
+
+No hay promociones, ni descuentos, ni racionamiento, ni mala fe, ni siquiera lotes mínimos. Hay
+solo dos cosas: cada etapa prevé con los \emph{pedidos} que recibe, no con la demanda final, y
+entre pedir y recibir pasan dos periodos. Con eso basta.
+
+El término culpable es $S_t - S_{t-1}$. Cuando la demanda sube un poco, la media móvil sube un
+poco, y el nivel objetivo sube $(L+1)$ veces ese poco: el pedido incorpora no solo el consumo del
+periodo sino la revisión al alza de la cobertura para los $L+1$ periodos siguientes. La etapa de
+arriba recibe ese pedido inflado, lo interpreta como demanda y repite la operación sobre una
+señal que ya venía amplificada.
+
+El resultado, medido sobre los 100 periodos simulados, es el de la tabla~\ref{tab:t08:simulacion}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Variabilidad de los pedidos en cada etapa de la red simulada.}
+  \label{tab:t08:simulacion}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Serie} & \textbf{Media} & $\boldsymbol{\sigma}$ & $\boldsymbol{\sigma/\sigma_D}$ \\
+    \midrule
+    Demanda del consumidor         & 199,4 &  25,7 & 1,00 \\
+    Pedidos tienda--distribuidor   & 199,2 &  41,5 & 1,61 \\
+    Pedidos distribuidor--fabricante & 198,6 &  83,2 & 3,23 \\
+    Pedidos fabricante--proveedor  & 208,0 & 162,3 & 6,30 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La media apenas se mueve —a largo plazo todo el mundo pide lo que vende, no puede ser de otra
+manera—, pero la desviación típica se multiplica por algo más de seis en tres saltos. Obsérvese
+que el factor de amplificación por etapa se mantiene entre $1{,}6$ y $2{,}0$ en desviación típica,
+es decir, entre $2{,}6$ y $4{,}0$ en varianza: la amplificación es \emph{geométrica} en el número
+de etapas. Con ese mismo factor medio, una red con dos escalones más llegaría a
+$\sigma/\sigma_D \approx 20$.
+
+Esto último tiene una consecuencia de diseño que conviene retener desde ya: \textbf{acortar la
+red —quitar escalones— es por sí solo una medida contra el efecto Forrester}. Es una de las
+razones, además del coste y del plazo, por las que tantas empresas han ido eliminando niveles de
+distribución.
+
+\subsection{El juego de la cerveza}
+
+La forma habitual de descubrir todo esto en primera persona es el \emph{beer game}, un juego de
+simulación desarrollado en el MIT en los años sesenta y que la asignatura utiliza como práctica.
+
+\begin{caso}{La práctica del \emph{beer game}}
+  Cuatro jugadores ocupan las cuatro etapas de una cadena de cerveza: minorista, mayorista,
+  distribuidor y fábrica. Cada semana cada jugador recibe el pedido de su cliente, lo sirve con
+  las existencias que tenga y lanza un pedido a su proveedor. Lo que no puede servir no se pierde:
+  queda pendiente (\emph{backlog}) y hay que servirlo después.
+
+  Las reglas son deliberadamente austeras. Los envíos tardan dos semanas en llegar y los pedidos
+  dos semanas en procesarse, de modo que entre pedir y recibir pasan cuatro semanas. Mantener una
+  unidad en almacén cuesta 0,5~\$ por semana; dejarla pendiente de servir cuesta 1~\$ por semana.
+  Solo se conocen tres semanas de histórico y la demanda futura es desconocida. El objetivo
+  —y este es el punto— es minimizar el \textbf{coste total acumulado de toda la cadena}, no el
+  propio.
+
+  Y, sobre todo, \textbf{no se puede hablar}. Cada jugador ve únicamente los pedidos de su
+  cliente inmediato y las entregas de su proveedor. Nadie ve la demanda del consumidor salvo el
+  minorista.
+
+  Lo que ocurre es siempre lo mismo. El consumidor sube un poco su consumo; el minorista, que
+  tarda cuatro semanas en reponer, pide de más por si acaso; las etapas de arriba interpretan ese
+  pedido como un cambio de nivel y piden más todavía. Cuando por fin llega la mercancía, la
+  demanda ya ha vuelto a la normalidad y todo el mundo tiene los almacenes llenos, así que dejan
+  de pedir de golpe. La fábrica, que había montado capacidad, se queda sin pedidos. Las curvas de
+  inventario de los cuatro jugadores dibujan una oscilación creciente de amplitud y retardo
+  crecientes hacia arriba, que es exactamente la figura~\ref{fig:t08:etapas}.
+
+  La moraleja de la práctica no es que los jugadores jueguen mal. Es que el \emph{sistema} produce
+  ese resultado con jugadores razonables, y que la causa está en su estructura —retardos y falta
+  de información— y no en las personas. De hecho, la reacción espontánea al terminar es culpar al
+  de al lado, que es precisamente el séptimo impacto de la tabla~\ref{tab:t08:impactos}.
+\end{caso}
+
+\subsection{Qué cuesta la falta de coordinación}
+
+La variabilidad no es un problema estético. Cuesta dinero en todas las partidas a la vez, y
+además empeora el servicio, que es lo que la hace especialmente dañina: normalmente coste y
+servicio se intercambian, pero aquí se pierden los dos. La tabla~\ref{tab:t08:impactos} resume los
+impactos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Impactos del efecto Forrester sobre la red de suministro.}
+  \label{tab:t08:impactos}
+  \begin{tabular}{p{0.30\linewidth}cp{0.46\linewidth}}
+    \toprule
+    \textbf{Indicador} & & \textbf{Por qué} \\
+    \midrule
+    Coste de fabricación & $\uparrow$ &
+      Hay que tener capacidad de producción disponible para los picos. \\
+    Coste de transporte & $\uparrow$ &
+      Lo mismo con la capacidad de transporte. \\
+    Coste de personal & $\uparrow$ &
+      O se sostiene una plantilla fija dimensionada para el pico, o se recurre a turnos y horas
+      extra cuando llega. \\
+    Coste de tenencia de inventario & $\uparrow$ &
+      El stock de seguridad crece con la desviación típica de la demanda percibida. \\
+    \emph{Lead time} de reaprovisionamiento & $\uparrow$ &
+      Cuando el pico supera la capacidad de aguas arriba, los pedidos se acumulan y el ciclo se
+      alarga. \\
+    Disponibilidad de producto & $\downarrow$ &
+      Roturas de stock frecuentes, justo cuando hay demanda. \\
+    Relaciones entre socios de la red & $\downarrow$ &
+      Cada etapa cree estar haciéndolo bien y culpa a las demás. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El cuarto impacto se puede cuantificar directamente con la simulación. Si cada etapa dimensiona su
+stock de seguridad como $z\,\hat\sigma\sqrt{L+1}$ con $z = 1{,}65$ (un nivel de servicio del
+95~\%), las cuatro etapas necesitan 74, 119, 238 y 464 unidades respectivamente: 894 unidades en
+total, de las que más de la mitad están en la etapa de arriba, que es la que menos sabe de lo que
+está pasando. Es un buen resumen de lo absurdo de la situación: la red acumula inventario donde
+menos información hay.
 
 \section{Por qué se produce}
 \label{sec:t08:causas}
 
-\begin{guion}
-  \item \textbf{Información}: cada etapa prevé con los pedidos de la siguiente, no con la demanda
-        final; falta de visibilidad.
-  \item \textbf{Obstáculos operativos}: lead times largos, agrupación de pedidos en lotes por
-        coste fijo de emisión.
-  \item \textbf{Precios}: descuentos por volumen y promociones que concentran compras
-        artificialmente.
-  \item \textbf{Racionamiento y juego}: cuando el proveedor reparte el producto escaso en
-        proporción a lo pedido, el cliente infla el pedido (Cachon y Lariviere, 1999).
-  \item \textbf{Incentivos}: objetivos locales que no miran al conjunto de la red.
-\end{guion}
+Si el efecto aparece hasta con cuatro jugadores de buena voluntad y reglas simples, conviene
+ordenar sus causas. Chopra y Meindl las agrupan en cinco familias, que son las que sigue esta
+sección. La utilidad de la clasificación es práctica: cada familia tiene su propia palanca
+correctora, y la sección~\ref{sec:t08:remedios} va emparejándolas una a una.
+
+\subsection{Incentivos}
+
+La primera causa es que los objetivos de cada actor —y de cada departamento dentro de cada
+actor— no son los de la red.
+
+\textbf{Optimización local.} Si al responsable de transporte se le evalúa por el coste medio por
+unidad transportada, hará camiones completos aunque eso obligue a mantener inventario y degrade el
+servicio. Si al de compras se le evalúa por el precio unitario, comprará lotes grandes con
+descuento. Ninguno de los dos está haciendo mal su trabajo: están haciendo exactamente aquello por
+lo que se les mide. El problema es la medida, no la persona.
+
+\textbf{Incentivos de la fuerza de ventas.} Es el caso más estudiado. En muchas empresas la prima
+comercial depende de lo vendido \emph{al cliente intermedio} (\emph{sell-in}) durante un periodo
+de evaluación —un mes, un trimestre—, no de lo que ese cliente consigue vender al consumidor
+(\emph{sell-through}). El resultado es predecible: al acercarse el cierre del periodo, el equipo
+comercial empuja producto hacia el distribuidor, con descuentos si hace falta. Los pedidos se
+disparan a fin de mes y se hunden al principio del siguiente. En Barilla, ese mecanismo explicaba
+buena parte de aquella variación por un factor de 70 entre semanas consecutivas.
+
+\subsection{Obstáculos de información}
+
+Es la causa de fondo, la que ya hemos visto actuar en la simulación.
+
+\textbf{Prever sobre pedidos y no sobre la demanda final.} Cuando el único canal de comunicación
+entre etapas son los pedidos, cada una toma los pedidos que recibe como si fueran su demanda y
+prevé sobre ellos. Pero el pedido de la etapa de abajo no es su demanda: es su demanda más su
+reajuste de inventario. Prever sobre esa serie contaminada y reajustar de nuevo es lo que produce
+la amplificación.
+
+Vale la pena hacerlo explícito con un razonamiento que el modelo del tema~\ref{cap:t02} permite
+seguir sin dificultad. Supongamos que la tienda observa un aumento aleatorio de la demanda. Al
+promediar, parte de ese aumento se interpreta como un cambio de nivel, así que la tienda pide lo
+vendido \emph{más} la cobertura adicional para los próximos $L+1$ periodos. El distribuidor
+observa el pedido aumentado, no sabe qué parte es consumo y qué parte es reajuste, y repite la
+operación: su revisión del nivel es mayor que la de la tienda, porque parte de una señal mayor. Y
+así sucesivamente.
+
+Chen, Drezner, Ryan y Simchi-Levi (2000) demostraron que, para una etapa que prevé con una media
+móvil de $n$ periodos y tiene un \emph{lead time} de $L$ periodos, la amplificación de la varianza
+está acotada inferiormente por
+
+\begin{equation}
+  \frac{\mathrm{Var}(q)}{\mathrm{Var}(D)} \;\geq\; 1 + \frac{2L}{n} + \frac{2L^{2}}{n^{2}} .
+  \label{eq:t08:chen}
+\end{equation}
+
+La expresión es muy informativa aunque solo sea una cota. Dice tres cosas. Primera, que el término
+independiente es 1: sin \emph{lead time} ($L = 0$) no hay amplificación, por muy mal que se prevea.
+Segunda, que la amplificación crece con el cuadrado del \emph{lead time}. Y tercera, que decrece
+con $n$: una previsión más estable, que reaccione menos a cada observación, amplifica menos. Con
+los parámetros de la simulación ($L = 2$, $n = 5$) la cota vale $2{,}12$ por etapa, es decir
+$9{,}53$ en varianza tras tres etapas, o $3{,}09$ en desviación típica; la simulación da $6{,}30$,
+bastante por encima, porque el modelo simulado reajusta además el stock de seguridad.
+
+La tabla~\ref{tab:t08:sensibilidad} recoge el resultado de repetir la simulación variando esos
+dos parámetros. Las cifras son la amplificación $\sigma/\sigma_D$ en la última etapa.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Amplificación en la etapa del fabricante al variar el \emph{lead time} y el número de
+           periodos de la media móvil.}
+  \label{tab:t08:sensibilidad}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Variando $L$} ($n = 5$) & $L=1$ & $L=2$ & $L=4$ & $L=8$ \\
+    $\sigma/\sigma_D$ & 4,06 & 6,30 & 11,73 & 29,31 \\
+    \midrule
+    \textbf{Variando $n$} ($L = 2$) & $n=3$ & $n=5$ & $n=10$ & $n=20$ \\
+    $\sigma/\sigma_D$ & 12,84 & 6,30 & 2,70 & 1,71 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Los dos efectos son enormes. Multiplicar el \emph{lead time} por cuatro multiplica la
+amplificación por siete; pasar de promediar 3 periodos a promediar 20 la divide por siete y
+medio. Nótese de paso una conclusión que choca con la intuición: en una red, \emph{reaccionar
+deprisa a la demanda observada empeora las cosas}. La previsión nerviosa de cada etapa es gasolina
+para el látigo. Es la misma tensión entre sensibilidad y estabilidad que vimos en la
+sección~\ref{sec:t02:modelofijo}, pero ahora con un coste que no recae solo sobre quien la elige.
+
+\textbf{No compartir información.} Un minorista que prepara una promoción pide mucho más de lo
+habitual. Si el fabricante no sabe que hay promoción, lee el pedido como un cambio permanente de
+demanda y se aprovisiona en consecuencia. Cuando la promoción termina y los pedidos vuelven a la
+normalidad, el fabricante y sus proveedores se quedan con el almacén lleno y frenan en seco. La
+información existía; simplemente no cruzó la frontera entre empresas.
+
+\subsection{Obstáculos operativos}
+
+Son los que introduce la propia mecánica de pedir y servir.
+
+\textbf{\emph{Lead times} largos.} Ya está cuantificado en la
+tabla~\ref{tab:t08:sensibilidad} y en la ecuación~\eqref{eq:t08:chen}: el \emph{lead time} entra al
+cuadrado. La razón intuitiva es que una previsión equivocada se multiplica por el número de
+periodos que hay que cubrir con ella.
+
+\textbf{Agrupar los pedidos en lotes grandes.} Si la demanda llega de forma continua pero el
+pedido se lanza cada cinco semanas, el proveedor no ve una demanda suave: ve cuatro semanas de
+silencio y un pico. La figura~\ref{fig:t08:lotes} lo muestra sobre una demanda semanal casi
+constante.
+
+\figuraRS[0.55]{tema-08/lotes-pedido}{%
+  Una demanda semanal prácticamente constante vista por el proveedor cuando el cliente agrupa sus
+  pedidos en lotes de cinco semanas. La media no cambia; el coeficiente de variación se multiplica
+  por veinte. Datos propios.}%
+  {fig:t08:lotes}
+
+El coeficiente de variación pasa de $0{,}10$ a $2{,}03$ sin que la media se mueva ni una unidad.
+Y eso con un solo cliente: un fabricante que sirve a varios minoristas que agrupan pedidos ve la
+suma de todos esos picos, y si además coinciden —porque todo el mundo pide el primer lunes de
+mes— el resultado es devastador. La sincronización involuntaria de los pedidos es un agravante muy
+frecuente y muy barato de corregir.
+
+¿Por qué se agrupan los pedidos? Por cuatro motivos, que conviene listar porque cada uno tiene su
+remedio:
+
+\begin{enumerate}
+  \item para repartir el coste fijo de emisión y recepción del pedido entre más unidades —es
+        exactamente el término $K$ del modelo EOQ, ecuación~\eqref{eq:t03:eoq}—;
+  \item para cubrir periodos largos entre reaprovisionamientos;
+  \item para alcanzar un descuento por volumen (sección~\ref{sec:t03:descuentos});
+  \item para asegurarse suministro cuando se teme escasez.
+\end{enumerate}
+
+\subsection{Racionamiento y juego}
+
+El cuarto motivo de la lista anterior merece sección propia, porque no es un problema de costes
+sino de comportamiento estratégico.
+
+Cuando un producto escasea, el fabricante tiene que repartir lo que hay. El reparto más natural
+—y el más injusto de todos, aunque no lo parezca— es hacerlo \textbf{en proporción a lo pedido}:
+si solo puede servir el 75~\% de los pedidos recibidos, cada cliente recibe el 75~\% de lo suyo.
+
+El problema es que esa regla es un incentivo perfecto para mentir. Un minorista que necesita 75
+unidades pide 100 y recibe las 75 que quería. El que pide honradamente 75 recibe 56 y pierde
+ventas. La regla premia a quien infla el pedido y castiga a quien no, de modo que al cabo de poco
+tiempo todo el mundo infla.
+
+Las consecuencias encadenan. El fabricante, que prevé sobre pedidos, lee ese aluvión como un
+crecimiento de la demanda y monta capacidad. Cuando la capacidad está lista y deja de haber
+escasez, los pedidos vuelven a su nivel real —porque estaban inflados— y el fabricante se queda
+con exceso de capacidad y de producto. Es el ciclo de auge y caída tan característico de la
+industria electrónica, donde se alternan periodos de desabastecimiento de componentes con
+periodos de saturación.
+
+\subsection{Precios}
+
+La última familia la introduce la propia política comercial.
+
+\textbf{Descuentos por volumen de pedido.} Un descuento ligado al tamaño del \emph{lote} empuja a
+pedir lotes mayores, con el efecto de la figura~\ref{fig:t08:lotes}. Nótese que el descuento puede
+estar perfectamente justificado desde el punto de vista del fabricante —tiene costes fijos de
+lanzamiento— y aun así perjudicar al conjunto.
+
+\textbf{Promociones.} Una promoción temporal provoca \textbf{compra anticipada}
+(\emph{forward buying}): el distribuidor compra durante la promoción mucho más de lo que va a
+vender, para cubrir los periodos siguientes a precio normal. Los envíos del fabricante durante la
+promoción superan con mucho las ventas al consumidor, y después caen a casi nada. La variabilidad
+que ve el fabricante es muy superior a la que ve la tienda, y encima es \emph{autoinfligida}: la
+ha creado él mismo con su promoción.
+
+\subsection{Y, por debajo de todo, el comportamiento}
+
+Chopra y Meindl añaden una quinta familia que no es tanto una causa independiente como el suelo
+sobre el que se apoyan las otras cuatro: los obstáculos de comportamiento. Cada etapa juzga sus
+acciones localmente y no ve su efecto aguas arriba; reacciona a la situación inmediata en lugar de
+buscar la causa; atribuye las oscilaciones a los demás; y no aprende, porque las consecuencias de
+lo que hace se manifiestan en otro sitio y con retardo. Por encima de todo, la desconfianza hace
+que la información que sí existe no se comparta, o que se comparta y no se crea.
+
+Es exactamente lo que experimentan los jugadores del \emph{beer game}, y explica por qué las
+soluciones técnicas de la sección siguiente fracasan si no se acompañan de un cambio en la
+relación entre los actores.
 
 \section{Mecanismos para mitigarlo}
 \label{sec:t08:remedios}
 
-\begin{guion}
-  \item Compartir información de demanda real del punto de venta; qué cambia respecto a prever
-        sobre pedidos.
-  \item Reducir el lead time de reaprovisionamiento, en el flujo de información y en el físico.
-  \item Reducir el coste de lanzamiento del pedido para permitir lotes pequeños y frecuentes.
-  \item Sustituir los descuentos por volumen por descuentos sobre un horizonte, y las promociones
-        por precios bajos permanentes (EDLP).
-  \item Racionar según ventas históricas y no según lo pedido.
-  \item Alinear incentivos entre actores.
-  \item \textbf{VMI} (inventario gestionado por el proveedor): cómo funciona, qué exige y quién
-        gana qué.
-  \item \textbf{CPFR} (planificación, previsión y reaprovisionamiento colaborativos): alcance y
-        condiciones para que funcione.
-  \item Comparación de la red con y sin visibilidad: menos inventario y mejor nivel de servicio a
-        la vez.
-\end{guion}
+La buena noticia de haber ordenado las causas es que las soluciones se ordenan solas. La
+tabla~\ref{tab:t08:remedios} empareja cada obstáculo con la palanca que lo ataca; el resto de la
+sección desarrolla las más importantes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cada causa del efecto Forrester con la palanca que la corrige.}
+  \label{tab:t08:remedios}
+  \begin{tabular}{p{0.42\linewidth}p{0.48\linewidth}}
+    \toprule
+    \textbf{Obstáculo} & \textbf{Palanca} \\
+    \midrule
+    Prever sobre pedidos; no compartir información &
+      Dar visibilidad de los datos del punto de venta (POS); prever en toda la red sobre la
+      demanda final \\
+    Varias previsiones distintas en la red &
+      Un único punto de decisión del reaprovisionamiento: CRP, VMI; previsión conjunta: CPFR \\
+    \emph{Lead times} largos &
+      Pedido electrónico (EDI); proveedores cercanos; transporte rápido y \emph{cross-docking} \\
+    Lotes grandes por coste fijo del pedido &
+      Abaratar el pedido: EDI, CAO, RFID, SMED; camión completo multiproducto, \emph{milk runs} \\
+    Lotes grandes por descuento &
+      Descuentos sobre el volumen de un horizonte, no sobre el lote \\
+    Promociones y compra anticipada &
+      Precios bajos permanentes (EDLP); promociones ligadas al \emph{sell-through} \\
+    Racionamiento proporcional al pedido &
+      Repartir según ventas históricas (\emph{turn-and-earn}) \\
+    Incentivos locales; primas por \emph{sell-in} &
+      Alinear objetivos con el beneficio total de la red; primar el \emph{sell-through} \\
+    Desconfianza &
+      Acuerdos estables, reparto explícito de papeles y de beneficios \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Compartir información: visibilidad}
+
+Es la palanca fundamental, porque ataca la causa de fondo. Consiste en que todas las etapas de la
+red vean los \textbf{datos del punto de venta} —cuánto se ha vendido realmente al consumidor— y
+prevean sobre esa serie en lugar de sobre los pedidos que reciben.
+
+Conviene subrayar un matiz que a menudo se pierde: para amortiguar la distorsión \emph{no hace
+falta} compartir el detalle de cada ticket. Basta con compartir la demanda agregada. Esto importa
+porque el detalle es justamente lo que un minorista es más reacio a entregar, y porque la
+objeción «no podemos darles nuestros datos de venta» suele ser más fácil de salvar de lo que
+parece.
+
+¿Cuánto se gana? La figura~\ref{fig:t08:visibilidad} repite la simulación de la
+sección~\ref{sec:t08:simulacion} cambiando una sola cosa: todas las etapas prevén sobre la demanda
+del consumidor en lugar de sobre los pedidos que reciben. Todo lo demás —\emph{lead times},
+política de reposición, parámetros— se mantiene.
+
+\figuraRS[0.58]{tema-08/visibilidad}{%
+  Variabilidad de los pedidos de cada etapa, en veces la de la demanda del consumidor, con y sin
+  visibilidad de la demanda final. Simulación propia, mismos parámetros que la
+  figura~\ref{fig:t08:etapas}.}%
+  {fig:t08:visibilidad}
+
+La amplificación en la última etapa cae de $6{,}30$ a $3{,}10$: la mitad. Traducido a inventario,
+el stock de seguridad total de las cuatro etapas pasa de 894 a 593 unidades, un 34~\% menos, sin
+tocar el nivel de servicio. Y obsérvese que es un ahorro que se obtiene \emph{sin invertir en
+nada}: ni en capacidad, ni en transporte, ni en instalaciones. Solo en dejar que un dato que ya
+existe cruce una frontera entre empresas.
+
+Obsérvese también lo que la visibilidad \emph{no} consigue. La tienda sigue amplificando igual
+($1{,}61$), porque ella ya veía la demanda final; y el fabricante sigue en $3{,}10$ y no en
+$1{,}00$, porque sigue recibiendo pedidos reales, con sus reajustes de inventario, y sigue
+teniendo dos periodos de \emph{lead time}. Compartir información es necesario, pero no basta: hay
+que acompañarlo de las palancas operativas.
+
+\subsection{Un único punto de decisión: CRP y VMI}
+
+El paso siguiente es más radical. Si el problema es que hay cuatro previsiones distintas y cuatro
+decisiones de reposición distintas sobre la misma mercancía, la solución es que haya una sola.
+
+\begin{description}
+  \item[CRP] (\emph{continuous replenishment program}). El mayorista o el fabricante repone al
+        minorista de forma continua a partir de los datos de venta o, más habitualmente, de las
+        salidas del almacén del minorista. El inventario sigue siendo propiedad del minorista.
+  \item[VMI] (\emph{vendor-managed inventory}). El proveedor asume la \emph{decisión} sobre el
+        inventario de su producto en el cliente: cuánto reponer y cuándo. En muchas implantaciones
+        el inventario sigue además siendo propiedad del proveedor hasta que el minorista lo vende.
+\end{description}
+
+\begin{definicion}{VMI (\emph{vendor-managed inventory})}
+  Acuerdo por el cual el proveedor, a partir de los datos de venta e inventario que el cliente le
+  transmite, decide y ejecuta la reposición del producto en el cliente, que deja de emitir
+  pedidos.
+\end{definicion}
+
+La figura~\ref{fig:t08:vmi} resume el cambio. No es que circule más información —circula más, pero
+eso es el medio—: es que \emph{la decisión cambia de manos}.
+
+\figuraRS[0.56]{tema-08/vmi}{%
+  Reaprovisionamiento tradicional y VMI. Lo que cambia no es solo el flujo de información, sino
+  quién toma la decisión de reposición.}%
+  {fig:t08:vmi}
+
+Quien decide es ahora quien conoce su propia capacidad de producción, sus plazos y su cartera
+completa de clientes, de modo que puede nivelar su producción y agrupar envíos. Y es también quien
+sufre las consecuencias de decidir mal, lo que alinea el incentivo de forma automática.
+
+\begin{ejemplo}{Qué han obtenido los que lo han hecho}
+  Kmart implantó VMI con medio centenar de proveedores: la rotación de los artículos de temporada
+  pasó de 3 a entre 9 y 11 vueltas al año, y la de los artículos de no temporada, de 12--15 a
+  17--20. Fred Meyer redujo sus inventarios entre un 30 y un 40~\% mientras subía la tasa de
+  servicio al 98~\%. Campbell Soup, Frito-Lay y Procter~\&~Gamble tienen implantaciones
+  semejantes.
+\end{ejemplo}
+
+El VMI también tiene un punto débil, y es instructivo. Un minorista vende productos de fabricantes
+que compiten entre sí y que, para el consumidor, son sustitutivos. Si tiene un acuerdo de VMI con
+cada uno, cada fabricante decidirá ignorando la sustitución: ninguno tiene en cuenta que, si falta
+su detergente, el cliente comprará el del vecino. El resultado son inventarios totales más altos
+de lo necesario. La solución que practica Walmart es nombrar un \textbf{líder de categoría} entre
+los proveedores, que gestiona la reposición de \emph{toda} la categoría contra unos objetivos de
+disponibilidad fijados por el minorista.
+
+\subsection{Planificar juntos: CPFR}
+
+El VMI resuelve la reposición, que es una decisión de corto plazo. Pero compartir datos históricos
+no garantiza coincidir en el futuro: si el minorista piensa hacer una promoción en enero y no lo
+dice, ambos tendrán los mismos datos pasados y previsiones distintas. El CPFR es el marco que
+extiende la colaboración a la planificación.
+
+\begin{definicion}{CPFR (\emph{collaborative planning, forecasting and replenishment})}
+  Práctica por la cual comprador y vendedor combinan su información para planificar, prever y
+  reponer de forma conjunta, trabajando con \textbf{una única previsión} compartida y con un
+  procedimiento explícito para resolver las discrepancias.
+\end{definicion}
+
+La colaboración puede abarcar cuatro actividades, no necesariamente todas:
+
+\begin{enumerate}
+  \item \textbf{Estrategia y planificación.} Se acuerda el alcance de la colaboración, quién hace
+        qué y con qué hitos, y se identifican en un plan de negocio conjunto los acontecimientos
+        que van a mover la demanda o la oferta: promociones, lanzamientos, aperturas y cierres de
+        tiendas, cambios de política de inventario.
+  \item \textbf{Gestión de la demanda y del suministro.} Se construye una previsión de venta
+        conjunta en el punto de venta y se convierte en un plan de pedidos y entregas, teniendo en
+        cuenta los inventarios y los plazos.
+  \item \textbf{Ejecución.} Las previsiones se van congelando y convirtiendo en pedidos en firme,
+        que se producen, se envían, se reciben y se colocan.
+  \item \textbf{Análisis.} Se identifican las \textbf{excepciones} y se evalúan los indicadores.
+\end{enumerate}
+
+La cuarta actividad es la que hace que el sistema funcione. Una \emph{excepción} es una
+discrepancia entre las previsiones de las dos partes, o un indicador que se sale de los límites
+acordados —inventario por encima del objetivo, disponibilidad por debajo—. El valor del CPFR no
+está en que las dos partes acierten, sino en que detecten pronto que no están de acuerdo y tengan
+un procedimiento pactado para resolverlo.
+
+\begin{ejemplo}{Henkel y Eroski}
+  Antes del CPFR, Eroski sufría roturas frecuentes de los productos de Henkel, sobre todo en
+  promoción. Al arrancar la colaboración, en diciembre de 1999, el 70~\% de las previsiones de
+  venta tenían un error medio superior al 50~\%, y solo el 5~\% bajaban del 20~\%. Cuatro meses
+  después la situación era la inversa: el 70~\% de las previsiones tenían error inferior al 20~\%
+  y solo el 5~\% superaban el 50~\%. El nivel de servicio se situó en el 98~\% con un inventario
+  medio de cinco días, y todo ello promocionando entre 15 y 20 referencias cada mes.
+\end{ejemplo}
+
+Diferencia esencial entre ambos, que es materia de examen: el \textbf{VMI traslada una decisión}
+—la de reposición— de un actor a otro; el \textbf{CPFR construye una información común} —la
+previsión— que ambos usan para decidir cada uno lo suyo. Se pueden usar por separado o juntos.
+
+\subsection{Acortar el \emph{lead time}}
+
+Dado que el \emph{lead time} entra al cuadrado en la ecuación~\eqref{eq:t08:chen}, reducirlo es la
+palanca operativa con mejor relación entre esfuerzo y efecto. Hay dos frentes:
+
+\begin{description}
+  \item[En el flujo de información.] Sustituir el pedido en papel, por teléfono o por correo por
+        el \textbf{pedido electrónico} (EDI, \emph{electronic data interchange}, o sus
+        equivalentes modernos sobre internet). Un pedido que tardaba tres días en llegar y
+        registrarse llega ahora en segundos, y además sin errores de transcripción. La parte
+        administrativa del \emph{lead time} es con frecuencia mayor de lo que se cree.
+  \item[En el flujo físico.] Acercar los proveedores —de ahí los \emph{parques de proveedores}
+        junto a las plantas de automoción—, acelerar el transporte o, más barato, quitarle esperas:
+        el \emph{cross-docking} de la sección~\ref{sec:t06:opciones} elimina el tiempo de
+        almacenaje intermedio sin cambiar de modo de transporte.
+\end{description}
+
+En el límite, si el \emph{lead time} se reduce lo suficiente, la reposición puede sincronizarse
+con el consumo real y la previsión deja de ser necesaria. Esa es la idea de fondo del
+reaprovisionamiento continuo.
+
+\subsection{Abaratar el pedido para poder pedir menos y más a menudo}
+
+El tamaño de lote no se elige por capricho: sale del compromiso entre el coste fijo del pedido y
+el coste de mantener el inventario (ecuación~\eqref{eq:t03:eoq}). Pedir en lotes pequeños sin
+tocar ese coste fijo es simplemente caro. La palanca, por tanto, no es «pedir menos», sino
+\textbf{reducir $K$} para que pedir menos salga a cuenta. Hay tres sitios donde buscarlo:
+
+\begin{description}
+  \item[Coste administrativo del pedido.] EDI y \textbf{CAO} (\emph{computer-assisted ordering}:
+        el sistema genera el pedido a partir de ventas, inventarios y nivel de servicio objetivo,
+        sin intervención de un administrativo). En algunos sectores se llega a eliminar el pedido:
+        en automoción hay proveedores a los que se paga por coche fabricado.
+  \item[Coste de transporte.] Es hoy la barrera principal, porque la diferencia de precio entre el
+        camión completo (TL) y el grupaje (LTL) es grande. La salida no es renunciar al camión
+        completo, sino \textbf{llenarlo con varios productos} —Procter~\&~Gamble exige camión
+        completo pero admite cualquier combinación de referencias— o con la carga de varios
+        clientes, que es el \emph{milk run} de la sección~\ref{sec:t06:opciones}.
+  \item[Coste de recepción.] Si se recibe más a menudo, descargar y verificar se convierte en el
+        cuello de botella. Aquí entran el aviso previo de expedición, el código de barras y el
+        RFID, y la calidad concertada, que evita el control de recepción. Y, del lado de la
+        fábrica, el \textbf{SMED} (\emph{single minute exchange of die}): reducir el tiempo de
+        cambio de serie es exactamente reducir $K$ en la producción.
+\end{description}
+
+A esto se añade una medida que no cuesta nada: \textbf{desincronizar los pedidos}. Si todos los
+clientes que piden una vez por semana lo hacen el lunes, el fabricante ve un pico semanal
+evitable. Repartir los días de pedido entre los clientes alisa el flujo sin que nadie pida más ni
+menos.
+
+\subsection{Precios que no distorsionan}
+
+Dos cambios, uno por cada obstáculo de precios:
+
+\begin{description}
+  \item[Descuento por volumen de horizonte, no de lote.] Si el descuento depende de lo comprado en
+        un año y no de lo comprado de una vez, desaparece el incentivo a inflar el pedido
+        individual. Conviene además evaluarlo sobre un horizonte \emph{móvil}: con una fecha de
+        corte fija reaparece el pico justo antes de esa fecha.
+  \item[Precios bajos permanentes (EDLP).] Eliminar las promociones elimina la compra anticipada
+        y hace que los pedidos se parezcan a la demanda. Procter~\&~Gamble y Campbell Soup lo
+        adoptaron precisamente por eso. Si renunciar a las promociones no es viable
+        comercialmente, caben dos paliativos: limitar la cantidad que cada cliente puede comprar
+        en promoción, en función de sus ventas históricas, y ligar el importe de la promoción a lo
+        que el cliente \emph{vende} y no a lo que \emph{compra}.
+\end{description}
+
+\subsection{Racionar según ventas, no según pedidos}
+
+Contra el juego del racionamiento la solución es cambiar la regla de reparto. En lugar de asignar
+el producto escaso en proporción a los pedidos recibidos, se asigna en proporción a las
+\textbf{ventas históricas} de cada cliente. Es la estrategia que la literatura llama
+\emph{turn-and-earn}: la cuota se gana vendiendo, no pidiendo.
+
+Con esa regla, inflar el pedido no sirve de nada, así que nadie lo hace y el fabricante vuelve a
+ver pedidos informativos. Y tiene un efecto lateral interesante: en los periodos de demanda baja
+los clientes tienen un motivo para esforzarse en vender, porque las ventas de hoy son la cuota de
+mañana. General Motors la ha usado históricamente; Hewlett-Packard asignaba por pedidos y se pasó
+al reparto por ventas.
+
+Cachon y Lariviere (1999) analizaron formalmente cuándo conviene: el mecanismo no es gratis,
+porque obliga a servir según un histórico que puede no reflejar la demanda actual, y su ventaja
+depende de la estructura del mercado y de la capacidad disponible. Pero la intuición básica se
+sostiene: cualquier regla de reparto que premie pedir mucho acabará recibiendo pedidos inflados.
+
+\subsection{Alinear incentivos y construir confianza}
+
+Queda la causa de la que dependen todas las demás. Dos medidas concretas:
+
+\textbf{Medir y primar el \emph{sell-through}.} Ligar la retribución comercial a lo que el cliente
+vende, y no a lo que compra, elimina de raíz el empujón de fin de trimestre. Si además se evalúa
+sobre un horizonte móvil, el incentivo a concentrar ventas desaparece del todo.
+
+\textbf{Medir decisiones con el coste total.} Las decisiones de instalaciones, transporte e
+inventario deben evaluarse por su efecto sobre el beneficio o el coste \emph{total}, no por el
+coste de la función que las toma. Es el enfoque de costes totales del tema~\ref{cap:t06}, aplicado
+ahora entre empresas.
+
+Y, por debajo, la confianza. Compartir información que la otra parte no se cree no sirve de nada;
+y un proveedor que confía en la previsión que recibe puede dejar de hacer la suya, igual que un
+cliente que confía en la calidad de su proveedor puede dejar de inspeccionar lo que recibe. Esa
+eliminación de esfuerzo duplicado es, en sí misma, parte del beneficio de coordinarse. Construirla
+exige lo de siempre: papeles y derechos de decisión claros, contratos que repartan el beneficio de
+forma que a nadie le interese romperlos, y un mecanismo pactado para resolver los conflictos.
 
 \section{Sistemas de información en la red de suministro}
 \label{sec:t08:si}
 
-\begin{guion}
-  \item El papel de las TIC: pasar de silos funcionales a procesos coordinados.
-  \item Marco conceptual: qué decisiones soporta cada tipo de sistema y en qué horizonte.
-  \item \textbf{ERP} como sistema transaccional: qué es, cómo se estructura en módulos por
-        procesos, qué integra y qué no. Vista funcional frente a vista integrada.
-  \item Origen y evolución de los ERP; del ERP intraempresa al ERP extendido entre empresas.
-  \item \textbf{Sistemas SCM}: sus dos componentes, planificación (SCP) y ejecución (SCE).
-  \item SCP: qué problemas resuelve (previsión, planificación de red, plan agregado, programación).
-  \item SCE: \textbf{WMS} (gestión de almacén) y \textbf{TMS} (gestión del transporte); qué decide
-        cada uno.
-  \item Tecnologías de identificación automática: código de barras y RFID; qué aporta cada una y
-        a qué coste.
-  \item \textbf{SRM} y \textbf{CRM}: procesos que soportan, componentes operacional y analítico,
-        funcionalidades.
-  \item Cómo encajan todos: qué sistema da soporte a cada proceso visto en los temas anteriores.
-\end{guion}
+Todo lo anterior —visibilidad, previsión conjunta, reposición continua, pedido electrónico,
+reparto por ventas históricas— tiene un requisito común: que los datos existan, estén limpios y
+lleguen a quien los necesita cuando los necesita. Esa es la función de los sistemas de
+información, y el motivo de que ocupen la segunda mitad de este tema.
+
+\subsection{De los silos a la coordinación}
+
+El punto de partida histórico es la empresa organizada en \textbf{silos} funcionales: compras
+tiene su sistema, producción el suyo, ventas el suyo, y cada uno con su propia versión de los
+datos. El objetivo de las tecnologías de la información en una red de suministro es romper esos
+silos, primero dentro de cada empresa y luego entre empresas, para que la red pueda hacer cosas
+que ninguna etapa puede hacer sola: dar visibilidad, planificar y prever de forma coordinada,
+desarrollar producto en colaboración, coordinar la logística y las promociones.
+
+Chopra y Meindl organizan el conjunto en tres \textbf{macroprocesos} apoyados sobre una base
+transaccional común, como recoge la figura~\ref{fig:t08:macroprocesos}:
+
+\begin{description}
+  \item[SRM] (\emph{supplier relationship management}): los procesos que relacionan a la empresa
+        con sus proveedores, aguas arriba.
+  \item[ISCM] (\emph{internal supply chain management}): los procesos internos de la empresa.
+  \item[CRM] (\emph{customer relationship management}): los procesos que la relacionan con sus
+        clientes, aguas abajo.
+  \item[TMF] (\emph{transaction management foundation}): la base transaccional sobre la que se
+        apoyan los tres, es decir, el registro de lo que ocurre. Son los sistemas ERP.
+\end{description}
+
+\figuraRS[0.95]{tema-08/macroprocesos}{%
+  Los tres macroprocesos de la red de suministro, los procesos que agrupa cada uno y la base
+  transaccional común. Se señalan los dos bloques que cubren los sistemas SCM: planificación
+  (SCP) y ejecución (SCE). A partir de las figuras 17-1 y 17-2 de Chopra y Meindl.}%
+  {fig:t08:macroprocesos}
+
+Vale la pena advertir, antes de seguir, que esta es una taxonomía de \emph{procesos}, no un
+catálogo de productos. Los fabricantes de software empaquetan y renombran sus módulos a su
+conveniencia, y lo que un proveedor llama «SCM» puede cubrir dos columnas y media de la figura.
+Lo que hay que retener es qué decisiones hay que soportar; la etiqueta comercial viene después.
+
+\subsection{Sistemas transaccionales: ERP}
+
+\begin{definicion}{ERP (\emph{enterprise resource planning})}
+  Sistema de información común a toda la organización que recibe, registra y distribuye la
+  información de todos sus procesos de negocio, construido sobre un conjunto de módulos
+  interdependientes que comparten una \textbf{única base de datos}.
+\end{definicion}
+
+Las tres características de la definición son las tres que hay que saber explicar:
+
+\begin{description}
+  \item[Modularidad.] El sistema se compone de módulos —finanzas y contabilidad, recursos humanos,
+        producción, materiales, ventas y distribución— que se implantan por separado pero encajan
+        entre sí. En SAP, el ejemplo canónico, esos módulos son FICO, HR, PP, MM y SD, entre otros.
+  \item[Base de datos única.] Hay un solo maestro de datos. Un cliente, un artículo o un proveedor
+        existen una sola vez en toda la empresa. Esto es lo que de verdad rompe los silos: cuando
+        ventas registra un pedido, producción, almacén y finanzas lo ven, sin interfaces ni
+        conciliaciones.
+  \item[Organización por procesos.] Los módulos no se estructuran por departamentos sino alrededor
+        de procesos de negocio predefinidos —del pedido al cobro, de la compra al pago—, de modo
+        que la información fluye a lo largo del proceso y atraviesa los departamentos.
+\end{description}
+
+La contrapartida de lo tercero merece mencionarse, porque es la queja recurrente de quien implanta
+un ERP: los procesos vienen predefinidos por el fabricante, y adaptarlos cuesta mucho dinero. La
+decisión real en un proyecto de ERP no suele ser qué configurar, sino cuánto adaptar el sistema a
+la empresa y cuánto adaptar la empresa al sistema.
+
+El ERP no nació como tal, sino por acumulación. La figura~\ref{fig:t08:erp} resume el camino.
+
+\figuraRS[0.84]{tema-08/erp-evolucion}{%
+  Del MRP al ERP extendido: cada generación conserva lo anterior y añade un ámbito nuevo.}%
+  {fig:t08:erp}
+
+En los años setenta aparece el \textbf{MRP} (\emph{materials requirements planning}): a partir del
+plan maestro de producción, la lista de materiales y el inventario, calcula las órdenes de
+fabricación y de compra. En los ochenta el \textbf{MRP~II} (\emph{manufacturing resources
+planning}) añade las rutas, los centros de trabajo y la planificación de capacidad, y con ella los
+costes. En los noventa el \textbf{ERP} incorpora finanzas, ventas, compras, personal y logística:
+el salto no es tanto funcional como de arquitectura, porque es cuando aparece la base de datos
+única. Y a partir de los 2000 el \textbf{ERP extendido} abre el sistema hacia fuera, conectando
+con clientes (B2C, \emph{e-fulfillment}) y proveedores (B2B, \emph{e-procurement}) mediante EDI y
+portales. Ese último paso es la condición técnica de casi todas las palancas de la
+sección~\ref{sec:t08:remedios}.
+
+\subsection{Sistemas SCM: planificar y ejecutar}
+
+Un ERP registra bien lo que ocurre, pero no decide. Los sistemas SCM son la capa de decisión que
+se apoya sobre él, y se dividen en dos mitades que no conviene confundir —son las dos señaladas en
+la figura~\ref{fig:t08:macroprocesos}—:
+
+\begin{description}
+  \item[SCP] (\emph{supply chain planning}): qué hacer. Previsión y planificación en el conjunto
+        de la red.
+  \item[SCE] (\emph{supply chain execution}): cómo hacerlo. Gestión y automatización de los flujos
+        físicos de almacenaje, transporte y entrega.
+\end{description}
+
+\subsubsection*{Sistemas SCP}
+
+Su objetivo es establecer los planes de aprovisionamiento, producción y distribución que reducen
+el coste operativo —sobre todo el inventario— y mejoran la eficiencia. Las aplicaciones típicas
+son, de hecho, las de los temas anteriores de esta asignatura:
+
+\begin{itemize}
+  \item diseño de la red de suministro (tema~\ref{cap:t05});
+  \item previsión y planificación de la demanda (tema~\ref{cap:t02});
+  \item equilibrado de oferta y demanda y plan maestro, que es el S\&OP del tema~\ref{cap:t04};
+  \item planificación de la producción y de materiales (MRP) y secuenciación;
+  \item planificación de la distribución, planificación del transporte y programación de cargas
+        (tema~\ref{cap:t06});
+  \item compromiso de entrega al cliente (ATP, \emph{available to promise}).
+\end{itemize}
+
+Los más sofisticados se agrupan bajo las siglas \textbf{APS} (\emph{advanced planning and
+scheduling}) y resuelven, en el fondo, los modelos de programación lineal y entera que hemos
+venido formulando.
+
+Hay una advertencia que acompaña siempre a estos sistemas y que conviene tomarse en serio: son
+\textbf{extraordinariamente sensibles a la calidad de los datos}. Un plan óptimo calculado sobre
+un maestro de artículos desactualizado, unos inventarios que no cuadran con la realidad o unos
+plazos de proveedor copiados del contrato en lugar de medidos, es un plan óptimo equivocado. En la
+jerga del oficio, \emph{garbage in, garbage out}. Y, a diferencia de una hoja de cálculo, un APS
+produce resultados que nadie revisa porque parecen autorizados.
+
+\subsubsection*{Sistemas SCE: WMS}
+
+\begin{definicion}{WMS o SGA (\emph{warehouse management system}, sistema de gestión de almacenes)}
+  Software para monitorizar, operar y gestionar un almacén, estructurado alrededor de una base de
+  datos con dos maestros: el de artículos (SKU) y el de \textbf{ubicaciones}.
+\end{definicion}
+
+Ese segundo maestro es lo que distingue a un WMS de un módulo de inventario cualquiera. Un ERP
+sabe cuántas unidades hay; un WMS sabe en qué hueco está cada una, y por tanto puede dirigir al
+operario, asignar ubicaciones según rotación y optimizar los recorridos de preparación. Como
+mínimo registra todas las entradas y salidas, enlazadas con la contabilidad del sistema
+transaccional. La tabla~\ref{tab:t08:wms} resume sus funciones.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Funciones de un sistema de gestión de almacenes.}
+  \label{tab:t08:wms}
+  \begin{tabular}{p{0.44\linewidth}p{0.46\linewidth}}
+    \toprule
+    \textbf{Funciones básicas} & \textbf{Funciones avanzadas} \\
+    \midrule
+    Control de recepción y de calidad &
+      Operación guiada por radiofrecuencia \\
+    Colocación (\emph{put-away}) &
+      Inventarios y conteos cíclicos \\
+    Gestión de huecos (\emph{location tracking}) &
+      Gestión de reposiciones internas \\
+    Preparación de pedidos (\emph{picking}) &
+      Gestión de devoluciones \\
+    Consolidación y embalaje &
+      \emph{Pick} y \emph{put to light} \\
+    Expediciones &
+      Preparación por voz \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Las dificultades de un WMS son las de cualquier sistema industrial, y conviene conocerlas antes de
+embarcarse: el coste total de propiedad va mucho más allá de la licencia —implantación,
+consultoría, mantenimiento y actualizaciones—, la integración con el sistema transaccional y con
+el de planificación nunca es trivial, y la personalización choca con el acceso al código fuente.
+A lo que se añade un problema más sutil y muy real: un WMS mal parametrizado \emph{impide
+trabajar}. Si el maestro de ubicaciones dice que un palé no cabe en un hueco donde sí cabe, el
+sistema no dejará colocarlo, y el operario tendrá razón y el sistema no.
+
+\subsubsection*{Sistemas SCE: TMS}
+
+\begin{definicion}{TMS (\emph{transportation management system})}
+  Software para la gestión de las operaciones de transporte: diseño de rutas, carga de vehículos,
+  elección de modo y transportista, seguimiento de la flota y control de costes.
+\end{definicion}
+
+Es el sistema con más contenido de investigación operativa de todos los que aparecen en este tema,
+porque sus funciones son problemas de optimización reconocibles:
+
+\begin{itemize}
+  \item \textbf{Optimización de rutas}: el problema del viajante (TSP) cuando hay un solo
+        vehículo, y el problema de rutas de vehículos (VRP) con sus variantes —capacidades,
+        ventanas horarias, varios depósitos— cuando hay flota.
+  \item \textbf{Optimización de la carga}: el problema de la mochila para decidir qué cargar, y los
+        problemas de \emph{bin packing} y de corte y empaquetado para colocarlo, con el
+        equilibrado de pesos como restricción añadida.
+  \item \textbf{Selección de modo y de transportista}, con la lógica de compromisos del
+        tema~\ref{cap:t06}.
+  \item \textbf{Seguimiento de la flota} en tiempo real por GPS o Galileo, y
+  \item \textbf{control de costes}: informes y simulación de escenarios de transporte.
+\end{itemize}
+
+\subsection{Tecnologías de identificación automática}
+
+Nada de lo anterior funciona si el dato no entra en el sistema, y teclearlo es lento y propenso a
+errores. Las tecnologías de \textbf{auto-ID} resuelven la captura: códigos de barras, RFID, OCR,
+tarjetas inteligentes y sistemas biométricos. Las dos primeras son las que importan en una red de
+suministro, y conviene entender bien en qué se diferencian, porque no es solo el precio.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Código de barras y RFID.}
+  \label{tab:t08:autoid}
+  \begin{tabular}{p{0.22\linewidth}p{0.33\linewidth}p{0.33\linewidth}}
+    \toprule
+     & \textbf{Código de barras (UPC-A)} & \textbf{Etiqueta RFID (EPC)} \\
+    \midrule
+    Capacidad & 12 dígitos: $10^{5}$ productos en $10^{5}$ organizaciones &
+      96 bits: unas $8\cdot10^{28}$ combinaciones \\
+    Qué identifica & El \emph{tipo} de producto & Cada \emph{unidad} concreta \\
+    Lectura & Óptica, una a una, con visión directa &
+      Por radiofrecuencia, varias a la vez, sin visión directa \\
+    Coste unitario & $<0{,}01$~€ & 0,20--0,70~€ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La diferencia determinante no es la capacidad en sí, sino lo que permite: el código de barras dice
+«esto es una lata de tomate de tal marca»; el EPC dice «esta es \emph{la} lata número tal». Eso
+hace posible la trazabilidad unitaria, la gestión de lotes y caducidades sin inventario manual, y
+—la aplicación que más interesa aquí— leer un palé entero o un camión completo al pasar por un
+arco, sin descargarlo. De ahí que el RFID aparezca en la sección~\ref{sec:t08:remedios} como
+palanca para reducir el coste de recepción y, con él, el tamaño de lote.
+
+La diferencia de coste explica por qué la adopción ha sido más lenta de lo que se anunciaba: dos
+órdenes de magnitud sobre un producto de consumo de un euro no salen. El RFID se ha impuesto donde
+la unidad es cara o el valor de la trazabilidad es alto —moda, automoción, farmacia, contenedores,
+activos retornables—, y el código de barras sigue siendo la norma en el resto.
+
+\subsection{SRM y CRM}
+
+Cerramos con los dos macroprocesos que miran hacia fuera.
+
+\textbf{SRM.} Da soporte a la relación con los proveedores: colaboración en el diseño del
+producto, selección de fuentes de suministro, negociación, compra y colaboración en el suministro
+—compartir previsiones y planes de producción con el proveedor—. Su encaje natural es con el ISCM:
+el plan de suministro que sale de la planificación interna es lo que el SRM ejecuta hacia fuera.
+Un ejemplo clásico es COVISINT, la red privada virtual que crearon conjuntamente los grandes
+fabricantes de automoción para concentrar en una sola plataforma sus procesos de compra con
+proveedores comunes.
+
+\textbf{CRM.} Da soporte a la relación con los clientes: marketing, venta, gestión de pedidos y
+centro de atención. Sus funciones son tres: capturar e integrar la información de los clientes,
+analizarla y distribuir el resultado a toda la organización, y muy en particular a los
+\textbf{puntos de contacto} (\emph{touch points}): la tienda, el teléfono, el correo electrónico,
+la oficina de atención, la página web, la aplicación móvil.
+
+El objetivo doble que persigue un CRM se formula muy bien en dos frases simétricas: dar a toda la
+red \textbf{una sola visión del cliente}, y dar al cliente \textbf{una sola visión de la red},
+independiente del punto de contacto que use. Quien haya tenido que repetir su problema tres veces
+a tres canales distintos de la misma empresa sabe exactamente qué se pretende evitar.
+
+Suele distinguirse entre dos componentes:
+
+\begin{description}
+  \item[CRM operacional.] Las aplicaciones de cara al cliente: automatización de la fuerza de
+        ventas, automatización de marketing, centro de llamadas y soporte posventa.
+  \item[CRM analítico.] La explotación de la información recogida por el anterior y por otras
+        fuentes, normalmente sobre un almacén de datos de clientes: perfiles de consumidor,
+        segmentación del mercado, rentabilidad por producto y por cliente —el \textbf{CLTV} o
+        valor del cliente a lo largo de su vida—, tendencias, análisis de campañas y tasas de
+        conversión.
+\end{description}
+
+El retorno esperado de un CRM va por los dos lados de la cuenta: reduce el coste por venta, por
+campaña, por reparación y por cliente captado o retenido; y aumenta los ingresos al identificar
+los clientes y segmentos más rentables y permitir la venta cruzada (\emph{cross-selling}) y la
+venta de gama superior (\emph{up-selling}).
+
+\subsection{Cómo encaja todo}
+
+Conviene cerrar el tema volviendo atrás. La tabla~\ref{tab:t08:encaje} relaciona las decisiones de
+los temas anteriores con el sistema que las soporta; es, en buena medida, el mapa de la asignatura
+visto desde la informática.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Qué sistema soporta cada decisión de los temas anteriores.}
+  \label{tab:t08:encaje}
+  \begin{tabular}{p{0.46\linewidth}p{0.44\linewidth}}
+    \toprule
+    \textbf{Decisión} & \textbf{Sistema} \\
+    \midrule
+    Previsión de la demanda (tema~\ref{cap:t02}) & SCP: \emph{demand planning} \\
+    Política de inventario (tema~\ref{cap:t03}) & ERP y SCP; ejecución en el WMS \\
+    Plan agregado y S\&OP (tema~\ref{cap:t04}) & SCP: \emph{master planning} \\
+    Localización de instalaciones (tema~\ref{cap:t05}) & SCP: diseño de red \\
+    Rutas, cargas y modos (tema~\ref{cap:t06}) & SCE: TMS \\
+    Operación del almacén (tema~\ref{cap:t06}) & SCE: WMS \\
+    Compra y relación con proveedores & SRM, sobre el ERP \\
+    Pedido, servicio y posventa & CRM, sobre el ERP \\
+    Registro de toda transacción & ERP (base transaccional) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Y conviene cerrar también con una advertencia de sentido común, que Chopra y Meindl formulan como
+recomendación práctica y que aquí vale como resumen del tema: hay que elegir el sistema que
+responda a los factores de éxito de la empresa, implantarlo por pasos midiendo el valor de cada
+uno, ajustar la sofisticación a la que realmente se necesita y —sobre todo— usar los sistemas para
+\textbf{apoyar} las decisiones, no para tomarlas. El efecto Forrester no lo produce la falta de
+software: lo producen unos incentivos mal puestos, una información que no circula y unos plazos
+largos. El software ayuda a arreglar las tres cosas, pero no sustituye a la decisión de
+arreglarlas.
+
+\section*{Para profundizar}
+
+\begin{itemize}
+  \item Chopra, S. y Meindl, P. \emph{Supply Chain Management: Strategy, Planning, and Operation}.
+        Capítulo~10, «Coordination in a Supply Chain», que es la referencia de la primera mitad
+        del tema, y el capítulo en línea «Information Technology in a Supply Chain», de donde
+        salen los tres macroprocesos y la base transaccional.
+  \item Forrester, J.~W. (1961). \emph{Industrial Dynamics}. MIT Press. El origen del fenómeno,
+        visto desde la dinámica de sistemas. Más interesante de lo que su edad sugiere.
+  \item Lee, H.~L., Padmanabhan, V. y Whang, S. (1997). «The Bullwhip Effect in Supply Chains».
+        \emph{Sloan Management Review} 38(3), 93--102. El artículo que popularizó el nombre y
+        ordenó las cuatro causas; se lee en una tarde.
+  \item Chen, F., Drezner, Z., Ryan, J.~K. y Simchi-Levi, D. (2000). «Quantifying the Bullwhip
+        Effect in a Simple Supply Chain: The Impact of Forecasting, Lead Times, and Information».
+        \emph{Management Science} 46(3), 436--443. La cota de la ecuación~\eqref{eq:t08:chen} y su
+        demostración.
+  \item Cachon, G.~P. y Lariviere, M.~A. (1999). «Capacity Allocation Using Past Sales: When to
+        Turn-and-Earn». \emph{Management Science} 45(5), 685--703. Cuándo conviene de verdad
+        racionar por ventas históricas.
+  \item La práctica del \emph{beer game} (\texttt{beergame.masystem.se}) y la guía para el informe
+        de conclusiones que acompaña al material del tema. El informe pide analizar cómo afectan a
+        la cadena los cambios en el plazo de entrega y en el tamaño de lote: es decir, exactamente
+        la tabla~\ref{tab:t08:sensibilidad}, pero jugada.
+\end{itemize}

@@ -1,0 +1,61 @@
+% Los tres macroprocesos de la red de suministro y los procesos que agrupa
+% cada uno, sobre la base transaccional común. Se señalan además los dos
+% bloques que cubren los sistemas SCM: planificación (SCP) y ejecución (SCE).
+% Redibujo propio de las figuras 17-1 y 17-2 de Chopra y Meindl, tal como
+% aparecen en la presentación del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+\tikzset{
+  cab/.style  = {bloque, minimum width=37mm, minimum height=8mm,
+                 font=\small\bfseries},
+  fila/.style = {bloque, minimum width=37mm, minimum height=8mm,
+                 font=\scriptsize},
+  marca/.style= {rotulo, font=\scriptsize\itshape},
+}
+
+\def\dx{4.7}        % separación entre columnas
+\def\dy{0.95}       % separación entre filas
+
+% Cabeceras.
+\node[cab] (srm)  at (0,0)        {SRM};
+\node[cab] (iscm) at (\dx,0)      {ISCM};
+\node[cab] (crm)  at (2*\dx,0)    {CRM};
+
+% Columna SRM.
+\node[fila] at (0,-1*\dy) {colaboración en el diseño};
+\node[fila] at (0,-2*\dy) {aprovisionamiento};
+\node[fila] at (0,-3*\dy) {negociación};
+\node[fila] at (0,-4*\dy) {compra};
+\node[fila] at (0,-5*\dy) {colaboración en el suministro};
+
+% Columna ISCM.
+\node[fila] (i1) at (\dx,-1*\dy) {planificación estratégica};
+\node[fila] (i2) at (\dx,-2*\dy) {planificación de la demanda};
+\node[fila] (i3) at (\dx,-3*\dy) {planificación del suministro};
+\node[fila] (i4) at (\dx,-4*\dy) {servicio del pedido};
+\node[fila] (i5) at (\dx,-5*\dy) {servicio posventa};
+
+% Columna CRM.
+\node[fila] at (2*\dx,-1*\dy) {marketing};
+\node[fila] at (2*\dx,-2*\dy) {venta};
+\node[fila] at (2*\dx,-3*\dy) {centro de atención};
+\node[fila] at (2*\dx,-4*\dy) {gestión de pedidos};
+
+% Base transaccional.
+\node[bloque, minimum width=137mm, minimum height=8mm, font=\small]
+  at (\dx,-6.35*\dy) {base transaccional (TMF): sistemas ERP};
+
+% Bloques que cubren los sistemas SCM.
+\draw[line width=1.1pt, rounded corners=2pt]
+  ([shift={(-0.08,0.08)}] i2.north west) rectangle
+  ([shift={(0.08,-0.08)}] i3.south east);
+\draw[line width=1.1pt, rounded corners=2pt]
+  ([shift={(-0.08,0.08)}] i4.north west) rectangle
+  ([shift={(0.08,-0.08)}] i5.south east);
+\node[marca, anchor=west] at ([shift={(0.2,0)}] i2.east |- i2.south) {SCP};
+\node[marca, anchor=west] at ([shift={(0.2,0)}] i4.east |- i4.south) {SCE};
+
+\end{tikzpicture}
+\end{document}

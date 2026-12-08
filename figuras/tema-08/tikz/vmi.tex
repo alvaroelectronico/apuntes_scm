@@ -1,0 +1,41 @@
+% Dónde se toma la decisión de reaprovisionamiento: en el esquema tradicional
+% la toma la tienda y el fabricante solo la ejecuta; con VMI la toma el
+% fabricante a partir de los datos de venta e inventario de la tienda.
+% Redibujo propio de la presentación del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+\tikzset{
+  caja/.style  = {bloque, minimum width=24mm, minimum height=8mm},
+  decide/.style= {caja, line width=1.2pt},
+  pie/.style   = {rotulo, font=\scriptsize, align=center},
+}
+
+% ------------------------------------------------ (a) tradicional
+\begin{scope}
+\node[decide] (t) at (0,0) {tienda};
+\node[caja]   (f) at (5.4,0) {fabricante};
+\draw[info]  (t.north) to[bend left=22]
+             node[above, pie, pos=0.5] {pedido} (f.north);
+\draw[flujo] (f.south) to[bend left=22]
+             node[below, pie, pos=0.5] {envío} (t.south);
+\node[pie, anchor=north] at (0,-1.5) {decide la tienda};
+\node[rotulo, anchor=south west] at (-1.4,1.45)
+  {(a) reaprovisionamiento tradicional};
+\end{scope}
+
+% ------------------------------------------------ (b) VMI
+\begin{scope}[yshift=-3.9cm]
+\node[caja]   (t2) at (0,0) {tienda};
+\node[decide] (f2) at (5.4,0) {fabricante};
+\draw[info]  (t2.north) to[bend left=22]
+             node[above, pie, pos=0.5] {ventas e inventario} (f2.north);
+\draw[flujo] (f2.south) to[bend left=22]
+             node[below, pie, pos=0.5] {reposición} (t2.south);
+\node[pie, anchor=north] at (5.4,-1.5) {decide el fabricante};
+\node[rotulo, anchor=south west] at (-1.4,1.45) {(b) VMI};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

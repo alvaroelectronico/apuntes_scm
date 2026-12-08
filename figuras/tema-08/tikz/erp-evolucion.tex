@@ -1,0 +1,33 @@
+% Del MRP al ERP extendido: cada generación conserva lo anterior y añade un
+% ámbito nuevo. Redibujo propio de la presentación del tema.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+\tikzset{
+  banda/.style = {draw, line width=0.5pt, rounded corners=2pt, anchor=west,
+                  minimum height=9mm, align=left, inner xsep=5pt,
+                  font=\scriptsize},
+  epoca/.style = {rotulo, font=\scriptsize, anchor=east},
+}
+
+\node[banda, text width=52mm]  (a) at (0,0)
+  {\textbf{MRP}\ \ plan maestro, materiales e inventario};
+\node[banda, text width=64mm]  (b) at (0,-1.15)
+  {\textbf{MRP II}\ \ $+$ rutas, centros de trabajo, capacidad y costes};
+\node[banda, text width=84mm]  (c) at (0,-2.30)
+  {\textbf{ERP}\ \ $+$ finanzas, ventas, compras y personal: una sola base
+   de datos};
+\node[banda, text width=104mm] (d) at (0,-3.45)
+  {\textbf{ERP extendido}\ \ $+$ clientes y proveedores: EDI, B2B, B2C};
+
+\node[epoca] at (-0.15,0)     {años 70};
+\node[epoca] at (-0.15,-1.15) {años 80};
+\node[epoca] at (-0.15,-2.30) {años 90};
+\node[epoca] at (-0.15,-3.45) {años 2000};
+
+\foreach \i/\j in {a/b, b/c, c/d}
+  \draw[flujo] (\i.south west) ++(0.6,0) -- ++(0,-0.26);
+
+\end{tikzpicture}
+\end{document}

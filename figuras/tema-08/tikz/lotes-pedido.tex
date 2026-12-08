@@ -1,0 +1,40 @@
+% Agrupar pedidos en lotes: la demanda semanal es casi constante, pero el
+% minorista solo pide una vez cada cinco semanas. Datos simulados; dibujo propio.
+\input{figuras/_tikz-base}
+\begin{document}
+\begin{tikzpicture}[x=0.17cm, y=0.0062cm]
+
+\draw[eje] (0,0) -- (0,790);
+\draw[eje] (0,0) -- (42,0);
+\foreach \y in {100,200,300,400,500} {
+  \node[rotulo, anchor=east, font=\scriptsize] at (-1,\y) {\y};
+  \draw[guia] (0,\y) -- (40,\y);
+}
+\foreach \t in {5,10,15,20,25,30,35,40}
+  \node[rotulo, anchor=north, font=\scriptsize] at (\t,-14) {\t};
+\node[rotulo, anchor=north east] at (41,-62) {semana};
+\node[rotulo, anchor=south west] at (-0.5,795) {unidades};
+
+% Pedidos al proveedor: uno cada cinco semanas, por el total de las cinco.
+\foreach \t/\q in {5/528, 10/536, 15/510, 20/520, 25/488, 30/494, 35/511, 40/520}
+  \draw[barra] (\t-0.45,0) rectangle (\t+0.45,\q);
+
+% Demanda semanal del consumidor.
+\draw[curva, line width=0.9pt]
+  (1,107) -- (2,109) -- (3,91) -- (4,106) -- (5,115) -- (6,101) -- (7,116)
+  -- (8,114) -- (9,97) -- (10,108) -- (11,107) -- (12,116) -- (13,104)
+  -- (14,78) -- (15,105) -- (16,108) -- (17,102) -- (18,107) -- (19,87)
+  -- (20,116) -- (21,102) -- (22,86) -- (23,94) -- (24,99) -- (25,107)
+  -- (26,93) -- (27,124) -- (28,94) -- (29,94) -- (30,89) -- (31,99)
+  -- (32,116) -- (33,93) -- (34,97) -- (35,106) -- (36,83) -- (37,108)
+  -- (38,107) -- (39,111) -- (40,111);
+
+\node[rotulo, anchor=west, font=\scriptsize] at (6.5,730)
+  {pedidos al proveedor ($\mathit{CV}=2{,}03$)};
+\draw[barra] (3.6,715) rectangle (5.8,745);
+\node[rotulo, anchor=west, font=\scriptsize] at (6.5,645)
+  {demanda del consumidor ($\mathit{CV}=0{,}10$)};
+\draw[curva, line width=0.9pt] (3.6,645) -- (5.8,645);
+
+\end{tikzpicture}
+\end{document}
